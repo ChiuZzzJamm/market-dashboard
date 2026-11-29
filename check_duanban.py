@@ -1304,6 +1304,72 @@ def limit_ratio(code):
     return 19.8 if code.startswith(("30", "68")) else 9.8
 
 
+def flow_tag(kline, zt_date_iso):
+    """资金性质标签（2026-11-30 用户：百洋 vs 光洋，一个派发一个不是）。
+
+    两个标签分开，因为操作含义不同：
+      · 派发       = **放量**砸 + 跌幅大 + 收在成本线下方 → 主力出货（有人接，接的是散户）
+      · 无承接阴跌  = **没放量**就跌这么多 + 且洗盘期整体没缩量 → 从来没人来（更差：等不到反抽）
+
+    判据来自 11-26 四只票对照：
+      光洋 23.9× 巨量只跌 1.26%（承接强）→ 不该标派发
+      百洋 1.0× 量跌 7.52%（一砸就穿）→ 无承接阴跌
+      飞亚达 跌停 -9.98% 但洗盘期缩量到 0.83 → 不标（缩量洗盘 ≠ 无承接）
+    成本线用近 20 日成交量加权均价近似（筹码峰拿不到）。
+    """
+    try:
+        idx = next((i for i, k in enumerate(kline) if k.get("day") == zt_date_iso), None)
+    except Exception:                                            # noqa: BLE001
+        return None
+    if idx is None or idx + 2 >= len(kline):
+        return None
+    # 断板日 = 涨停后第一个「未再涨停」的交易日（可能连板若干天）
+    br = None
+    for i in range(idx + 1, len(kline)):
+        pv = float(kline[i - 1].get("close") or 0)
+        cv = float(kline[i].get("close") or 0)
+        if pv and cv / pv - 1 >= 0.098:
+            continue
+        br = i
+        break
+    if br is None or br + 1 >= len(kline):
+        return None
+    v_br = float(kline[br].get("volume") or 0)
+    if not v_br:
+        return None
+    wash = kline[br + 1:]
+    if len(wash) < 2:
+        return None
+    # 洗盘期最大单日跌幅 → 那天跌得最狠，是最需要解释的一天
+    worst, worst_i = 0.0, None
+    for i in range(br + 1, len(kline)):
+        pv = float(kline[i - 1].get("close") or 0)
+        cv = float(kline[i].get("close") or 0)
+        if pv and cv / pv - 1 < worst:
+            worst, worst_i = cv / pv - 1, i
+    if worst_i is None:
+        return None
+    v_ratio_day = float(kline[worst_i].get("volume") or 0) / v_br
+    wash_avg = (sum(float(k.get("volume") or 0) for k in wash) / len(wash)) / v_br
+    last = float(wash[-1].get("close") or 0)
+    # 成本线取「本轮涨停日至今」的成交量加权均价（筹码成本就在这段换手里形成；
+    # 用近 20 日会把上一波高位算进来，百洋因此算出 −26%，明显失真）
+    tail = kline[idx:]
+    amt = sum(float(k.get("close") or 0) * float(k.get("volume") or 0) for k in tail)
+    vol = sum(float(k.get("volume") or 0) for k in tail)
+    cost = (amt / vol) if vol else last
+    gap = (last / cost - 1) * 100 if cost else 0
+    label = None
+    if worst * 100 <= -5:
+        if v_ratio_day >= 1.5 and wash_avg >= 1.0 and gap < 0:
+            label = "派发"
+        elif v_ratio_day < 1.2 and wash_avg >= 0.9:
+            label = "无承接阴跌"
+    return {"label": label, "worstDrop": round(worst * 100, 2),
+            "volRatio": round(v_ratio_day, 2), "washAvg": round(wash_avg, 2),
+            "costGap": round(gap, 2), "worstDate": str(kline[worst_i].get("day"))}
+
+
 def check_form(code, kline, zt_date_iso):
     """对单只候选做形态核验（全部使用 kline 绝对索引，避免负索引错位）。
     kline: [{day,open,high,low,close,volume}]（升序）。
@@ -2841,6 +2907,8 @@ def build_module(pairs, D):
                         "sector": sector, "ztDate": p["ztDate"],
                         "stage": p["stage_info"]["stage"], "form": p["stage_info"]["form"],
                         # 2026-11-28：形态三因子带进条目，排序分要用（minVolPct/ma5gap/days_ago）
+                        # 资金性质标签（派发 / 无承接阴跌）：2026-11-30 用户要求百洋这类看得见
+                        "flow": flow_tag(p.get("kl") or [], p.get("ztDate") or ""),
                         "minVolPct": p["stage_info"].get("minVolPct"),
                         "ma5gap": p["stage_info"].get("ma5gap"),
                         "brokeLow": p["stage_info"].get("brokeLow"),

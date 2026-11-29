@@ -819,6 +819,9 @@
   .rb-btn.ghost { background: transparent; color: var(--accent-deep); }
   .rb-stat { font-size: var(--fs-xs); color: var(--ink2); margin-left: auto; }
   /* 政策信号台账（2026-11-28） */
+  .flow-tag { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: var(--fs-xs); font-weight: 700; }
+  .flow-bad { background: #fdecef; color: #c0304a; border: 1px solid #f4c2cc; }
+  .flow-warn { background: #fff5e6; color: #a5670a; border: 1px solid #f3dcb4; }
   .cc-more-btn { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   .cc-more-btn:hover { color: var(--accent-deep); }
   .pl-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px dashed var(--line); }
@@ -6328,6 +6331,15 @@ function dbCardHtml(e, key, done, showSec, scoreBadge, star) {
   var foot = '<span class="xt">' + esc(form.replace(/^.*?断板/, '断板').replace(/·/, '：')) + '</span>';
   /* 2026-11-28 用户：确认池也要看当日分时量（承接/红柱爆量/尾盘红绿），
      不能只在弹窗里看。这里在卡片上挂一行摘要，简到一眼扫完。 */
+  /* 资金性质（2026-11-30）：派发=放量砸+收在成本线下；无承接阴跌=没放量就跌这么多。
+     两者都不能买，但原因不同——前者主力走了，后者从来没人来（等不到反抽）。 */
+  if (e.flow && e.flow.label) {
+    var _f = e.flow;
+    foot += '<span class="flow-tag ' + (e.flow.label === '派发' ? 'flow-bad' : 'flow-warn') + '" ' +
+      'title="' + esc(e.flow.label + '：最狠一天 ' + _f.worstDate + ' ' + _f.worstDrop + '%，量比 '
+        + _f.volRatio + '×，洗盘均量 ' + _f.washAvg + '×，收盘较本轮成本 ' + _f.costGap + '%') + '">' +
+      esc(e.flow.label) + '</span>';
+  }
   if (e.minuteTag && e.minuteTag !== '无分时') {
     foot += '<span class="xt xt-min" title="洗盘日分时：承接 / 红柱爆量次数 / 尾盘红柱占比">分时 ' + esc(e.minuteTag) + '</span>';
   } else if (e.minuteTag === '无分时') {
@@ -7429,6 +7441,13 @@ function chenPoolBlock(title, cls, sub, list, tierTag) {
       tcCell('连板 / 放量', '<span class="nw">' + lbcTxt + '</span> <span class="nw">' + volTxt + '</span>', '', false, true)
     ];
     var foot = '<span class="xt">' + esc(String(e.form || '').replace(/·/, '：')) + '</span>';
+    if (e.flow && e.flow.label) {
+      var _f2 = e.flow;
+      foot += '<span class="flow-tag ' + (e.flow.label === '派发' ? 'flow-bad' : 'flow-warn') + '" ' +
+        'title="' + esc(e.flow.label + '：' + _f2.worstDate + ' ' + _f2.worstDrop + '%，量比 ' + _f2.volRatio
+          + '×，洗盘均量 ' + _f2.washAvg + '×，收盘较本轮成本 ' + _f2.costGap + '%') + '">' +
+        esc(e.flow.label) + '</span>';
+    }
     if (e.minuteTag && e.minuteTag !== '无分时') {
       foot += '<span class="xt xt-min" title="洗盘日分时：承接 / 红柱爆量 / 尾盘红柱占比">分时 ' + esc(e.minuteTag) + '</span>';
     } else if (e.minuteTag === '无分时') {

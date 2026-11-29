@@ -969,6 +969,23 @@ def record_entries(ledger, pool_key, entries, today, tier=None, cross=None, pre_
 
 
 # ---------------------------------------------------------------- 元信息装配
+def _attach_flow(entries):
+    """陈学长四池也标资金性质（派发 / 无承接阴跌），与断板同一套判据。"""
+    try:
+        from check_duanban import flow_tag
+    except Exception:                                            # noqa: BLE001
+        return
+    for e in entries:
+        if not isinstance(e, dict):
+            continue
+        kl = e.get("kline") or []
+        # 卡片里的 kline 是 [day,o,c,h,l,v] 数组；flow_tag 要 dict —— 这里转换
+        bars = [{"day": r[0], "open": r[1], "close": r[2], "high": r[3],
+                 "low": r[4], "volume": r[5]} for r in kl if isinstance(r, (list, tuple))]
+        if bars:
+            e["flow"] = flow_tag(bars, e.get("ztDate") or "")
+
+
 def _attach_minute(entries):
     """给陈学长三池挂分时摘要（2026-11-28 用户：陈学长和断板 K 线形态差不多，
     严格/放宽/观察/成功池也要一样看分时量——承接、红柱爆量、尾盘红绿）。
@@ -1088,6 +1105,7 @@ def build_entries(hits, D, tier_filter=None):
     for e in entries:
         e.pop("notices", None)   # 中间字段，不落 data.js
     _attach_minute(entries)
+    _attach_flow(entries)
     return entries
 
 
