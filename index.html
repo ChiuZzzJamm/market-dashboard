@@ -9496,7 +9496,8 @@ function stkEnergyHtml(code) {
     pos = '收盘站上（盘中破 ' + m.breakN + ' 次，最长 ' + m.belowMaxMin + ' 分钟，' +
           (m.firstRecoverMin != null ? '首次 ' + m.firstRecoverMin + ' 分钟收回' : '') + '）';
   } else if (m.wasAbove) {
-    pos = '收盘失守（盘中站上过 ' + m.abovePct + '% 的时间，尾盘跌破）';
+    pos = '收盘失守（盘中站上过 ' + m.abovePct + '% 的时间' +
+          (m.lastBreakT ? '，最后一次跌破 ' + m.lastBreakT : '') + '）';
   } else {
     pos = '全天被压制，没站上过均价线' + (m.touchN ? '（触碰 ' + m.touchN + ' 次都被打回）' : '');
   }

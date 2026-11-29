@@ -65,7 +65,8 @@ def _sina_rows(code, scale=1, datalen=300):
         if " " not in day:
             continue
         t = day.split(" ")[1][:5]
-        rows.append({"t": t, "c": float(b["close"]), "v": float(b.get("volume") or 0)})
+        rows.append({"d": day.split(" ")[0], "t": t, "c": float(b["close"]),
+                     "v": float(b.get("volume") or 0), "a": float(b.get("amount") or 0)})
     if rows:
         rows[0]["res"] = scale
     return rows
@@ -91,6 +92,11 @@ def fetch_minutes(code, retries=2):
                 v = max(0.0, cum - prev)
                 prev = cum
                 rows.append({"t": hhmm[:2] + ":" + hhmm[2:], "c": price, "v": v})
+            for r in rows:
+                _d = str(node.get("date") or "")
+                if len(_d) == 8 and _d.isdigit():
+                    _d = "%s-%s-%s" % (_d[:4], _d[4:6], _d[6:])
+                r["d"] = _d[:10]
             if len(rows) >= 60:
                 return rows
         except Exception:                                       # noqa: BLE001
@@ -132,6 +138,14 @@ def analyse(rows):
     # 腾讯会给到 15:00 之后（15:00–15:30 收盘竞价区，量=0、价不动）——不裁掉会把
     # 「尾盘红柱占比」算成 0%、「尾盘量占比」算成 1%（2026-11-26 实测）。
     coarse = bool(rows and rows[0].get("res") == 5)
+    # 2026-11-29 用户：「破 6 次我怎么看只有 1 次」——根因：新浪一次取 300 根 = **两天**，
+    # 旧代码只按时间 HH:MM 裁剪、不按日期，前一天与当天的分钟被混成一天：
+    # 均价线被前一日成交额拉偏（26.207 → 25.998）、破线次数凭 250 分钟变 300 分钟虚增。
+    # 现在先取最新那一天的日期，再按日期过滤。
+    _ds = [r.get("d") for r in rows if r.get("d")]
+    if _ds:
+        _last = max(_ds)
+        rows = [r for r in rows if r.get("d") == _last]
     rows = [r for r in rows if "09:30" <= r["t"] <= "15:00"]
     if len(rows) < (30 if coarse else 60):
         return None
@@ -246,10 +260,12 @@ def analyse(rows):
     # 破了几次、跌破多久才收回、收盘没站上但盘中站上过、还是全天被压制只触碰过几次。
     # 这里按「运行均价线」（每分钟累计成交额/累计量，与行情软件一致）逐分钟判位置。
     run_v, amt, vol = [], 0.0, 0.0
+    _has_amt = any(r.get("a") for r in rows)
     for r in rows:
-        amt += r["c"] * r["v"]; vol += r["v"]
+        amt += (r["a"] if _has_amt and r.get("a") else r["c"] * r["v"]); vol += r["v"]
         run_v.append(amt / vol if vol else r["c"])
-    above = [rows[i]["c"] >= run_v[i] for i in range(len(rows))]
+    # 破线要「真跌破」：收盘价低于均价线 0.1% 以上才算，否则贴着线抖一下就记一次（用户看到就是虚增）
+    above = [rows[i]["c"] >= run_v[i] * (1 - 0.001) for i in range(len(rows))]
     above_pct = round(sum(1 for x in above if x) / len(above) * 100)
     # 跌破区间（由上→下，到回线为止）
     segs, inb, st = [], False, 0
@@ -261,6 +277,8 @@ def analyse(rows):
     if inb:
         segs.append((st, len(above)))
     break_n = len(segs)
+    # 最后一次跌破的时间（说「尾盘跌破」必须有依据，不能凭收盘价在下方就下这个结论）
+    last_break_t = rows[segs[-1][0]]["t"] if segs else None
     below_max = max((b - a for a, b in segs), default=0)
     first_rec = (segs[0][1] - segs[0][0]) if segs else None
     # 触碰：在下方但距线 ≤0.3%（含刚突破一点又被打回），按连续段计数
@@ -288,6 +306,7 @@ def analyse(rows):
         "abovePct": above_pct, "breakN": break_n, "belowMaxMin": below_max,
         "firstRecoverMin": first_rec, "touchN": touch_n,
         "endAbove": bool(above[-1]), "wasAbove": any(above),
+        "lastBreakT": last_break_t,
         "hold": hold, "absorb": absorb,
         "verdict": ("红多且尾盘强" if red > green and tail_pct >= 55 else
                     "红绿相当" if abs(red - green) <= 0.2 * max(1, red + green) else
@@ -341,6 +360,10 @@ def main():
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--limit", type=int, default=300)
     ap.add_argument("--if-fresh", action="store_true", help="当日已抓够就跳过，防止低上限的短跑覆盖长跑成果")
+    ap.add_argument("--force", action="store_true",
+                    help="口径修正后用：允许在非交易日按最后一场数据重算（只配 --recompute）")
+    ap.add_argument("--recompute", action="store_true",
+                    help="按当前算法重算所有已存条目（口径修正后用，避免旧值留在库里）")
     ap.add_argument("--fill-fields", action="store_true",
                     help="只重算缺新字段（abovePct 等均价线明细）的旧条目，不重抓全量")
     ap.add_argument("--fill-miss", action="store_true", help="只补上次 miss 的少数标的（被反爬挡掉的），不重抓全部")
@@ -360,7 +383,7 @@ def main():
     # 得 3 次 / 58% —— G69「量能解读数字对不上」直接 FAIL 拦部署。
     # 周末根本没有新分时，跳过才是正确行为（页面继续显示上周五那场）。
     _td = str((D.get("ashare") or {}).get("tradeDate") or "")[:10]
-    if _td and _td != today:
+    if _td and _td != today and not (a.force and a.recompute):
         print("[skip] 非交易日（ashare.tradeDate=%s，今天 %s）：分时不重抓，保留最后一场记录" % (_td, today))
         return 0
     # 2026-11-28 用户「很多标的都没分时」根因：deploy 链用 --limit 120 覆盖了 16:00 抓到的 260 份，
@@ -374,6 +397,24 @@ def main():
             return 0
     except Exception:
         pass
+    if a.recompute:
+        cur = json.load(open(OUT, encoding="utf-8"))
+        codes0 = list((cur.get("stocks") or {}).keys())
+        print("[recompute] 重算 %d 只" % len(codes0))
+        got = 0
+        for c in codes0:
+            r = analyse(fetch_minutes(c))
+            if not r:
+                time.sleep(0.8); continue
+            r["name"] = cur["stocks"][c].get("name", "")
+            r["date"] = _td or today          # 重算的是「最后一场」的数据，不能标成今天
+            cur["stocks"][c] = r
+            cur.setdefault("history", {}).setdefault(c, {})[today] = {k: v for k, v in r.items() if k != "name"}
+            got += 1
+            time.sleep(0.5)
+        json.dump(cur, open(OUT, "w", encoding="utf-8"), ensure_ascii=False)
+        print("[recompute] 完成 %d 只" % got)
+        return 0
     if a.fill_fields:
         # 2026-11-28：均价线明细（abovePct/breakN/…）是新增字段，老条目没有 → 只重抓这批。
         cur = json.load(open(OUT, encoding="utf-8"))
