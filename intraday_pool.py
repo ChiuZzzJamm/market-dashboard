@@ -352,6 +352,17 @@ def main():
                    .split("=", 1)[1].rstrip().rstrip(";"))
     codes, names = collect_codes(D)
     codes = codes[:a.limit]
+    today = datetime.now().strftime("%Y-%m-%d")
+    # R100z3xx（2026-11-29 实测）：非交易日（周末/节假日）一律不重抓分时。
+    # 事故形态：11-29（周日）deploy 链跑了一次，把「最后一个交易日 11-27」的分时重标成
+    # date=2026-11-29、n 只有 242 根，上一份完整记录（n=300）被挤成 prev。于是页面
+    # 「量能解读」按新记录算 爆量 2 次 / 尾盘红柱 62%，而 check_energy_read 按 prev 重算
+    # 得 3 次 / 58% —— G69「量能解读数字对不上」直接 FAIL 拦部署。
+    # 周末根本没有新分时，跳过才是正确行为（页面继续显示上周五那场）。
+    _td = str((D.get("ashare") or {}).get("tradeDate") or "")[:10]
+    if _td and _td != today:
+        print("[skip] 非交易日（ashare.tradeDate=%s，今天 %s）：分时不重抓，保留最后一场记录" % (_td, today))
+        return 0
     # 2026-11-28 用户「很多标的都没分时」根因：deploy 链用 --limit 120 覆盖了 16:00 抓到的 260 份，
     # 池子却有两百多只。① 上限提到 300；② 当日已抓够（≥80% 池内标的）就不重抓，避免覆盖。
     try:
@@ -363,7 +374,6 @@ def main():
             return 0
     except Exception:
         pass
-    today = datetime.now().strftime("%Y-%m-%d")
     if a.fill_fields:
         # 2026-11-28：均价线明细（abovePct/breakN/…）是新增字段，老条目没有 → 只重抓这批。
         cur = json.load(open(OUT, encoding="utf-8"))

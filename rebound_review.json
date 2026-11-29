@@ -1,5 +1,5 @@
 {
- "asOf": "2026-11-28 21:31",
+ "asOf": "2026-11-29 22:34",
  "n": 100,
  "okN": 76,
  "failN": 24,
@@ -7,7 +7,7 @@
   "breakMult": 1.8,
   "washDays": 1.9,
   "minVolPct": 62.1,
-  "reboundVolPct": 118.4
+  "reboundVolPct": 87.1
  },
  "failAvg": {
   "breakMult": 1.8,
@@ -1486,7 +1486,7 @@
    "minVolPct": 78,
    "brokePreLow": false,
    "preLow": 10.9,
-   "reboundVolPct": 1386,
+   "reboundVolPct": 14,
    "reboundPct": 10.01
   },
   {
@@ -1526,7 +1526,7 @@
    "minVolPct": 46,
    "brokePreLow": false,
    "preLow": 5.41,
-   "reboundVolPct": 1017,
+   "reboundVolPct": 10,
    "reboundPct": 10.07
   },
   {

@@ -86,17 +86,17 @@ def main():
             for k, v in keep.items():
                 box[k] = v
             box["success"] = succ[:80]    # 只留最近 80 条，防止无限增长
-        # G66 要「池内 pct≥7% 的票全部在 compare.today.done 里」。票被移进成功池后
-        # 就从 confirmed/watching 消失了，done 若不同步就会报「没进今日已兑现」。
-        # 所以每次运行都按 success 池回填一遍（幂等）。
+        # G66 契约（2026-11-29 修）：compare.today.done **必须严格等于**「池内所有 pct≥7% 的票」，
+        # 一个不能少、也一个不能多。原来这里是「只增不删」的 append：换个交易日、池一重算，
+        # done 里就留下一堆已经不在池内的旧票 —— 2026-11-29 实测 G66 报
+        # 「今日已兑现里有 40 只不在池内或涨幅不足 +7%」直接拦部署。
+        # 改为每次运行按池重建（与 audit_pipeline.g66 的 want 同一口径：chenPool 四池 + duanban 三池）。
         cp = D.get("chenPool") or {}
         cmp_ = cp.setdefault("compare", {})
         tdy = cmp_.setdefault("today", {})
-        done = tdy.get("done")
-        if not isinstance(done, list):
-            done = []
-        have = {str(x.get("code")) for x in done if isinstance(x, dict)}
-        added = 0
+        old_done = tdy.get("done") if isinstance(tdy.get("done"), list) else []
+        old_nm = {str(x.get("code")): str(x.get("name") or "")
+                  for x in old_done if isinstance(x, dict)}
         # 名称兜底：录入口只有代码时（用户从 🔍 面板复制，历史上只有代码），
         # 用全库名称表补，别让兑现列表出现「601086 601086」。
         _nm = {}
@@ -110,21 +110,32 @@ def main():
         for _c, _v in ((D.get("stockConcepts") or {}).get("items") or {}).items():
             if isinstance(_v, dict) and _v.get("name"):
                 _nm.setdefault(str(_c), str(_v["name"]))
-        # 已有 done 条目若缺名也补上（历史那次只有代码）
-        for _d in done:
-            if isinstance(_d, dict) and not _d.get("name"):
-                _d["name"] = _nm.get(str(_d.get("code")), "")
-        for e in (D.get("duanban") or {}).get("success") or []:
-            c = str(e.get("code"))
-            if c and c not in have:
-                nm = e.get("name") or _nm.get(c) or ""
-                if not e.get("name") and nm:
-                    e["name"] = nm
-                done.append({"code": c, "name": nm, "pct": e.get("pct")})
-                have.add(c); added += 1
+        want = {}
+        for _pool, _keys in ((cp, ("strict", "loose", "watching", "success")),
+                             (D.get("duanban") or {}, ("confirmed", "watching", "success"))):
+            for _k in _keys:
+                for _e in (_pool.get(_k) or []):
+                    if not isinstance(_e, dict):
+                        continue
+                    try:
+                        _v = float(_e.get("pct"))
+                    except (TypeError, ValueError):
+                        continue
+                    if _v >= SUCCESS_PCT:
+                        _c = str(_e.get("code") or "")
+                        if _c:
+                            want[_c] = (round(_v, 2), _e.get("name") or "")
+        done = []
+        dropped = 0
+        for _c, (_pct, _n) in sorted(want.items()):
+            done.append({"code": _c,
+                         "name": _n or _nm.get(_c) or old_nm.get(_c) or "",
+                         "pct": _pct})
+        for _x in old_done:
+            if isinstance(_x, dict) and str(_x.get("code")) not in want:
+                dropped += 1
         tdy["done"] = done
-        if added:
-            print("[pool-success] 同步 compare.today.done %d 只" % added)
+        print("[pool-success] 重建 compare.today.done %d 只（剔除过期 %d 只）" % (len(done), dropped))
 
         common.write_data_js(DATA, D, label="[pool-success]")
         print("[pool-success] 移入成功池 %d 只（≥ +%.0f%%）" % (len(moved), SUCCESS_PCT))
