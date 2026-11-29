@@ -819,6 +819,8 @@
   .rb-btn.ghost { background: transparent; color: var(--accent-deep); }
   .rb-stat { font-size: var(--fs-xs); color: var(--ink2); margin-left: auto; }
   /* 政策信号台账（2026-11-28） */
+  .cc-more-btn { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .cc-more-btn:hover { color: var(--accent-deep); }
   .pl-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px dashed var(--line); }
   .pl-d { width: 44px; flex: none; font-size: var(--fs-xs); color: var(--ink2); padding-top: 2px; }
   .pl-b { flex: 1; min-width: 0; }
@@ -4240,6 +4242,17 @@ function renderStopTrack() {
    旧表只有 5 日收益/5 日超额，那是**买入价不可得**的口径（登记日收盘买，
    而复盘写完时已经收盘）；真正回答「照它买赚不赚」的是 T+1 开盘买、买入日次日收盘卖（R100z298：A 股 T+1 交割，当天买当天卖不成立）。
    所以这张表现在先给可执行口径，再给旧口径，并且把 60% 这条线画出来。 */
+function ccToggle(el) {
+  var box = el.parentNode;
+  if (!box) return;
+  var ex = box.querySelector('.cc-extra');
+  if (!ex) return;
+  var open = ex.style.display !== 'none';
+  ex.style.display = open ? 'none' : '';
+  var total = box.querySelectorAll('.cc-chip').length;
+  el.textContent = open ? ('…等 ' + total + ' 只（点开全部）') : '收起（只看前 14 只）';
+}
+
 function renderSignalPerf() {
   /* R100z202（用户 2026-10-25：「复盘台账页面…看着有点太乱了，文字有点太多了，
      可以做成饼状图或者树状图之类的」）：
@@ -6828,9 +6841,18 @@ function chenCompareHtml(c) {
   };
   /* R100z301（用户 2026-11-03 截图「格式不一致」）：原来只有「只有断板」截到 14 只、
      另两段全量渲染，同一张卡里三段名单三种规则。抽成一个函数，三段同上限、同省略写法。 */
+  /* 2026-11-29 用户截图：「…等 32 只」点不了，看不到全部标的。
+     原来省略号是死的 <span>，被截掉的 18 只永远打不开。改成：全部渲染、超出的先隐藏，
+     点省略号就地展开/收起——不跳页、不重排，K 线点击仍然走同一份 _grp。 */
   var chipsOf = function (arr) {
-    return (arr.length ? arr.slice(0, 14).map(lab).join('') : '<span class="cc-more">无</span>') +
-      (arr.length > 14 ? '<span class="cc-more">…等 ' + arr.length + ' 只</span>' : '');
+    if (!arr.length) return '<span class="cc-more">无</span>';
+    var all = arr.map(lab);
+    if (all.length <= 14) return all.join('');
+    return all.slice(0, 14).join('') +
+      '<span class="cc-extra" style="display:none">' + all.slice(14).join('') + '</span>' +
+      '<span class="cc-more cc-more-btn" role="button" tabindex="0" ' +
+      'onclick="ccToggle(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \')ccToggle(this)" ' +
+      'title="点击展开全部 ' + arr.length + ' 只">…等 ' + arr.length + ' 只（点开全部）</span>';
   };
   var poolName = { chen_strict: '陈学长·严格池', chen_loose: '陈学长·放宽池', duanban: '断板反包·确认池' };
   /* R100z222（审核意见 §11 / §7）：把「平 / 跳过 / 无止损」三件事说清楚——
