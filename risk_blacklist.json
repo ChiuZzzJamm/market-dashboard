@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 413,
+  "tx": 312,
   "sina": 0,
   "em": 0
  },
  "date": "2026-11-27",
- "checked": 413,
+ "checked": 312,
  "liftWindow": [
   2,
   5
@@ -17,24 +17,38 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯413/新浪0/东财0）413/413 只取到"
+   "cover": "行情名源（腾讯312/新浪0/东财0）312/312 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 413/413 只取到（东财413/巨潮0）"
+   "cover": "公告源 312/312 只取到（东财312/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 413/413 只取到"
+   "cover": "解禁源 312/312 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 413/413 只取到（仅供参考）"
+   "cover": "质押源 312/312 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
  "blacklist": {
+  "600908": {
+   "name": "无锡银行",
+   "reasons": [
+    "2026-11-14 减持已结束（利空出尽）"
+   ],
+   "count": 1,
+   "watch": [
+    "参考·质押 3.6%（截至 2026-07-17）"
+   ],
+   "severity": "yellow",
+   "progress": [
+    "减持已结束（利空出尽）"
+   ]
+  },
   "001328": {
    "name": "登康口腔",
    "reasons": [

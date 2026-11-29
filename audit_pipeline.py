@@ -898,6 +898,36 @@ def us_expected_floor(exp, now=None):
     return exp
 
 
+def g_us_quotes(r):
+    """美股指数与 indexLine 必须有真实数值（2026-11-29 用户截图暴露）。
+
+    实测：us.indices 的 pct/close **全为 None**、aiPrediction.indexLine 仍是 11-25 的
+    「道指 +0.33% 收 50182.95」——两处一起变旧，页面等于没有美股行情，而闸门一条都没管。
+    """
+    try:
+        D = load_data_json()
+    except Exception:                                            # noqa: BLE001
+        return
+    us = D.get("us") or {}
+    idx = us.get("indices") or []
+    if idx:
+        bad = [i.get("name") for i in idx
+               if i.get("pct") is None or i.get("close") in (None, "", 0)]
+        if bad:
+            r.fail("G26", "美股指数缺数值（pct/close 为空）：%s —— 休市也要沿用上一交易日收盘并注明"
+                          % "、".join(str(x) for x in bad))
+        else:
+            r.ok("G26", "美股指数 %d 项均有 pct/close" % len(idx))
+    il = str((D.get("aiPrediction") or {}).get("indexLine") or "")
+    if il:
+        if not re.search(r"\d", il):
+            r.fail("G26b", "aiPrediction.indexLine 没有任何数字（等于没写行情）")
+        elif len(re.findall(r"[+-]\d+\.\d+%", il)) < 2:
+            r.warn("G26b", "indexLine 里的涨跌幅少于 2 个，可能只写了指数没写幅度")
+        else:
+            r.ok("G26b", "indexLine 含 %d 个涨跌幅" % len(re.findall(r"[+-]\d+\.\d+%", il)))
+
+
 def g8_g9_g10_data(r):
     try:
         D = load_data_json()
@@ -6286,6 +6316,7 @@ def main():
     g6_calendar(r)
     g7_validate_scopes(r)
     g8_g9_g10_data(r)
+    g_us_quotes(r)
     g12_deadlinks(r)
     g13_holiday_table(r)
     if deep:
