@@ -6655,6 +6655,12 @@ function renderDuanban() {
   html += dbPoolHtml('观察池', 'p-watch', '形态进行中、只差最后一根确认K线（待缩量 ＞ 待企稳 ＞ 待脱离）', watch, false, 'w');
   // R100i：断板反包失败池（破位 / 超期失效归档，5 交易日后自动清理）
   html += dbFailHtml(db && db.failPool, 'duanban');
+  /* 2026-11-29 用户：「技术看板最上面本来有近 3 日板块涨幅，是不是删掉了」——是，被误删了。
+     11-25 那次「开盘精选只讲大盘/板块/资金」的重构（00e63b7）把 `#db-fixed` 的写入行一起删了，
+     于是 TOP10 与开盘精选卡一直在拼字符串、却从来没写进 DOM（fixed 变成死变量）。
+     恢复这一行；位置放在 #db-pools 之前，保证切子页时 TOP10 常显。 */
+  var _fx = document.getElementById('db-fixed');
+  if (_fx) _fx.innerHTML = fixed;
   document.getElementById('db-pools').innerHTML = html;
   // R100z162：开盘预测子页也要有子页菜单，否则进去后没有任何入口能切走——
   // 且 dbSubTab 会记住 'od'，下次再进还是它，等于把人锁死在这一页。

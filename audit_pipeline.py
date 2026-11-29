@@ -898,6 +898,34 @@ def us_expected_floor(exp, now=None):
     return exp
 
 
+def g27_dom_writers(r):
+    """「拼了字符串却没写进 DOM」类回归（2026-11-29 近3日板块涨幅消失）。
+
+    11-25 重构把 `#db-fixed` 的写入行删了，TOP10 一直在拼 fixed、却从没落到页面上，
+    整整 4 天没人发现——因为闸门只管内容，不管「生产者有没有接上 DOM」。
+    这里钉死几条关键容器必须既有生产者又有写入者。
+    """
+    try:
+        html = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+    except Exception:                                            # noqa: BLE001
+        return
+    # 判据必须钉在「赋值给 innerHTML」上：只出现 getElementById 是不够的
+    # （点击代理里也有 getElementById('db-fixed')，旧判据因此永远 PASS——埋雷时才发现）。
+    pairs = [("#db-fixed", "db-fixed", r"\.innerHTML\s*=\s*fixed"),
+             ("#db-pools", "db-pools", r"\.innerHTML\s*=\s*html")]
+    bad = []
+    for _, cid, varpat in pairs:
+        has_box = ("id=\"%s\"" % cid) in html
+        direct = ("getElementById('%s').innerHTML" % cid) in html
+        indirect = bool(re.search(varpat, html))
+        if has_box and not (direct or indirect):
+            bad.append(cid)
+    if bad:
+        r.fail("G27", "容器存在但找不到写入者（拼了字符串没进 DOM）：%s" % "、".join(bad))
+    else:
+        r.ok("G27", "关键容器（db-fixed/db-pools）都有 DOM 写入者")
+
+
 def g_us_quotes(r):
     """美股指数与 indexLine 必须有真实数值（2026-11-29 用户截图暴露）。
 
@@ -6317,6 +6345,7 @@ def main():
     g7_validate_scopes(r)
     g8_g9_g10_data(r)
     g_us_quotes(r)
+    g27_dom_writers(r)
     g12_deadlinks(r)
     g13_holiday_table(r)
     if deep:
