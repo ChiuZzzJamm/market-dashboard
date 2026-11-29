@@ -9717,7 +9717,10 @@ function thsBoardKlineJsonp(thsCode, cb) {
       set: function (f) { finish(typeof f === 'function' ? f : null); }
     });
   } catch (e) { window[cbName] = function (d) { finish(d); }; }
-  s.src = 'https://d.10jqka.com.cn/v4/line/bk_' + encodeURIComponent(thsCode) + '/01/last.js';
+  /* 2026-11-29 用户：IT服务板块 K 线只画到 11-25。同花顺这个 last.js 走 CDN（响应头 Age: 60），
+     script 标签按 URL 缓存 → 页面拿到的是旧包。加时间戳破缓存，否则用户要手动强刷才更新。 */
+  s.src = 'https://d.10jqka.com.cn/v4/line/bk_' + encodeURIComponent(thsCode) +
+          '/01/last.js?t=' + Date.now();
   s.referrerPolicy = 'no-referrer';
   s.onerror = function () { finish(null); };
   document.head.appendChild(s);
@@ -9768,6 +9771,9 @@ function openSectorKline(name, thsCode, market, boardName, list) {
     return;
   }
   var kl = (window._SEC_KL || {})[thsCode];
+  /* 缓存里最后一根不是最近交易日 → 视为过期，重新取（否则一次旧包会在整场会话里一直显示旧 K 线）。 */
+  var _td = ((window.DASHBOARD_DATA || {}).ashare || {}).tradeDate || '';
+  if (kl && kl.length > 1 && _td && kl[kl.length - 1][0] !== _td) kl = null;
   if (kl && kl.length > 1) {
     document.getElementById('stk-kline').innerHTML = dbKlineSvg(kl);
     return;

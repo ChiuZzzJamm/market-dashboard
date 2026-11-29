@@ -27,7 +27,11 @@ def acquire(task):
     r = subprocess.run([sys.executable, os.path.join(HERE, "pipeline_lock.py"),
                         "acquire", "--task", task, "--wait", "120"],
                        capture_output=True, text=True, cwd=HERE)
-    return "[LOCK][OK]" in r.stdout or "STOLEN" in r.stdout
+    # R100z3xx（2026-11-29）：deploy.sh 会导出 PIPELINE_LOCK_TASK，父任务持锁时本脚本拿到的是
+    # `[LOCK][REENTRANT] …子步骤放行、不改锁`。原判据只认 [LOCK][OK]/STOLEN，于是**在 deploy 里
+    # 恒判失败**（"拿不到 data 锁"），成功池整轮不更新 —— 这正是 G66「今日已兑现里有 40 只
+    # 不在池内或涨幅不足 +7%」连续几天拦部署的根因。REENTRANT 就是成功拿到锁，必须放行。
+    return any(k in r.stdout for k in ("[LOCK][OK]", "STOLEN", "[LOCK][REENTRANT]"))
 
 
 def release(task):
