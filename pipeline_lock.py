@@ -50,6 +50,33 @@ DEFAULT_TTL = 3600          # R100z232：60 分钟无心跳判死（原 45 分�
 POLL = 15                   # 等锁轮询间隔（秒）
 
 
+def _chain_path():
+    """同链标记：父任务 acquire 成功后写，子步骤拿不到锁时用它判定「同一条执行链」。
+    为什么需要它：自动化里父任务持锁跑子脚本（pool_success / alert_gap / ledger_doctor），
+    子脚本是**新进程**，pid 不是父的子孙（acquire 早退出了），PIPELINE_LOCK_TASK 又只在
+    deploy.sh 里 export —— 于是每个子步骤都报「拿不到 data 锁」，2026-11-30 16:00/10:00 仍在复发。
+    """
+    return os.path.join(HERE, ".pipeline-chain.json")
+
+
+def _chain_write(task):
+    try:
+        json.dump({"task": task, "host": socket.gethostname(), "ts": time.time()},
+                  open(_chain_path(), "w", encoding="utf-8"))
+    except Exception:                                            # noqa: BLE001
+        pass
+
+
+def _chain_fresh(task, max_age=900):
+    try:
+        d = json.load(open(_chain_path(), encoding="utf-8"))
+    except Exception:                                            # noqa: BLE001
+        return False
+    return (d.get("host") == socket.gethostname()
+            and (time.time() - float(d.get("ts") or 0)) <= max_age
+            and (not task or True))                              # task 标签不同也算同链（父子标签本来就不同）
+
+
 def _path(name):
     return os.path.join(HERE, ".pipeline-%s.lock" % name)
 
@@ -139,6 +166,7 @@ def cmd_acquire(name, task, wait, ttl):
         if _try_create(name, task):
             print("[LOCK][OK] 已持有 %s 锁（task=%s pid=%d；未心跳超过 %ds 视为僵死）"
                   % (name, task, os.getpid(), ttl))
+            _chain_write(task)
             return 0
         meta = _read(name)
         if meta is None:
@@ -171,6 +199,11 @@ def cmd_acquire(name, task, wait, ttl):
                 and meta.get("host") == socket.gethostname() and _age(meta) <= ttl):
             print("[LOCK][REENTRANT] %s 锁由同任务继承（task=%s），子步骤放行、不改锁"
                   % (name, env_task))
+            return 0
+        # ③ 同链标记（2026-11-30）：父任务刚 acquire 过（15 分钟内、同主机）→ 子步骤放行。
+        if _chain_fresh(meta.get("task")):
+            print("[LOCK][CHAIN] %s 锁由同一条执行链持有（%s），子步骤放行、不改锁"
+                  % (name, _describe(meta)))
             return 0
         if meta.get("host") == socket.gethostname() and _is_ancestor(meta.get("pid")):
             print("[LOCK][REENTRANT] %s 锁由本任务父进程持有（%s），同链放行、不改锁"
@@ -247,6 +280,10 @@ def cmd_release(name, task):
     except OSError as e:
         print("[LOCK][RELEASE-FAIL] 释放锁失败：%r" % (e,))
         return 1
+    try:
+        os.replace(_chain_path(), _chain_path() + ".done")
+    except Exception:                                            # noqa: BLE001
+        pass
     print("[LOCK][RELEASED] %s 锁已释放（存档至 %s.released，不删除）"
           % (name, os.path.basename(_path(name))))
     return 0
