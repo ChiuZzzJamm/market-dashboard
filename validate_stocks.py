@@ -874,8 +874,8 @@ def check_risk_blacklist(D, scope='all'):
       all / us  → us + ashare 五节（07:00、周日任务职责；
                   这两个任务自己就是这些标的的选股者，必须自己过闸，不能
                   把黑名单推给 19:30 叙事步去背，否则等于没闸）
-      all / star→ duanban.brief.picks（9:45 职责；star 同样由本任务自己挑，
-                  9:45 又禁止池外补股，若不过闸就等于 star 这一支完全没有硬闸）
+      all / star→ duanban.brief.picks（10:00 职责；star 同样由本任务自己挑，
+                  10:00 又禁止池外补股，若不过闸就等于 star 这一支完全没有硬闸）
 
     ⚠️ R100z41 补记：scope='brief' 原本不在任何分支里，check_risk_blacklist 直接
     返回空、main() 的 violations 也恒为空——「--scope brief 跑出 ALL OK」其实是
@@ -927,7 +927,7 @@ def check_risk_blacklist(D, scope='all'):
                         warns_out.append(
                             f"开盘精选事后新增风险(红)：{code} {nm}（{reasons}）@ {where}"
                             f"——命中公告日期 {max(late)} 晚于精选成稿日 {asof}，属成稿后才披露的信息；"
-                            f"当日精选不可改写（prompt 硬约束），下一交易日 09:45 用刷新后的黑名单自动剔除")
+                            f"当日精选不可改写（prompt 硬约束），下一交易日 10:00 用刷新后的黑名单自动剔除")
                     else:
                         out.append(f"个股硬风险黑名单命中(红/硬剔)：{code} {nm}"
                                    f"（{reasons}）——须换股，不得留在 8 只池（R100z13 硬闸）")
@@ -959,7 +959,7 @@ def check_risk_blacklist(D, scope='all'):
                             scan(imp.get('stocks'), f"{mk}.{key}.impacts", hard=False)
     if scope in ('all', 'brief'):
         # R100z41：🌟开盘精选的 picks 是本任务自己挑的，不许池外补股，
-        # 那就必须自己过闸——否则 9:45 整条链路完全没有硬风险拦截面。
+        # 那就必须自己过闸——否则 10:00 整条链路完全没有硬风险拦截面。
         star = (D.get('duanban') or {}).get('brief') or {}
         scan(star.get('picks'), 'duanban.brief.picks', asof=str(star.get('date') or '')[:10] or None)
         # R100z167：断板确认池/观察池也要过一遍。它们是 check_duanban 的机械产物，
@@ -1329,7 +1329,7 @@ def check_story_quality(D):
 
 def check_star_module(D):
     """R98k 软闸门：① 双池上涨概率全池拉平（如全为 50%）→ 疑似未校准 WARN；
-    ② duanban.brief（9:45 开盘精选）picks 数量不限（≥1，R98l）；
+    ② duanban.brief（10:00 开盘精选）picks 数量不限（≥1，R98l）；
        picks 允许三类：a) 双池内标的（src='pool'）；b) src='board' 的板块动量标的
        （早盘真实强势板块领涨股，R98n，允许池外）；c) src='bp'/'hz'/'acc' 的技术池标的
        （横盘启动/谐波，R100m 前一日 16:00 数据步产物，允许池外）。
@@ -1596,11 +1596,11 @@ def main():
         _print_help()
     as_json = '--json' in sys.argv
     # R100z16 --no-fix：纯只读校验，不自动补 direction / 不剔 duanban / 不重排 / 不写盘。
-    # 9:45 唯一写入口是 duanban.brief，跑默认模式反会被 validate 改掉 duanban 池内
+    # 10:00 唯一写入口是 duanban.brief，跑默认模式反会被 validate 改掉 duanban 池内
     # probability 与池成员、重排 aiPrediction 标的，等于从后门绕过任务自己的禁令。
     no_fix = '--no-fix' in sys.argv
     # R100z16 --scope：让每个自动化只对自己写的节点负责，拆掉
-    # 「FAIL 全在 aiPrediction 却要 9:45 / 07:00 修到 ALL OK」的死锁——
+    # 「FAIL 全在 aiPrediction 却要 10:00 / 07:00 修到 ALL OK」的死锁——
     # 那两个任务被绝对禁止改 aiPrediction，等于被要求修自己碰不了的东西。
     scope = 'all'
     for _i, _a in enumerate(sys.argv):

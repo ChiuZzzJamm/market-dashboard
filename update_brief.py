@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🌟 开盘精选（R98k→R99，每日 9:45 自动化调用）。
+"""🌟 开盘精选（R98k→R99，每日 10:00 自动化调用）。
 
 职责（脚本自包含、AI 只复核不改结构）：
   1. 读 data.js 断板反包双池（07:00 复核后的 confirmed/watching，sentiment/probability 已校准）；

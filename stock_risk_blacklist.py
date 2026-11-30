@@ -53,7 +53,7 @@ let m = s.match(/window\s*\.\s*DASHBOARD_DATA\s*=\s*(\{[\s\S]*\});?\s*$/);
 if (!m) { console.error('data.js parse failed'); process.exit(1); }
 let d; try { d = eval('(' + m[1] + ')'); } catch (e) { console.error('eval failed', e.message); process.exit(1); }
 // R100z70：扫描域从「仅 aiPrediction」扩为 aiPrediction + us/ashare 五节要闻(含 impacts) +
-// 三技术池(断板/谐波/横盘启动)。此前 validate 的新闻闸/9:45 star 闸
+// 三技术池(断板/谐波/横盘启动)。此前 validate 的新闻闸/10:00 star 闸
 // 都拿本文件当日标的对象做命中，扫描域不含这些 code 时闸门等于对它们失明。
 const codes = []; const seen = {}; const names = {};
 function add(st) {
@@ -96,7 +96,7 @@ for (const st of (((d.breakoutPool || {}).passed) || [])) add(st);
 //   但本文件的扫描域不含它，于是只在陈学长池里的票**从来没被扫过**，
 //   risk_gate 拿不到它的 red 记录自然也剔不掉（闸门对这两池全程失明）。
 for (const k of ['strict', 'loose']) for (const st of (((d.chenPool || {})[k]) || [])) add(st);
-// 同理：开盘精选（9:45 产物）也是 risk_gate 的剔除目标，同样要进扫描域。
+// 同理：开盘精选（10:00 产物）也是 risk_gate 的剔除目标，同样要进扫描域。
 for (const st of (((db.star || {}).picks) || [])) add(st);
 process.stdout.write(JSON.stringify({ date: (d.aiPrediction || {}).date || null, codes: codes, names: names }));
 """

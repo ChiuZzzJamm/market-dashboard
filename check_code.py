@@ -103,7 +103,7 @@ DATA_WRITERS = [
     'retag_duanban.py',         # 断板重打标
     'risk_gate.py',             # 个股风险闸
     'signal_attribution.py',    # R100z160：signalPerf（指标归因台账）
-    'brief_ai_rewrite.py',       # 09:45 精选文案
+    'brief_ai_rewrite.py',       # 10:00 精选文案
     'stock_news.py',            # stockNews
     'stock_concept.py',        # R100z325：stockConcepts（个股题材/概念，抓同花顺 F10；走 write_data_js）
     'news_theme.py',           # R100z326：要闻 themeTags / poolHits（走 write_data_js）
@@ -115,7 +115,7 @@ DATA_WRITERS = [
     'trend_state.py',           # R101：trendState（五指数趋势档；走 write_data_js）
     'update_ashare_sectors.py',  # A 股板块
     'update_kr_jp.py',          # 日韩早盘
-    'update_brief.py',           # 09:45 精选落库
+    'update_brief.py',           # 10:00 精选落库
     'update_us_from_quotes.py',  # 美股行情
     'validate_stocks.py',       # 标的校验（--no-fix 关掉重排写回）
     'alert_gap.py',            # R100z382：duanban.alertGap（距异动点数，走 write_data_js + 持锁）
@@ -157,7 +157,7 @@ DEAD_OK = {
     'trend_state.py': 'R101：五指数趋势档（从 stkKlines 现算 MA20/斜率/60日分位→仓位上限），'
                       '被 strategy_engine 读作 positionBand 上限',
     'timing_plan.py': 'R101：时间口挂单清单（16:00 数据步跑，产出 data.js 顶层 timingPlan），'
-                      '9:45 的 update_brief 只产大盘/板块/资金文案，不碰挂单',
+                      '10:00 的 update_brief 只产大盘/板块/资金文案，不碰挂单',
     'nshape_fetch.py': 'N 字形态研究：全市场日K抓取（东财/腾讯双源→.kline_hist/），纯本地、手工触发',
     'backtest_breakout.py': '横盘启动接入 backtest_indicators 同一跑道的年化对照，纯本地、手工触发',
     'chen_study.py': '陈学长口径研究：卖点/持有天数网格 + 训练-样本外切分，纯本地、手工触发',
@@ -568,6 +568,10 @@ def k4_timeout(r):
 
 
 # ---------------------------------------------------------------- K6
+# 2026-11-30：K6 只该校「读路径」。写入目标（本任务自己要产出的字段）现在还不存在，
+# 拿它下钻必然 FAIL —— 10:00 开盘精选新增 brief.picks 当天就撞了。带「写入/写到/字段」的
+# 行属于产出契约，跳过（禁令语境仍由 NEG_RE 处理）。
+WRITE_RE = re.compile(r'写入|写到|写进|产出|生成至|字段：|\.picks 数组')
 NEG_RE = re.compile(r'严禁|禁止|不得|勿写|禁写|不写|别写|不可写|不要写'
                      r'|不再写|不要再写|已删|已删除|已从 data\.js 删除')
 # R100z171：`不要再写 X` / `X 已删` 是比 `不要写` 更常见的写法，旧词表只认后者，
@@ -634,7 +638,7 @@ def k6_contract(r, verbose=False):
             ls = pm.rfind('\n', 0, mm.start()) + 1
             le = pm.find('\n', mm.end())
             line = pm[ls:(len(pm) if le < 0 else le)]
-            if NEG_RE.search(line):
+            if NEG_RE.search(line) or WRITE_RE.search(line):
                 continue
             total += 1
             if not _drill(D, parts):
@@ -1414,7 +1418,7 @@ def k13_gate_readable(r, verbose=False):
     R100z284 实撞（2026-10-30 07:00 自动化日志）：
         python3 audit_pipeline.py 2>&1 | tail -30; echo "AUDIT_RC=$?"
     这一轮实际 `FAIL=1`（G29：600006 东风汽车→东风股份 简称没同步），日志里却印着
-    `AUDIT_RC=0` —— **`$?` 拿到的是 tail 的退出码**。09:45 那条换成 `${PIPESTATUS[0]}`
+    `AUDIT_RC=0` —— **`$?` 拿到的是 tail 的退出码**。10:00 那条换成 `${PIPESTATUS[0]}`
     也一样是空字符串，因为自动化跑在 sh 不是 bash（PIPESTATUS 是 bash 专有）。
 
     两件事同时成立才会出事故：

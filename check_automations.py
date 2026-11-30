@@ -69,7 +69,7 @@ TARGETS = [
     dict(key='B0830', match='美股看板 B',
          rrule_want='FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=8;BYMINUTE=30', slots=[]),
     dict(key='S0945', match='开盘精选',
-         rrule_want='FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=45', slots=['duanban']),
+         rrule_want='FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=10;BYMINUTE=0', slots=['duanban']),
     dict(key='A1600', match='每日A股数据更新',
          rrule_want='FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=16;BYMINUTE=0', slots=['ashare']),
     # R100z196（2026-10-24 用户拍板）：叙事步由 17:00 推迟到 19:30 —— 龙虎榜 18:00 后才披露完。

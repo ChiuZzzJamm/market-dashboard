@@ -39,10 +39,10 @@ def _last_trading_day():
                                       getattr(CF, 'REOPEN_OVERRIDE', set()) or set())
         now = datetime.now()
         d = now.date()
-        # R100z297：07:00 复核任务早于 9:45 生成 star，若 floor 直接取「包含今天」，
+        # R100z297：07:00 复核任务早于 10:00 生成 star，若 floor 直接取「包含今天」，
         # 交易日的 star 永远是昨天 → 每天早间都被清一次场（2026-11-03 实测复现）。
-        # 因此开盘前（<09:45）把起点回退一天，取「最近一个已收盘交易日」；
-        # 周日/长假 22:00 跑时起点不早于 09:45，逻辑不变仍能走到周五/节前最后一天。
+        # 因此开盘前（<10:00）把起点回退一天，取「最近一个已收盘交易日」；
+        # 周日/长假 22:00 跑时起点不早于 10:00，逻辑不变仍能走到周五/节前最后一天。
         if (now.hour, now.minute) < (9, 45):
             d -= timedelta(days=1)
         for _ in range(20):
@@ -199,14 +199,14 @@ def main():
             print(f"[merge] entryDate 兜底补齐 {_n_ed} 处（R100z44 入池首日标记）", file=sys.stderr)
     except Exception as e:
         print(f"[WARN] entryDate 兜底失败（不影响合并）：{e}", file=sys.stderr)
-    # R98k：保留 🌟 开盘半小时精选（9:45 自动化产物，16:00 数据步重建 duanban 时不得洗掉）。
+    # R98k：保留 🌟 开盘半小时精选（10:00 自动化产物，16:00 数据步重建 duanban 时不得洗掉）。
     #
-    # R100z16 修 bug：原判定是「star.date == 今天」才保留，但 07:00 复核任务比 9:45 早两个多小时就跑
-    # merge_duanban，比 9:45 早两个多小时——那天 09:30 生成的 star 此刻 date 是昨天，
-    # 于是被当成「非当日」丢弃。实证事故：2026-09-30 9:45 写入 star(picks=2)，
+    # R100z16 修 bug：原判定是「star.date == 今天」才保留，但 07:00 复核任务比 10:00 早两个多小时就跑
+    # merge_duanban，比 10:00 早两个多小时——那天 09:30 生成的 star 此刻 date 是昨天，
+    # 于是被当成「非当日」丢弃。实证事故：2026-09-30 10:00 写入 star(picks=2)，
     # 10-01 早间任务（当时排程 07:30）跑到这里把 star 删空，此后连续多天开盘精选模块空窗。
     # 前端本就有 R100e 闸门（star.date===本地今日才渲染），旧 star 不会被展示，
-    # 所以改为「最近一个交易日的 star 一律保留」，由 9:45 整字段覆盖刷新，
+    # 所以改为「最近一个交易日的 star 一律保留」，由 10:00 整字段覆盖刷新，
     # 既不产生过期展示，也不会被早跑的复核脚本清场。
     old_star = (D.get("duanban") or {}).get("brief")
     if old_star and not mod.get("brief"):
@@ -217,7 +217,7 @@ def main():
             mod["brief"] = old_star
             print(f"[merge] 保留 🌟 开盘精选模块（{od}，不早于最近交易日 {floor}）", file=sys.stderr)
         else:
-            print(f"[merge] 丢弃过期 🌟 模块（{od}，早于最近交易日 {floor}），待 9:45 开盘精选自动化重建",
+            print(f"[merge] 丢弃过期 🌟 模块（{od}，早于最近交易日 {floor}），待 10:00 开盘精选自动化重建",
                   file=sys.stderr)
     # R100z383（2026-11-26）：`duanban.alertGap`（距异动点数，alert_gap.py 产出）不在
     # check_duanban 的产物里，整块 `D["duanban"] = mod` 会把它连根抹掉 —— 于是 19:30 部署

@@ -374,7 +374,7 @@ PRODUCT_OWNERSHIP = {
     "timingPlan": {
         "require": ("timingPlan", "时限挂单", "挂单清单", "timing_plan"),
         "note": ("R101：断板反包「时间口」挂单清单（timing_plan.py 16:00 数据步产出，"
-                 "口径唯一来源 duanban_timing.py）。只在**前一日收盘后**定单，9:45 的 "
+                 "口径唯一来源 duanban_timing.py）。只在**前一日收盘后**定单，10:00 的 "
                  "update_brief 只产大盘/板块/资金三段文案，不碰挂单（timingExec 已下线）。"),
     },
     "fullScan": {
@@ -384,7 +384,7 @@ PRODUCT_OWNERSHIP = {
                  "② **前端**：「明日可下单·缩量回踩」档要按代码给全市场票取名，"
                  "名字只认 stkKlineNames + fullScan.names 两处，拿不到就只剩代码、"
                  "卡片上认不出是哪只票（R100z270）。所以它不再是「不进前端」的中间产物，"
-                 "豁免由 proof=intermediate 改成自动化点名校验（19:30 / 9:45 / 16:00 三条都点名 full_scan）；"
+                 "豁免由 proof=intermediate 改成自动化点名校验（19:30 / 10:00 / 16:00 三条都点名 full_scan）；"
                  "③ 点名的三条自动化里任一条改名/换措辞，本闸立刻 FAIL——那是提醒你补回去。"),
     },
     "weekendNews": {
@@ -1152,7 +1152,7 @@ def g8_g9_g10_data(r):
     ]
     stale = [f"{k}={v}" for k, v in checks if v and last and v < last]
     # R100z353（2026-11-12）：盘前的「ashare.tradeDate 还是上一交易日」不是缺陷——16:00 数据步
-    # 根本没跑。原来这条 07:00 / 08:30 / 09:45 各报一次，永远为真（24.16d 那类噪音），
+    # 根本没跑。原来这条 07:00 / 08:30 / 10:00 各报一次，永远为真（24.16d 那类噪音），
     # 现在只有**过了 17:00 数据步窗口仍未换日**才 WARN（那时才是真没跑）。
     _now = datetime.now()
     _pre_step = (_now.strftime("%Y-%m-%d") == last and _now.hour < 17)
@@ -1235,33 +1235,33 @@ def g8_g9_g10_data(r):
                     f"——08:30 自动化到期后补写；届时 audit 会校验 pos 是否完整，缺 pos 即 FAIL")
 
     # duanban.brief 存在性（R100z16 清场事故回归）
-    # 休市期缺失属预期（9:45 在下一个交易日才重建），仅当最近交易日刚过 1 天仍缺才判 FAIL
+    # 休市期缺失属预期（10:00 在下一个交易日才重建），仅当最近交易日刚过 1 天仍缺才判 FAIL
     # R100z83（2026-10-08 实战教训）：交易日 **10:00 前** star 缺失降为 WARN——
-    #   star 由 9:45 任务写入，07:00/08:30 任务先于它部署，若此时判 FAIL 会逼着
+    #   star 由 10:00 任务写入，07:00/08:30 任务先于它部署，若此时判 FAIL 会逼着
     #   前置任务按「FAIL 必须修正」条款提前跑 update_brief.py 补造 star（08:11 实际发生），
-    #   违反「9:45 是 star 唯一写入口」的职责边界、产出开盘前低质量版本。
-    #   10:00 后（9:45 窗口已过）仍缺才是真事故，恢复硬拦。
+    #   违反「10:00 是 star 唯一写入口」的职责边界、产出开盘前低质量版本。
+    #   10:00 后（10:00 窗口已过）仍缺才是真事故，恢复硬拦。
     today = datetime.now().strftime("%Y-%m-%d")
-    _before_star_window = datetime.now().hour < 10  # 9:45 任务窗口（留 15 分钟宽限）未过
+    _before_star_window = datetime.now().hour < 11  # 10:00 任务窗口（留 1 小时宽限）未过
     if "brief" not in (D.get("duanban") or {}):
-        # 口径：star 由 9:45 在「交易日当天」写入。
+        # 口径：star 由 10:00 在「交易日当天」写入。
         # ① 下一个交易日还没到（休市期）→ 缺失是必然，PASS（不是缺陷）
-        # ② 下一交易日已到 / 就是今天、但当前 <10:00 → 9:45 尚未跑，WARN（不是缺陷）
+        # ② 下一交易日已到 / 就是今天、但当前 <11:00 → 10:00 尚未跑，WARN（不是缺陷）
         # ③ 下一交易日已到 / 就是今天、且已过 10:00 仍缺 → 真事故（历史上 merge 会把它清场）
         if not nxt or nxt > today:
             r.ok("G10", f"duanban.brief 当前缺失属预期：下一个交易日 {nxt or '—'} 尚未到"
-                        f"（9:45 开盘精选届时写入；R100z16 后 merge 不再清场）")
+                        f"（10:00 开盘精选届时写入；R100z16 后 merge 不再清场）")
         elif _before_star_window:
-            r.warn("G10", f"duanban.brief 缺失但当前在 10:00 前（下一交易日 {nxt} 当天、9:45 开盘精选"
+            r.warn("G10", f"duanban.brief 缺失但当前在 11:00 前（下一交易日 {nxt} 当天、10:00 开盘精选"
                           f"尚未跑）——属预期，07:00/08:30 任务**不要**跑 update_brief.py 补造，照常部署；"
                           f"10:00 后仍缺才升级 FAIL")
         else:
-            r.fail("G10", f"duanban.brief（🌟开盘精选）缺失，而下一交易日 {nxt} 已到且已过 9:45 窗口"
+            r.fail("G10", f"duanban.brief（🌟开盘精选）缺失，而下一交易日 {nxt} 已到且已过 10:00 窗口"
                           f"——历史曾因 merge 时序被清场，属真事故，须排查清场根因并补回")
     else:
         sd = (D["duanban"]["brief"] or {}).get("date")
         if sd and last and sd < last:
-            r.warn("G10", f"duanban.brief.date={sd} 早于最近交易日 {last}（9:45 未跑则正常）")
+            r.warn("G10", f"duanban.brief.date={sd} 早于最近交易日 {last}（10:00 未跑则正常）")
         else:
             r.ok("G10", f"duanban.brief 存在（date={sd}）")
 
@@ -1407,7 +1407,7 @@ def g12_deadlinks(r):
         r.ok("G12", f"{len(autos)} 条看板自动化 cwds 均为合法 JSON 数组且指向本项目、rrule 非空")
 
     # ②c 流程纪律：会 deploy.sh 上线的自动化必须接审计闸门；prompt 不得写死闸门基线数字。
-    # R100z65：此前 audit_pipeline 只接在 19:30 与周日 22:00 两条上，07:00/08:30/9:45
+    # R100z65：此前 audit_pipeline 只接在 19:30 与周日 22:00 两条上，07:00/08:30/10:00
     # 三条都会 deploy.sh 上线却绕过闸门——「闸门只长在部分任务身上」也是半死链路。
     # 而写死 PASS=24 这类基线数字，闸门一增项就必然误判（现自报 27）。
     miss_gate = [a["name"] for a in autos
@@ -1555,7 +1555,7 @@ def g14_prompt_broken_path(r):
     相对文件名是否存在于磁盘，扫不到 prompt 内写死的绝对路径，故补本闸固化。
 
     注意：本闸只拦「缺 dashboard/ 的裸路径签名」，不拦「cd /WorkBuddy/market dashboard && python3 ...」
-    这种未引号 cd 形式——后者在自动化执行器内能正确运行（19:30/08:30/09:45 及本任务内
+    这种未引号 cd 形式——后者在自动化执行器内能正确运行（19:30/08:30/10:00 及本任务内
     多行正确调用均为该形式，已实证可部署），本地裸 shell 测出的 cd 报错属执行上下文差异。"""
     autos = load_auto_prompts()
     bad = []
@@ -1737,7 +1737,7 @@ def collect_g16_checks(D):
             if isinstance(e, dict):
                 add(f"duanban.{pool}[{i}].story", e.get("story"), 100)
 
-    # 9:45 开盘精选「深度分析」（R100z161c 补闸）。二节速查表早写着 pushText 300-700 /
+    # 10:00 开盘精选「深度分析」（R100z161c 补闸）。二节速查表早写着 pushText 300-700 /
     #   sentiment 120-200，但 G16/G17 都不扫 duanban.brief → 两个字段长期零保护。
     #   只加地板不加上限（超上限归 check_narrative 的 OVER 清单，硬拦会逼 AI 删内容）。
     _star = (D.get("duanban") or {}).get("brief") or {}
@@ -1861,7 +1861,7 @@ def collect_g17_owners(D):
         for i, e in enumerate(dbsec.get(pool) or []):
             if isinstance(e, dict):
                 put(e.get("story"), f"duanban.{pool}[{i}]")
-    # R100z161c：9:45 深度分析纳入复读面（AI 手工文本，与 outlook/要闻常出自同一批措辞）
+    # R100z161c：10:00 深度分析纳入复读面（AI 手工文本，与 outlook/要闻常出自同一批措辞）
     _star17 = (D.get("duanban") or {}).get("brief") or {}
     if isinstance(_star17, dict) and _star17.get("pushText"):
         put(_star17.get("pushText"), "duanban.brief.pushText")
@@ -4781,7 +4781,7 @@ def g57_trend_asof(r):
                       f"看不出来。跑 trend_state.py --write --fetch 重算")
         return
     if aof > td:
-        # R100z353：盘中补算（09:45 开盘精选会跑 trend_state --fetch）时 asOf 必然是**今天**，
+        # R100z353：盘中补算（10:00 开盘精选会跑 trend_state --fetch）时 asOf 必然是**今天**，
         # 而 ashare.tradeDate 还是上一交易日收盘 —— 这是正常时序，不是「tradeDate 漏更新」。
         # 只有过了 17:00 数据步窗口、asOf 仍是今天而 tradeDate 还停在更早，才说明换日漏了。
         import datetime as _dt
@@ -6414,7 +6414,7 @@ def main():
     # 起因（2026-10-30 07:00 日志复盘）：自动化里常见的写法是
     #     python3 audit_pipeline.py 2>&1 | tail -30; echo "AUDIT_RC=$?"
     # `$?` 拿到的是 **tail** 的退出码，恒 0 —— 那一轮实际 `FAIL=1`（G29 简称不一致），
-    # 日志里却写着 `AUDIT_RC=0`。09:45 那条换成 `${PIPESTATUS[0]}` 也一样空，因为
+    # 日志里却写着 `AUDIT_RC=0`。10:00 那条换成 `${PIPESTATUS[0]}` 也一样空，因为
     # 自动化跑在 sh 而不是 bash。**退出码一过管道就丢**，靠它判成败等于没判。
     #
     # 所以把结论写进输出正文：即使被 tail 截断、被管道吞掉退出码，只要读到这一行就知道
