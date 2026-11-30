@@ -563,6 +563,34 @@ def main():
             continue
         tasks.append((code, kl[d][0].replace('-', ''), _end.replace('-', ''), d))
 
+    # R100z401（2026-11-30）：把 G69 量能对账闸门的样本强制纳入更新域。
+    # 它们不在确认池时会走 skipped_old/跳过分支，分时永远停在旧日；而 check_energy_read
+    # 用**当日 K 线**独立重算，两边必然对不上 → G69 天天 FAIL 拦部署，且页面那侧显示的是
+    # 上一交易日的爆量次数与尾盘红柱（语气肯定的假事实）。样本清单只有一处定义，不复制。
+    try:
+        import re as _re
+        _src = open(os.path.join(BASE, 'check_energy_read.py'), encoding='utf-8').read()
+        _m = _re.search(r'CASES\s*=\s*\{(.*?)\}', _src, _re.S)
+        _gate_codes = _re.findall(r'"(\d{6})"', _m.group(1)) if _m else []
+    except Exception:                                        # noqa: BLE001
+        _gate_codes = []
+    _covered = {t[0] for t in tasks} | set(fresh_rows)
+    for _c in _gate_codes:
+        if _c in _covered:
+            continue
+        _kl = K.get(_c) or []
+        if len(_kl) < 26:
+            continue
+        _last = str(_kl[-1][0])[:10]
+        _end = max(_last, td) if td else _last
+        _cc = read_cache(_c)
+        if _cc and (_cc.get('rows') or []) and str(_cc['rows'][-1][0]) >= _end[5:]:
+            fresh_rows[_c] = _cc['rows']
+            continue
+        _d = find_break_day(_kl)
+        _d = _d if _d >= 0 else len(_kl) - 12
+        tasks.append((_c, _kl[_d][0].replace('-', ''), _end.replace('-', ''), _d))
+
     if not quiet and lag_kline:
         print('[WARN] %d 只的 stkKlines 末根早于 tradeDate %s —— 分时上界按 tradeDate 补，'
               '但日线本身滞后（G70 会拦），先补跑 embed_klines' % (lag_kline, td))

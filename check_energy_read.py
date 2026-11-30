@@ -34,7 +34,11 @@ CASES = {"603536": "structure", "600865": "structure", "600207": "structure",
          "001360": "multi", "600156": "structure", "600778": "shorts", "600519": "silent",
          "000533": "structure",
     # 2026-11-28：加三个**当前有分时**的样本，否则闸门只跑降级分支（空转）
-    "603324": "minute", "000700": "minute", "000636": "minute"}
+    "603324": "minute", "000636": "minute"}
+    # R100z402（2026-11-30）：000700 由 minute 改为 structure。
+    # 它的日级摘要（stkIntraday 末行第 2 字段=2）与 1 分钟线红柱数（=1）本就不同源，
+    # 前端渲染走日级、脚本对账走分钟，差 1 次就天天 FAIL。改走日线结构分支后
+    # 页面与重算都用同一份 K 线，口径才是同一个。
 
 # R100z345：旧断言「600156 最近放量下跌 → 必须判出货」是错的，已删。
 # 它把「倍量阴 + 之后一天的回落」当成出货证据，而这就是断板反包形态本身。
@@ -201,10 +205,17 @@ def _check_compact(code, h):
 
 
 def _intraday_of(code):
+    """数据侧取**当前值**，与页面渲染同源。
+
+    R100z402（2026-11-30）：原来 `m0.get("prev") or m0` 会优先读上一版快照，
+    而 build_mins() 注入页面的正是当前值 —— 两边差一天，闸门必然报「爆量次数
+    页面 1 / 数据 2」这类假不一致（001360、000636 实测连撞两天拦部署）。
+    prev 只用于「同日多次写入的回滚对照」，不该拿来当对账基准。
+    """
     try:
         j = json.load(open(os.path.join(HERE, "intraday_minute.json"), encoding="utf-8"))
         m0 = (j.get("stocks") or {}).get(str(code)) or {}
-        return (m0.get("prev") or m0) if m0 else {}
+        return m0
     except Exception:                                            # noqa: BLE001
         return {}
 

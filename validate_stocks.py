@@ -1532,11 +1532,13 @@ def check_sector_board(D, scope='all'):
     boards = [str(b.get('name')) for b in ((D.get('ashare') or {}).get('allBoards') or [])
               if isinstance(b, dict) and b.get('name')]
     boards = list(dict.fromkeys(boards))     # 去重保序：近似候选不许出现三个同名
-    if len(boards) < 20:
-        # 16:00 板块抓取失败时 allBoards 会空/短，此时**不能**判 FAIL：那会把
-        # 「数据源没抓到」变成「AI 写错了名字」，逼它去改本来正确的名字。
-        warns.append('allBoards 只有 %d 个板块，无法校验预测板块名（多半是 16:00 抓取失败，'
-                     '不是名字错）' % len(boards))
+    # R100z400（2026-11-30）：同花顺行业分页只抓到第 1 页（50/90）时，跌幅靠后的行业
+    # （银行、机场航运等）根本不在 allBoards 里 —— 那不是「AI 写错名字」，是数据缺页。
+    # 旧阈值 20 会让 50 条的半量数据进严格校验，把真实行业名判成 FAIL 拦住部署。
+    # allBoards 的设计口径是 90 个一级行业（R98h 分页抓全），不足 90 即视为不完整。
+    if len(boards) < 90:
+        warns.append('allBoards 只有 %d 个板块（口径应为 90，多半是分页只抓到第 1 页），'
+                     '无法完整校验预测板块名：本轮按缺页处理，不判名字错' % len(boards))
         return fails, warns
     bset = set(boards)
     try:
