@@ -1808,7 +1808,12 @@ def main():
             continue
         new_fails.append({"code": c, "name": e.get("name") or "",
                           "sector": e.get("sector") or "", "form": e.get("form") or "",
-                          "reason": "形态失效（不再满足放量断板+缩量站稳结构）",
+                          # 2026-11-30 用户：「相似图形怎么都在失效池，是 bug 吗」——
+                          # 这里原来是兜底桶：任何「今天不在池里」的票都被写成「形态失效」，
+                          # 与断板池那边「形态本身没坏」自相矛盾，读起来像系统判定它坏了。
+                          # 改成如实描述：今日未满足确认条件 ≠ 形态失效；具体差哪条看 form。
+                          "reason": "今日未满足确认条件（形态本身没坏，差哪条见形态串）",
+                          "archivedDate": _data_day,
                           "entryDate": _data_day})
     mod["failPool"] = roll_fail_pool(old_mod.get("failPool") or [], new_fails, _data_day,
                                      exclude_codes=cur_codes | _failed)
