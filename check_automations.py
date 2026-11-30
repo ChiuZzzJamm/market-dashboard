@@ -361,6 +361,8 @@ def chk_baseline(T, r):
         r.fail('B5', '缺少 audit_expectations.json，基线无法对账')
         return
     exp = json.load(open(exp_path, encoding='utf-8'))
+    global _BASE_SEEN
+    _BASE_SEEN = _base_load()
     by_id = {t['id']: t for t in T}
 
     # 覆盖率（R100z180）：库里每一条看板自动化都必须有基线条目。
@@ -405,6 +407,26 @@ def chk_baseline(T, r):
     if not miss and not uncovered:
         r.ok('B5', '基线 %d 条短语与线上 prompt 逐字一致（%d 条任务对账、%d 条均有基线条目）'
              % (checked, len(by_id), len(by_id) - len(uncovered)))
+
+
+_BASE_SEEN = {}
+BASE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit_field_baseline.json")
+
+
+def _base_load():
+    """字段落盘史：{路径: 最近一次确认存在的日期}。B6 用它区分「首次缺失」与「退化」。"""
+    try:
+        return json.load(open(BASE_FILE, encoding="utf-8")).get("seen") or {}
+    except Exception:                                            # noqa: BLE001
+        return {}
+
+
+def _base_save(seen):
+    try:
+        json.dump({"updatedAt": datetime.now().strftime("%Y-%m-%d"), "seen": seen},
+                  open(BASE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception:                                            # noqa: BLE001
+        pass
 
 
 # ---------------------------------------------------------------- B6 字段台账
@@ -719,6 +741,13 @@ def chk_fields(T, r, verbose=False):
                         note = ''
                         if ex and ex[0] and today > ex[0]:
                             note = '（首跑豁免 %s 已过期：脚本没写，不是时序问题）' % ex[0]
+                        # 2026-11-30 用户拍板：上游首次漏写新字段不该拦部署，但「以前有、现在没了」
+                        # 必须硬拦——那才是真的退化。判据用 audit_field_baseline.json 的落盘史。
+                        if p not in _BASE_SEEN:
+                            r.warn('B6', '%s 的 %s 指向不存在的字段：%s（历史从未落盘过，'
+                                        '首次缺失降为 WARN，不拦部署）%s'
+                                   % (key, kind, why, note))
+                            continue
                         bad.append('%s 的 %s 指向不存在的字段：%s —— %s%s'
                                    % (key, kind, why,
                                       'AI 照着写会往空处落盘' if kind == 'writesFields'
@@ -727,6 +756,18 @@ def chk_fields(T, r, verbose=False):
                     if ex:
                         r.warn('B6', '%s 的 %s 已能走通 —— 首跑豁免应从 pendingFields 删掉（否则豁免长期化）'
                                % (key, p))
+    # ⑥b 落盘史：把本次真能下钻的路径记进基线（供下次区分「首次缺失」与「退化」）
+    try:
+        _good = _base_load()
+        for spec in exp.get('automations') or []:
+            for pth in spec.get('dataFields') or []:
+                pp = str(pth).split('：')[0].strip()
+                if pp and _resolve_field(D, pp)[0] == 'ok':
+                    _good[pp] = today
+        _BASE_SEEN.update(_good)
+        _base_save(_BASE_SEEN)
+    except Exception:                                            # noqa: BLE001
+        pass
     # ⑥ 状态收尾：只留台账里还登记着的自写路径。字段从台账删掉后状态一起清，
     # 免得文件无限长，也免得同一路径下次重新登记时带着上次的连续天数「复活」直接报 WARN。
     for p in list(sw):

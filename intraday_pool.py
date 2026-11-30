@@ -352,13 +352,41 @@ def collect_codes(D):
                 names.setdefault(c, it.get("name") or "")
     except Exception:                                            # noqa: BLE001
         pass
+    # 2026-11-30 用户：「失效池也抓分时」——要能对比「前一天什么样、今天什么样」，
+    # 复盘为什么反包失效。只抓**最近 5 个交易日内归档**的（全量 200 只会撞反爬），
+    # 并按归档日倒序，保证最新的先抓到。
+    try:
+        from common import trading_days_between
+    except Exception:                                            # noqa: BLE001
+        trading_days_between = None
+    today_iso = str((D.get("ashare") or {}).get("tradeDate") or "")[:10]
+    fails = []
+    for src, arr in (("duanban", (D.get("duanban") or {}).get("failPool") or []),
+                     ("chen", (cp or {}).get("failPool") or [])):
+        for e in arr:
+            c = str(e.get("code") or "")
+            if not c:
+                continue
+            d = str(e.get("archivedDate") or e.get("failedDate") or e.get("entryDate") or "")[:10]
+            age = 99
+            if d and today_iso:
+                try:
+                    age = trading_days_between(d, today_iso) if trading_days_between else 0
+                except Exception:                                # noqa: BLE001
+                    age = 0
+            fails.append((age, d, c, e.get("name") or ""))
+    fails.sort(key=lambda x: x[1], reverse=True)
+    for age, d, c, n in fails:
+        if age is not None and age <= 5:
+            codes.append(c)
+            names.setdefault(c, n)
     return list(dict.fromkeys(codes)), names
 
 
 def main():
     ap = argparse.ArgumentParser(description="池内标的分时承接体检")
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--limit", type=int, default=300)
+    ap.add_argument("--limit", type=int, default=400)
     ap.add_argument("--if-fresh", action="store_true", help="当日已抓够就跳过，防止低上限的短跑覆盖长跑成果")
     ap.add_argument("--force", action="store_true",
                     help="口径修正后用：允许在非交易日按最后一场数据重算（只配 --recompute）")
