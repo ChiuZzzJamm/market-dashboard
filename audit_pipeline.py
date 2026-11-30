@@ -939,10 +939,20 @@ def g_us_quotes(r):
     us = D.get("us") or {}
     idx = us.get("indices") or []
     if idx:
-        bad = [i.get("name") for i in idx
-               if i.get("pct") is None or i.get("close") in (None, "", 0)]
+        # R100z380：真正落盘的字段名是 changePct/point（update_us_from_quotes 与前端 pt/涨跌幅都用它），
+        # pct/close 只是文档口径的别名。原实现只认 pct/close，导致 07:00 每次都被误判「指数缺数值」。
+        # 两套都认，任一为空才算缺。
+        def _pct(i):
+            v = i.get("pct")
+            return i.get("changePct") if v is None else v
+
+        def _close(i):
+            v = i.get("close")
+            return i.get("point") if v in (None, "", 0) else v
+
+        bad = [i.get("name") for i in idx if _pct(i) is None or _close(i) in (None, "", 0)]
         if bad:
-            r.fail("G26", "美股指数缺数值（pct/close 为空）：%s —— 休市也要沿用上一交易日收盘并注明"
+            r.fail("G26", "美股指数缺数值（pct/close 与 changePct/point 均空）：%s —— 休市也要沿用上一交易日收盘并注明"
                           % "、".join(str(x) for x in bad))
         else:
             r.ok("G26", "美股指数 %d 项均有 pct/close" % len(idx))
