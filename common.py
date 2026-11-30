@@ -1316,3 +1316,16 @@ def fetch_ths_industries():
         if len(rows) < 10:  # 不足一页说明已到尾页
             break
     return out
+
+
+def lock_acquired(stdout: str) -> bool:
+    """pipeline_lock.acquire 的输出是否代表「本次可以写 data.js」。
+
+    2026-11-30 修：R100z390 给 pipeline_lock 加了 `[LOCK][REENTRANT]`（父任务持锁时
+    子步骤放行），但 ledger_doctor.py / alert_gap.py 各自只认 `[LOCK][OK]` 与
+    `[STALE-STOLEN]` → 重入时判定「拿不到锁」、静默跳过 data.js，成绩单/距异动整批
+    停在上一日。判据收口到这一个函数，新增锁状态只改这里。
+    """
+    s = stdout or ""
+    return any(k in s for k in ("[LOCK][OK]", "[LOCK][STALE-STOLEN]",
+                                "[LOCK][REENTRANT]"))

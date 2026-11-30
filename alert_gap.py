@@ -122,7 +122,7 @@ def main():
     rc = subprocess.run([sys.executable, os.path.join(HERE, "pipeline_lock.py"),
                          "acquire", "--task", "alert-gap", "--wait", "90"],
                         capture_output=True, text=True)
-    locked = ("[LOCK][OK]" in rc.stdout) or ("[STALE-STOLEN]" in rc.stdout)
+    locked = common.lock_acquired(rc.stdout)   # R100z397：重入放行也算拿到
     if not locked:
         print("[FAIL] 拿不到 data 锁：%s" % rc.stdout.strip()[:80])
         return 3

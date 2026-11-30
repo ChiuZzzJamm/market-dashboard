@@ -523,7 +523,7 @@ def run(write=False, quiet=False):
             r = subprocess.run([sys.executable, os.path.join(HERE, "pipeline_lock.py"),
                                 "acquire", "--task", "ledger-doctor", "--wait", "90"],
                                capture_output=True, text=True)
-            locked = ("[LOCK][OK]" in r.stdout) or ("[STALE-STOLEN]" in r.stdout)
+            locked = common.lock_acquired(r.stdout)   # R100z397：重入放行也算拿到
             if not locked:
                 # 静默跳过等于「诊断只落了一半」：ledger_actions.json 写进去了、data.js 没有，
                 # 下一轮 G82 会报「两处动作数不一致」，而根因留在 90 秒前的这行日志里。

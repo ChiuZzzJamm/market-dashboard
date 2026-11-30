@@ -131,6 +131,24 @@ def group_by(rows, key, order):
             s['label'] = DIR_LABEL.get(k, k)
         s['small'] = len(g) < MIN_GROUP_N
         out.append(s)
+
+    # R100z397（2026-11-30）：不在 order 内的取值原来被**静默丢弃** —— 当日 aiPrediction
+    # 未给置信度时台账写 conf='unknown'（11-30 有 3 条），成绩单 byConf 只统计 高/中/低，
+    # 分组样本合计 219 ≠ 台账 222，G37 直接拦部署；而这 3 条在页面上等于不存在。
+    # 现在按原值补兜底组（标 small），让分组合计恒等于台账条数，且不掩盖脏值。
+    seen = set(order)
+    extra = {}
+    for r in rows:
+        k = str(r.get(key) or '') or '未标'
+        if k not in seen:
+            extra.setdefault(k, []).append(r)
+    for k, g in sorted(extra.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        s = stat_rows(g)
+        s[{'conf': 'conf', 'dirClass': 'dir'}[key]] = k
+        if key == 'dirClass':
+            s['label'] = DIR_LABEL.get(k, k)
+        s['small'] = len(g) < MIN_GROUP_N
+        out.append(s)
     return out
 
 
