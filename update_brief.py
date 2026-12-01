@@ -35,8 +35,9 @@ import common  # noqa: E402  R100z285：清临时文件用 purge_tmp（不删，
 # R100z55：原为无兜底硬编码路径，托管 node 升版后目录消失即崩；改为存在性判断 + PATH 兜底。
 _NODE_CAND = "/Users/loccco/.workbuddy/binaries/run-node"
 NODE = _NODE_CAND if os.path.exists(_NODE_CAND) else "node"
-IDX_QT = "https://qt.gtimg.cn/q=sh000001,sz399001,sz399006"
-IDX_NAMES = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指"}
+IDX_QT = "https://qt.gtimg.cn/q=sh000001,sz399001,sz399006,sz399106"
+IDX_NAMES = {"sh000001": "上证指数", "sz399001": "深证成指", "sz399006": "创业板指",
+             "sz399106": "深证综指"}
 
 # R100z192（2026-10-24）：竞价跳空门槛。数字全部来自 24.50 的回测，**不在这里写结论**。
 # 回测（1152 个「断板确认池股票-日」样本、开盘买当日收盘卖、扣 0.20%）：
@@ -108,7 +109,7 @@ def fetch_open_indices():
             except Exception:
                 pass
             amt_yi = round(float(f[37]) / 10000, 0)  # gtimg 成交额单位万元 → 亿
-            out.append({"name": IDX_NAMES.get(sym, f[1]), "pct": pct,
+            out.append({"sym": sym, "name": IDX_NAMES.get(sym, f[1]), "pct": pct,
                         "openPct": open_pct, "amount": amt_yi})
         except Exception:
             continue
@@ -180,12 +181,18 @@ def build_star(D, base=None):
     degraded = gap_reason is not None
 
     # ---- 文案模板（AI 只改写这两段，不新增内容）----
+    # 深证综指只用于算成交额，不进文案（否则「三个指数」变四个，读者读不懂谁是谁）
+    disp = [x for x in idx if x.get("sym") != "sz399106"]
     market_line = "，".join(
         (f"{x['name']}{x['pct']:+.2f}%（开盘{x['openPct']:+.2f}%）"
          if x.get("openPct") is not None else f"{x['name']}{x['pct']:+.2f}%")
-        for x in idx) if idx else "指数快照获取失败"
-    if idx:
-        total_amt = sum(x.get("amount") or 0 for x in idx)
+        for x in disp) if disp else "指数快照获取失败"
+    if disp:
+        # R100z300：原来 sum 所有指数 = 上证 + 深成指 + 创业板指 → **深市算了两遍**
+        # （创业板指成分股落在深市里），报出来的「两市成交」虚高约 1/4（实测 11234 vs 约 8900）。
+        # 两市成交额正确口径 = 沪市（上证指数）+ 深市（深证综指 399106）。
+        _amt = {x.get("sym"): (x.get("amount") or 0) for x in idx}
+        total_amt = _amt.get("sh000001", 0) + (_amt.get("sz399106") or _amt.get("sz399001", 0))
         market_line += f"，半小时两市成交约 {total_amt:.0f} 亿"
     if degraded:
         market_line += "（⚠️ 行业/资金接口抓空，板块判定本次不参与）"

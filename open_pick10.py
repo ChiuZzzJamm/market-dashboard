@@ -36,14 +36,21 @@ def sina_min(sym, datalen=60):
     return json.loads(urllib.request.urlopen(r, timeout=15).read())
 
 
-def minute_score(code, prev_vol30=None):
+def minute_score(code):
     """前半小时分时打分（0~100）。拿不到数据返回 None。"""
     sym = ("sh" if code.startswith("6") else "sz") + code
     try:
-        arr = sina_min(sym, 80)
+        # R100z300：取 600 根 1 分钟线（约 2.4 个交易日），昨日 09:30~10:00 的量
+        # 从同一份响应里算——原来读 intraday_minute.json 的 vol30，而那个字段
+        # 只在 rebound_quality.py 的内部统计里出现过、从没写进该文件，
+        # 于是「同期量比」这一项（60% 权重里的显式子项）天天判 None，静默失效。
+        arr = sina_min(sym, 600)
     except Exception:                                            # noqa: BLE001
         return None
-    today = max(b["day"][:10] for b in arr)
+    days = sorted({b["day"][:10] for b in arr})
+    if not days:
+        return None
+    today = days[-1]
     rows = [b for b in arr if b["day"][:10] == today and b["day"][11:16] <= "10:00"]
     if len(rows) < 20:
         return None
@@ -62,6 +69,12 @@ def minute_score(code, prev_vol30=None):
     hi = max(float(b["high"]) for b in rows)
     lo = min(float(b["low"]) for b in rows)
     gain = (last / o - 1) * 100
+    prev_vol30 = None
+    if len(days) >= 2:
+        prows = [b for b in arr if b["day"][:10] == days[-2] and b["day"][11:16] <= "10:00"]
+        if len(prows) >= 20:
+            pv = sum(float(b["volume"]) for b in prows)
+            prev_vol30 = pv or None
     vr = (vol / prev_vol30) if prev_vol30 else None
     s = 50.0
     s += 18 if last >= vwap else -18                     # 现价在均价线上
@@ -77,17 +90,6 @@ def minute_score(code, prev_vol30=None):
             "last": round(last, 2), "gain": round(gain, 2), "abovePct": round(above * 100),
             "breaks": breaks, "vr": (round(vr, 2) if vr else None),
             "hi": round(hi, 2), "lo": round(lo, 2), "n": len(rows)}
-
-
-def prev_vol30(code, hist):
-    """昨日 09:30~10:00 的量，作为「今日同期量比」的分母。"""
-    day = (hist or {}).get(code) or {}
-    if not day:
-        return None
-    ds = sorted(day)
-    m = day[ds[-1]]
-    v = m.get("vol30")
-    return v if v else None
 
 
 def board_score(sector, D):
@@ -107,14 +109,27 @@ def board_score(sector, D):
     return max(0.0, min(100.0, 50 + float(pct) * 4)), "昨收%+.2f%%" % float(pct)
 
 
+def gt_pct(sym):
+    """腾讯 gtimg 当日涨跌幅（相对**昨收**）。R100z300：原来拿 sina 5 根分钟线算，
+    a[-2] 是「上一分钟」不是昨收 → 算出来的是分钟级变动（实测 10:18 上证真实 -0.38%，
+    脚本报 +0.01%），情绪分恒在 50 附近。改读 gtimg 字段 32（官方涨跌幅）。"""
+    u = "https://qt.gtimg.cn/q=" + sym
+    r = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0",
+                                           "Referer": "https://gu.qq.com/"})
+    txt = urllib.request.urlopen(r, timeout=10).read().decode("gbk", "ignore")
+    f = txt.split('~')
+    cur, prev = float(f[3]), float(f[4])
+    if not prev:
+        raise ValueError("昨收为 0")
+    return (cur / prev - 1) * 100
+
+
 def mood_score():
     try:
-        a = sina_min("sh000001", 5)
-        b = sina_min("sz399001", 5)
-        p1 = (float(a[-1]["close"]) / float(a[-2]["close"]) - 1) * 100
-        p2 = (float(b[-1]["close"]) / float(b[-2]["close"]) - 1) * 100
+        p1 = gt_pct("sh000001")
+        p2 = gt_pct("sz399001")
         p = (p1 + p2) / 2
-        return max(0.0, min(100.0, 50 + p * 12)), "上证%+.2f%% 深成%+.2f%%" % (p1, p2)
+        return max(0.0, min(100.0, 50 + p * 12)), "上证%+.2f%% 深成%+.2f%%（相对昨收）" % (p1, p2)
     except Exception:                                            # noqa: BLE001
         return 50.0, "指数未取到"
 
@@ -125,10 +140,6 @@ def main():
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     D = load_data()
-    try:
-        hist = json.load(open(os.path.join(HERE, "intraday_minute.json"), encoding="utf-8")).get("history") or {}
-    except Exception:                                            # noqa: BLE001
-        hist = {}
     cands = {}
     db = D.get("duanban") or {}
     for k, tag in (("confirmed", "断板·确认"), ("watching", "断板·观察")):
@@ -150,7 +161,7 @@ def main():
     ms, mood_txt = mood_score()
     out = []
     for c, info in cands.items():
-        m = minute_score(c, prev_vol30(c, hist))
+        m = minute_score(c)
         if not m:
             continue
         bs, btxt = board_score(info.get("sector"), D)
