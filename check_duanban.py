@@ -40,8 +40,8 @@
 """
 import argparse
 import json
-import os
 import re
+import os
 import subprocess
 import sys
 import threading
@@ -1449,6 +1449,8 @@ def check_form(code, kline, zt_date_iso):
     n_shrink = n - 1 - i1
     return f"{zt_md}涨停→次{r1:.1f}倍量断板→{n_shrink}日缩量·站稳MA5"
 
+
+_REBACK_USED = 0            # 本次运行已回流数（跨扫描轮次累计，硬上限 8）
 
 MINUTE_JSON = "intraday_minute.json"
 
@@ -3424,14 +3426,78 @@ def main():
                 reason = '未进池（洗盘未完成 / 破位未收回 / 洗盘超 4 日 / 断板量比越界），形态本身没坏'
             else:
                 reason = '超过观察窗口，形态失效'
+            # 2026-12-01：归档必须带「归档日 + 机读原因码」。原来只有 entryDate（入池日）、
+            # archivedDate 为空、reason 是一句四选一的模糊话术 —— 事后既算不出「归档几天了」，
+            # 也没法按原因做回流窗口（000993/002900 就是这么被永久扔掉的）。
+            _why = ('KLINE' if code in failed_codes else
+                    'MCAP' if code in _mc_map else
+                    'GATE' if code in cand_codes else 'EXPIRE')
             new_fails.append({'code': code, 'name': info.get('name', ''),
                               'sector': info.get('sector', ''), 'form': info.get('form', ''),
-                              'reason': reason, 'entryDate': today_str})
+                              'reason': reason, 'entryDate': today_str,
+                              'archivedDate': today_str, 'whyCode': _why})
         carried = _clean_duanban_fail(prev_ds.get('failPool', []), today_str)
         # R100z120（用户 2026-10-12 截图「同一标的既在确认池又在失效池」）：旧归档滚动保留 5 日，
         # 若某票先失效归档、之后又重新走完形态达标进池（本节 cur_codes），旧归档不该再留——
         # 失效池语义 = 已失效且当前不在池。故把当前在池 code 一律从 carried 剔除。
         carried = [f for f in carried if str(f.get('code') or '') not in cur_codes]
+        # ② 受限回流（2026-12-01）：失效池是单向桶，票掉进去就不再重审 —— 000993 闽东电力、
+        #    002900 哈三联 就是这么在洗盘期内被归档、次日涨停却抓不到。
+        #    这里只做**小范围**重审，三条硬约束，避免上一版试跑的灾难（58 只回流、页面爆炸）：
+        #      · 归档 ≤5 个交易日（再久就不是同一个洗盘周期）
+        #      · **只在本地已有 K 线时重审**（不补抓，补抓会把 16:00 拖超时）
+        #      · 每次最多回流 8 只（宁缺毋滥，防止一次性换血）
+        global _REBACK_USED
+        _back_cap = 8
+        _reback = []
+        for f in list(carried):
+            if len(_reback) + _REBACK_USED >= _back_cap:
+                break
+            _c = str(f.get('code') or '')
+            _arch = str(f.get('archivedDate') or f.get('entryDate') or '')[:10]
+            if not _arch:
+                continue
+            try:
+                from common import trading_days_between as _tdb
+                if _tdb(_arch, today_str) > 5:
+                    continue
+            except Exception:                                    # noqa: BLE001
+                continue
+            _raw = (D.get('stkKlines') or {}).get(_c) or []
+            if not _raw:
+                continue                    # 不补抓：本地没有就留在归档池，等主流程扫到
+            _kl = [{"day": r[0], "open": r[1], "close": r[2], "high": r[3],
+                    "low": r[4], "volume": r[5]} for r in _raw if isinstance(r, (list, tuple))]
+            _m = re.search(r"(\d{1,2})/(\d{1,2})涨停", str(f.get('form') or ''))
+            _iso = ("%s-%02d-%02d" % (today_str[:4], int(_m.group(1)), int(_m.group(2)))
+                    if _m else None)
+            if not _iso:                    # 老条目 form 为空 → 从 K 线倒推最近涨停日
+                for _i in range(len(_kl) - 1, max(0, len(_kl) - 11), -1):
+                    if _kl[_i]['close'] / _kl[_i - 1]['close'] - 1 >= 0.097:
+                        _iso = _kl[_i]['day']
+                        break
+            if not _iso:
+                continue
+            try:
+                _st = eval_stage(_c, _kl, _iso)
+            except Exception:                                    # noqa: BLE001
+                _st = None
+            if not _st or _st.get('pool') not in ('confirmed', 'watching'):
+                continue
+            _st.update({"code": _c, "name": f.get('name') or "", "sector": f.get('sector') or "",
+                        "reback": True, "rebackFrom": _arch})
+            mod.setdefault(_st['pool'], []).append(_st)
+            _reback.append(_c)
+            carried.remove(f)
+            print("[reback] %s %s 归档池回流 → %s（%s；归档于 %s）"
+                  % (_c, f.get('name') or '', _st.get('pool'), _st.get('stage'), _arch),
+                  file=sys.stderr)
+        if _reback:
+            _REBACK_USED += len(_reback)
+            cur_codes |= set(_reback)
+        for f in carried:                    # 老条目没有归档日 → 用入池日兜底（不回填就永远算不出「归档几天」）
+            if not f.get('archivedDate'):
+                f['archivedDate'] = str(f.get('entryDate') or today_str)[:10]
         carried_codes = set(f.get('code') for f in carried)
         failPool = carried + [f for f in new_fails if f['code'] not in carried_codes]
         # R100z44：入池首日标记——新入池标的 entryDate=今日，老标的沿用首次入池日（state 逐日携带）。

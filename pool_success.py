@@ -86,6 +86,47 @@ def main():
             for k, v in keep.items():
                 box[k] = v
             box["success"] = succ[:80]    # 只留最近 80 条，防止无限增长
+        # ③ 失效池反包（2026-12-01 用户：000993 闽东电力、002900 哈三联 在失效池却涨停，
+        #    成功池完全没捕捉到）。这里单独扫 failPool：当日涨幅 ≥7% 的票记进
+        #    `fromFailSuccess`（**不进 success、不进 compare.done**，否则 G66 的「池内 pct≥7%」
+        #    口径会被这批池外票打破），并从 failPool 摘掉——它是「已反包」，不是「失效」。
+        _kl_all = D.get("stkKlines") or {}
+        for node in ("duanban", "chenPool"):
+            box = D.get(node) or {}
+            fp = box.get("failPool")
+            if not isinstance(fp, list) or not fp:
+                continue
+            ff = box.get("fromFailSuccess")
+            if not isinstance(ff, list):
+                ff = []
+            have2 = {str(x.get("code")) for x in ff if isinstance(x, dict)}
+            rest2 = []
+            for f in fp:
+                if not isinstance(f, dict):
+                    continue
+                c = str(f.get("code") or "")
+                bars = _kl_all.get(c) or []
+                pct = None
+                if len(bars) >= 2:
+                    try:
+                        d1 = str(bars[-1][0])[:10]
+                        if d1 == today:                      # 只用当日那根，避免把历史涨幅当今天
+                            pct = (float(bars[-1][2]) / float(bars[-2][2]) - 1) * 100
+                    except Exception:                        # noqa: BLE001
+                        pct = None
+                if pct is not None and pct >= SUCCESS_PCT:
+                    if c and c not in have2:
+                        ff.insert(0, {"code": c, "name": f.get("name") or "", "sector": f.get("sector") or "",
+                                      "pct": round(pct, 2), "successDate": today,
+                                      "poolFrom": "failPool", "fromFail": True,
+                                      "form": f.get("form") or "", "archivedDate": f.get("archivedDate")})
+                        have2.add(c)
+                        moved.append((node, c, f.get("name"), pct))
+                    continue                                 # 从失效池摘掉
+                rest2.append(f)
+            box["failPool"] = rest2
+            if ff:
+                box["fromFailSuccess"] = ff[:30]
         # G66 契约（2026-11-29 修）：compare.today.done **必须严格等于**「池内所有 pct≥7% 的票」，
         # 一个不能少、也一个不能多。原来这里是「只增不删」的 append：换个交易日、池一重算，
         # done 里就留下一堆已经不在池内的旧票 —— 2026-11-29 实测 G66 报
