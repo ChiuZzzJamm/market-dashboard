@@ -71,12 +71,29 @@ def main():
                         continue
                     pct = e.get("pct")
                     if isinstance(pct, (int, float)) and pct >= SUCCESS_PCT:
+                        # 2026-12-01 用户口径：只有「涨停→断板→洗盘→再涨停」算反包成功；
+                        # 连板晋级（中间没断板）不进成功池——风险大于收益，他也不会买。
+                        # 判定用日线，不靠条目里的字段（历史条目没有 pattern）。
+                        _pat, _pd = None, {}
+                        try:
+                            import pattern_lib
+                            _bars = (D.get("stkKlines") or {}).get(str(e.get("code"))) or []
+                            if len(_bars) >= 4:
+                                _pat, _pd = pattern_lib.pattern_of(
+                                    e.get("code"), _bars, upto=today)
+                        except Exception:                    # noqa: BLE001
+                            _pat = None
+                        if _pat == "连板晋级":
+                            continue
                         c = str(e.get("code"))
                         if c and c not in have:
                             e2 = dict(e)
                             e2["successDate"] = today
                             e2["stage"] = "已反包成功"
                             e2["poolFrom"] = k
+                            e2["pattern"] = _pat or "未判定"
+                            if _pd:
+                                e2["patternDetail"] = _pd
                             succ.insert(0, e2)
                             have.add(c)
                             moved.append((node, c, e.get("name"), pct))
@@ -115,6 +132,15 @@ def main():
                     except Exception:                        # noqa: BLE001
                         pct = None
                 if pct is not None and pct >= SUCCESS_PCT:
+                    # 同上：连板晋级不是反包，别记进「失效池反包」
+                    try:
+                        import pattern_lib
+                        _p2, _ = pattern_lib.pattern_of(c, _kl_all.get(c) or [], upto=today)
+                        if _p2 == "连板晋级":
+                            rest2.append(f)
+                            continue
+                    except Exception:                            # noqa: BLE001
+                        pass
                     if c and c not in have2:
                         ff.insert(0, {"code": c, "name": f.get("name") or "", "sector": f.get("sector") or "",
                                       "pct": round(pct, 2), "successDate": today,

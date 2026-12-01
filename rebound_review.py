@@ -183,6 +183,16 @@ def harvest_ok(D, log):
             d = str(e.get("successDate") or today)
             if not c or (c, d) in have:
                 continue
+            # 2026-12-01 用户口径：连板晋级（中间没断板）不算反包，不进台账污染胜率。
+            try:
+                import pattern_lib
+                _bars = (D.get("stkKlines") or {}).get(c) or []
+                if len(_bars) >= 4:
+                    _pat, _ = pattern_lib.pattern_of(c, _bars, upto=d)
+                    if _pat == "连板晋级":
+                        continue
+            except Exception:                                    # noqa: BLE001
+                pass
             log["items"].append({"code": c, "name": e.get("name") or "", "date": d,
                                  "pool": pool, "status": "成功", "source": "auto",
                                  "note": "脚本判定当日 ≥+7%%（成功池）自动登记"})
