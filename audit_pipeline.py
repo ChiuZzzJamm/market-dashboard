@@ -1450,6 +1450,7 @@ def g12_deadlinks(r):
         "newrules_bt.py": "新口径全市场回测，手工触发；改判据前先看它的分桶结果",
         "learn_intraday.py": "洗盘日分时特征学习器，手工触发；连续两日同向才改权重",
         "intraday_mood.py": "盘中三判（涨跌比/红盘率/炸板率），09:35 按需跑",
+        "swing.py": "分时段切分工具，分析拉升/回落时必跑（禁止目测）",
     }
     orphan = []
     for f in pyfiles:
