@@ -67,7 +67,34 @@ def metrics(rows, prev):
     pre = [p for p in pts if p[0] < (t3 or 1000)]
     run_vol = sum(p[2] for p in win)
     pre_vol = sum(p[2] for p in pre)
+    # 2026-12-01 用户驳回「闽东/京蓝/超声斜率不行」：原 slope 用「首次到 +3% → 首次到 +9.5%」
+    # 的总耗时算（闽东 09:35 就到 +3%、14:31 才封板 → 482 分钟 → 斜率 0.8），
+    # 但真实爆发是 14:15~14:31 那 16 分钟直线。**总耗时 ≠ 斜率**。
+    # 改为滑窗取**最陡一段**：3/5/10/15/20 分钟窗口里涨幅/时长最大的那个。
+    best = (0.0, None, None, None)          # (slope, start_idx, win, gain_pct)
+    for w in (3, 5, 10, 15, 20):
+        for i in range(0, max(0, len(pts) - w)):
+            p0, p1 = pts[i][1], pts[i + w][1]
+            if not p0:
+                continue
+            gain = (p1 / p0 - 1) * 100
+            if gain <= 0:
+                continue
+            sl = gain / (w / 60.0)
+            if sl > best[0]:
+                best = (sl, i, w, gain)
+    steep = None
+    if best[1] is not None:
+        i0, w = best[1], best[2]
+        seg = pts[i0:i0 + w + 1]
+        segv = sum(p[2] for p in seg)
+        prev_seg = pts[max(0, i0 - w):i0]
+        pv = sum(p[2] for p in prev_seg)
+        steep = {"slope": round(best[0], 1), "win": w, "gain": round(best[3], 2),
+                 "start": seg[0][0], "segShare": round(segv / dayv * 100),
+                 "burst": round((segv / max(1, len(seg))) / (pv / max(1, len(prev_seg))), 2) if pv else None}
     return {
+        "steep": steep,
         "gap": round((pts[0][1] / prev - 1) * 100, 2),
         "seal": seal, "start": t3, "runMin": runmin,
         "slope": round(6.5 / (runmin / 60), 2) if runmin else None,
@@ -87,10 +114,17 @@ def classify(m):
         return "无分时", None, "没抓到分钟线"
     if m["gap"] >= 9.5:
         return "一字/秒板", None, f"开盘 {m['gap']:+.1f}%，分时无承接段可学"
-    sl, rm = m["slope"], m["runMin"]
-    br, rs = m["burst"] or 0, m["runShare"] or 0
-    vertical = (rm is not None and rm <= VERT_MIN and (sl or 0) >= VERT_SLOPE)
+    # 斜率一律看「最陡窗口」，不再看从 +3% 到封板的总耗时（用户 2026-12-01 驳回）
+    st = m.get("steep") or {}
+    sl, rm = st.get("slope"), st.get("win")
+    br, rs = st.get("burst") or 0, st.get("segShare") or 0
+    vertical = (sl or 0) >= VERT_SLOPE
     ignite = (br >= BURST_MIN) or (rs >= SHARE_MIN)
+    if vertical and not ignite:
+        # 斜率合格但量能分散：烂板 / 换手板（超声电子 12-01：5 分钟直线拉板、爆量仅 1.3×、
+        # 封单反复打开）。它不是“斜率不行”，是“封不住”。
+        return "换手板（斜率合格·量能分散）", True, "最陡 %d 分/斜率 %.1f/爆量 %.1fx/段量 %d%%" % (
+            rm or 0, sl or 0, br, rs)
     if vertical and ignite and m["band"] <= BAND_MAX:
         if (m["start"] or 0) >= 1300:
             kind = "午后突袭"

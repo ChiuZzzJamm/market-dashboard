@@ -159,15 +159,25 @@ def main():
         print("[pick] 池内没有候选（断板/陈学长池为空）")
         return 0
     ms, mood_txt = mood_score()
+    # 2026-12-01 用户①：弱市反包不能用「开盘强不强」当门槛。情绪分 <40 时把分时权重从 60% 降到 40%，
+    # 腾出的 20% 给板块（弱市里板块/位置比开盘强弱更决定谁封板）。
+    w_min, w_board, w_mood = W_MINUTE, W_BOARD, W_MOOD
+    weak = ms < 40
+    if weak:
+        w_min, w_board = 0.40, 0.45
     out = []
     for c, info in cands.items():
         m = minute_score(c)
         if not m:
             continue
         bs, btxt = board_score(info.get("sector"), D)
-        total = round(m["score"] * W_MINUTE + bs * W_BOARD + ms * W_MOOD, 1)
+        total = round(m["score"] * w_min + bs * w_board + ms * w_mood, 1)
+        # ② 待二次爆发：开盘平淡（分时 <55）但站上均价、板块不弱 → 单列，不埋在末尾。
+        #    实证 12-01 六只反包成功里 5 只 10:00 后才封板（红宝丽开盘 −2.95% 也板了）。
+        watch = (m["score"] < 55 and m["last"] >= m["vwap"] and bs >= 55)
         out.append({"code": c, "name": info["name"], "src": info["src"], "sector": info["sector"],
-                    "total": total, "minute": m, "board": bs, "boardTxt": btxt})
+                    "total": total, "minute": m, "board": bs, "boardTxt": btxt,
+                    "watch": watch})
         time.sleep(0.25)
     out.sort(key=lambda x: -x["total"])
     if a.json:
@@ -175,8 +185,9 @@ def main():
                          ensure_ascii=False, indent=1))
         return 0
     print("=" * 78)
-    print("开盘精选 10:00 · 候选 %d 只（分时60%%/板块25%%/情绪15%%）｜大盘情绪 %.0f（%s）"
-          % (len(out), ms, mood_txt))
+    print("开盘精选 10:00 · 候选 %d 只（分时%.0f%%/板块%.0f%%/情绪%.0f%%%s）｜大盘情绪 %.0f（%s）"
+          % (len(out), w_min * 100, w_board * 100, w_mood * 100,
+             "·弱市降开盘权重" if weak else "", ms, mood_txt))
     for i, x in enumerate(out[:a.top], 1):
         m = x["minute"]
         print("%d. %-6s %s  %s" % (i, x["name"], x["code"], x["src"]))
@@ -184,6 +195,13 @@ def main():
               % (x["total"], m["score"], m["last"], m["vwap"], m["gain"], m["abovePct"],
                  m["breaks"], m["vr"], m["n"]))
         print("   板块 %.0f（%s %s）" % (x["board"], x["sector"] or "—", x["boardTxt"]))
+    _w = [x for x in out if x.get("watch") and x not in out[:a.top]]
+    if _w:
+        print("\n待二次爆发（开盘平淡但站上均价、板块不弱 — 12-01 实测 5/6 反包票属此列）")
+        for x in _w[:5]:
+            m = x["minute"]
+            print("   %-6s %s  现价 %.2f / 均价 %.2f（%+.2f%%）｜板块 %s"
+                  % (x["name"], x["code"], m["last"], m["vwap"], m["gain"], x["boardTxt"]))
     return 0
 
 
