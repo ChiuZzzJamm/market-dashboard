@@ -85,11 +85,71 @@ def swings(rows, min_move=0.004):
     return segs
 
 
+def prev_close(code, date):
+    """取该日前一根日线收盘（判涨停必须用昨收，不能靠“尾盘不动”猜）。"""
+    sym = ("sh" if code.startswith("6") else "sz") + code
+    u = ("https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData"
+         "?symbol=%s&scale=240&ma=no&datalen=10" % sym)
+    r = urllib.request.Request(u, headers={"Referer": "https://finance.sina.com.cn/",
+                                           "User-Agent": "Mozilla/5.0"})
+    arr = json.loads(urllib.request.urlopen(r, timeout=15).read())
+    prev = None
+    for b in arr:
+        d = str(b["day"])[:10]
+        if d < date:
+            prev = float(b["close"])
+        elif d == date:
+            break
+    return prev
+
+
+def burst_profile(rows, code, pc=None):
+    """爆发型封板形态分类（2026-12-01 用户口径）。
+
+    大盘弱日能涨停的票，斜率往往很高，分三型：
+      A 洗一下就直线板：开盘/早盘先下探≥0.8%，随后 3 根内爆量上冲直接封板
+      B 冲几个点→横→再爆量封板：首次上冲未封（差 ≥1.5%），横盘 ≥10 分钟，再爆量封板
+      C 横盘到午后→直线拉板：13:00 后才封板，且封板前 30 分钟振幅 <1.5%
+    """
+    lim = 19.9 if str(code).startswith(("30", "68")) else 9.8
+    # 封板判定必须用「收盘 vs 昨收」，不能用“尾盘不动”猜 —— 闽东电力盘中反复开板、
+    # 收盘仍涨停，旧判据会判成「未封」（2026-12-01 实测）。
+    closed_at_limit = bool(pc) and rows and (rows[-1]["c"] / pc - 1) * 100 >= lim - 0.3
+    tail = rows[-30:]
+    sealed = closed_at_limit or (len({round(r["c"], 2) for r in tail}) <= 2
+                                 and max(r["c"] for r in tail) == max(r["c"] for r in rows))
+    first_seal = None
+    if sealed:
+        top = max(r["c"] for r in rows)
+        for r in rows:
+            if r["c"] >= top - 0.001:
+                first_seal = r["t"]
+                break
+    if not sealed:
+        return {"sealed": False}
+    # 封板前 30 分钟
+    idx = next(i for i, r in enumerate(rows) if r["t"] == first_seal)
+    pre = rows[max(0, idx - 30):idx + 1]
+    pre_amp = (max(r["c"] for r in pre) - min(r["c"] for r in pre)) / max(1e-9, min(r["c"] for r in pre)) * 100
+    early_low = min(r["c"] for r in rows[:max(1, idx)])
+    dip = (early_low / rows[0]["o"] - 1) * 100 if rows[0]["o"] else 0
+    form = None
+    if first_seal >= "13:00":
+        form = "C 横盘→午后直线板" if pre_amp < 1.5 else "C 午后板（封板前振幅 %.1f%%）" % pre_amp
+    elif idx <= 12:
+        form = "A 洗一下就直线板" if dip <= -0.8 else "A 平开直接板"
+    else:
+        form = "B 冲高→横盘→再爆量板（封板前振幅 %.1f%%）" % pre_amp
+    return {"sealed": True, "firstSeal": first_seal, "form": form,
+            "preAmp": round(pre_amp, 2), "openDip": round(dip, 2), "bars": len(rows)}
+
+
 def main():
     ap = argparse.ArgumentParser(description="按价格极值切分时段，输出每段量价（禁止目测）")
     ap.add_argument("code")
     ap.add_argument("--date", default="")
     ap.add_argument("--min-move", type=float, default=0.004)
+    ap.add_argument("--burst", action="store_true", help="只输出封板形态（散户口径 A/B/C）")
     a = ap.parse_args()
     arr = fetch_minutes(a.code)
     date = a.date or max(str(b["day"])[:10] for b in arr)
@@ -97,6 +157,11 @@ def main():
     if len(rows) < 10:
         print("[swing] %s 无 %s 的分钟数据" % (a.code, date))
         return 1
+    if a.burst:
+        b = burst_profile(rows, a.code, prev_close(a.code, date))
+        print("=" * 74)
+        print("%s %s ｜ %s" % (a.code, date, b))
+        return 0
     segs = swings(rows, a.min_move)
     print("=" * 74)
     print("%s %s ｜ %d 分钟｜开 %.2f 收 %.2f" % (a.code, date, len(rows), rows[0]["o"], rows[-1]["c"]))
