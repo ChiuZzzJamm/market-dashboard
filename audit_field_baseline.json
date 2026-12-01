@@ -180,6 +180,11 @@
   "aiPrediction.sectors[].stocks[]": "2026-12-01",
   "panorama.markets[us]": "2026-12-01",
   "us.sectorsDown[].reason": "2026-12-01",
-  "us.sectorsDown[].deduce": "2026-12-01"
+  "us.sectorsDown[].deduce": "2026-12-01",
+  "aiPrediction.sectors[].exp.layer": "2026-12-01",
+  "aiPrediction.sectors[].exp.priceIn": "2026-12-01",
+  "aiPrediction.sectors[].exp.priceInBasis": "2026-12-01",
+  "aiPrediction.sectors[].exp.quad": "2026-12-01",
+  "aiPrediction.sectors[].exp.verdict": "2026-12-01"
  }
 }
