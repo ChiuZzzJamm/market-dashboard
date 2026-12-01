@@ -822,6 +822,9 @@
   /* 开盘精选：池内标的清单（2026-11-30） */
   .st-picks { margin: 8px 0 4px; }
   .st-pick { padding: 7px 0; border-top: 1px dashed var(--line); }
+  .st-pick.go { cursor: pointer; }
+  .st-pick.go:hover { background: var(--bg-2); }
+  .st-pick.go:hover .st-pick-h b { color: var(--accent-deep); }
   .st-pick-h { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); }
   .st-pick-sc { margin-left: auto; font-weight: 800; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
   .st-pick-sec { font-size: var(--fs-xs); color: var(--ink2); }
@@ -6659,8 +6662,16 @@ function renderDuanban() {
     var _pk = (st.picks || []);
     var _pkHtml = '';
     if (_pk.length) {
+      // 2026-12-01 用户：「这个标的要能点开」——picks 原来只是静态文字。
+      // 与池内卡片同一套弹窗：注册到 window._PK_GRP，点行即开 K 线 + 个股消息，可左右翻。
+      window._PK_GRP = _pk.map(function (x) {
+        return { c: String(x.code || ''), n: String(x.name || ''), t: '开盘精选 · ' + (x.name || x.code || '') };
+      });
       _pkHtml = '<div class="st-picks">' + _pk.map(function (x, i) {
-        return '<div class="st-pick"><div class="st-pick-h"><b>' + (i + 1) + '. ' + esc(x.name || '')
+        return '<div class="st-pick go" title="点击查看 K 线与个股消息" tabindex="0" '
+          + 'onclick="stkOpenIn(window._PK_GRP,' + i + ')" '
+          + 'onkeydown="if(event.key===\'Enter\'||event.key===\' \')stkOpenIn(window._PK_GRP,' + i + ')">'
+          + '<div class="st-pick-h"><b>' + (i + 1) + '. ' + esc(x.name || '')
           + '</b><span class="cd">' + esc(x.code || '') + '</span>'
           + (x.total != null ? '<span class="st-pick-sc">' + x.total + '</span>' : '')
           + (x.sector ? '<span class="st-pick-sec">' + esc(x.sector) + '</span>' : '') + '</div>'
