@@ -309,7 +309,9 @@ def analyse(rows):
     elif break_n >= 3 and above_pct < 40:
         verdict = "弱势震荡（破线 %d 次、仅 %d%% 时间在均价上）" % (break_n, above_pct)
     return {
-        "date": rows[0]["t"] and datetime.now().strftime("%Y-%m-%d"),
+        # 2026-12-02 00:2x 实测：原来取 datetime.now() 的日期，**凌晨跑会把 12-01 的分时标成 12-02**，
+        # 历史缓存里同一天出现两个 date、复盘对照全错。改为取数据里最后一根分钟线的日期。
+        "date": str(rows[-1].get("d") or "")[:10] or datetime.now().strftime("%Y-%m-%d"),
         "n": len(rows), "red": red, "green": green, "flat": flat,
         "burstN": len(bursts), "bursts": bursts[:6],
         "earlyBurst": len(early),
