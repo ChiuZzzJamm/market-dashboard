@@ -4115,7 +4115,9 @@ function renderAiPrediction() {
       expBadge(s.exp) +
       quadPill(s) +
       '</div>' +
-      '<div class="drv">外盘与要闻：' + esc(s.usDriver) + '</div>' +
+      /* 2026-12-01 实测：usDriver 缺失时这里会直接渲染「外盘与要闻：undefined」——
+         另外两处（5424/5498）都有三元保护，只有这处漏了。缺字段就整行不出。 */
+      (s.usDriver ? '<div class="drv">外盘与要闻：' + esc(s.usDriver) + '</div>' : '') +
       '<div class="lgc">' + (isFc ? '推演依据：' : '资金映射：') + esc(stripEntryDup(s.logic)) + '</div>' +
       entryLineHtml(s) +
       (s.deduce ? renderDeduce(s.deduce, true) : (s.counter ? '<div class="dd-box"><div class="dd-counter">反证：' + esc(_ddClean(s.counter)) + '</div></div>' : ''));

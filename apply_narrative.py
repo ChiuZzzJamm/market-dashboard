@@ -104,16 +104,40 @@ def apply_one(D, path, value, force=False):
     toks = parse_path(path)
     parent, last = navigate(D, toks)
     kind, val = last
+    # 2026-12-01：AI 只写自己那几个字段时，**不许把别的任务写的字段顺手冲掉**。
+    # 实证：08:30/周日写 aiPrediction.sectors[].usDriver，19:30 每晚重写 sectors 时按自己的
+    # 字段表整条覆盖 → usDriver 每天丢一次，页面渲染「外盘与要闻：undefined」。
+    # 规则：目标是对象且旧值也是对象 → 浅合并（新值优先，旧值独有的键保留）。
+    def _keep(old, new):
+        if isinstance(old, dict) and isinstance(new, dict):
+            merged = dict(old)
+            merged.update(new)
+            return merged
+        # 整个数组替换时也要逐项保留：19:30 有时写 `aiPrediction.sectors`（整段），
+        # 按 sector 名匹配后合并，否则 usDriver 一样会丢。
+        if isinstance(old, list) and isinstance(new, list):
+            key = next((k for k in ("sector", "code", "name") if new and isinstance(new[0], dict) and k in new[0]), None)
+            if not key:
+                return new
+            idx = {str(o.get(key)): o for o in old if isinstance(o, dict)}
+            out = []
+            for item in new:
+                base = idx.get(str(item.get(key))) if isinstance(item, dict) else None
+                out.append(_keep(base, item) if base else item)
+            return out
+        return new
     if kind == "name":
         if not isinstance(parent, dict):
             raise ValueError("末层父级不是对象，无法按键赋值")
+        if val in parent:
+            value = _keep(parent[val], value)
         parent[val] = value
     else:
         if not isinstance(parent, list):
             raise ValueError("末层父级不是数组，无法按下标赋值")
         if val >= len(parent):
             raise ValueError(f"数组下标越界：{val}（长度 {len(parent)}）；新增条目请整数组替换")
-        parent[val] = value
+        parent[val] = _keep(parent[val], value)
     return None
 
 
