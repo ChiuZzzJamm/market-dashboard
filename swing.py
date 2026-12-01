@@ -159,8 +159,23 @@ def main():
         return 1
     if a.burst:
         b = burst_profile(rows, a.code, prev_close(a.code, date))
+        # 2026-12-01 用户追问「之前是不是说过斜率」——说过（11-27），而且早就落在
+        # rebound_quality.py 里。这个 --burst 只看「首封时间」正是他反对的做法，
+        # 所以这里强制调一次斜率判据，两者并列输出：时间只作命名，判定看斜率+量能。
+        q = None
+        try:
+            import rebound_quality as RQ
+            _rows, _prev = RQ.fetch_minutes(a.code)
+            _m = RQ.metrics(_rows, _prev) if _rows else None
+            if _m:
+                _k, _ok, _desc = RQ.classify(_m)
+                q = {"quality": _k, "why": _desc, "slope": _m.get("slope"),
+                     "runMin": _m.get("runMin"), "burst": _m.get("burst"), "runShare": _m.get("runShare")}
+        except Exception:                                        # noqa: BLE001
+            q = None
         print("=" * 74)
-        print("%s %s ｜ %s" % (a.code, date, b))
+        print("%s %s ｜ 封板形态 %s" % (a.code, date, b))
+        print("             ｜ 斜率判据 %s" % (q or "取不到分时"))
         return 0
     segs = swings(rows, a.min_move)
     print("=" * 74)
