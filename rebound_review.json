@@ -1,22 +1,60 @@
 {
- "asOf": "2026-12-01 19:55",
- "n": 129,
- "okN": 76,
+ "asOf": "2026-12-01 20:01",
+ "n": 131,
+ "okN": 78,
  "failN": 53,
  "avg": {
   "breakMult": 1.8,
   "washDays": 1.9,
-  "minVolPct": 62.1,
-  "reboundVolPct": 141.9
+  "minVolPct": 62.7,
+  "reboundVolPct": 140.4
  },
  "failAvg": {
   "breakMult": 1.7,
   "washDays": 4.8,
   "minVolPct": 54.3
  },
- "brokeRate": 7,
+ "brokeRate": 6,
  "failBrokeRate": 28,
  "rows": [
+  {
+   "code": "002900",
+   "name": "哈三联",
+   "date": "2026-12-01",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-11-25",
+   "breakDate": "2026-11-26",
+   "breakMult": 3.58,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 81,
+   "brokePreLow": false,
+   "preLow": 8.2,
+   "reboundVolPct": 60,
+   "reboundPct": 9.99
+  },
+  {
+   "code": "000993",
+   "name": "闽东电力",
+   "date": "2026-12-01",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-11-26",
+   "breakDate": "2026-11-27",
+   "breakMult": 4.48,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 86,
+   "brokePreLow": false,
+   "preLow": 9.77,
+   "reboundVolPct": 107,
+   "reboundPct": 9.98
+  },
   {
    "code": "605398",
    "name": "新炬网络",
