@@ -6350,6 +6350,13 @@ function dbCardHtml(e, key, done, showSec, scoreBadge, star) {
         + _f.volRatio + '×，洗盘均量 ' + _f.washAvg + '×，收盘较本轮成本 ' + _f.costGap + '%') + '">' +
       esc(e.flow.label) + '</span>';
   }
+  /* 2026-12-01：拉升失败 = 当天有拉升但回落段量远大于拉升段（桂发祥 3.7 倍、特一 3.0 倍）。
+     它和「派发」不是一回事：派发是主力出货，拉升失败是「有人借拉升卖」。 */
+  if (e.minute && e.minute.pullVerdict) {
+    foot += '<span class="flow-tag flow-warn" title="拉升段 vs 回落段成交量：' +
+      esc(String(e.minute.riseVol || '')) + ' / ' + esc(String(e.minute.fallVol || '')) + '">' +
+      esc(e.minute.pullVerdict) + '</span>';
+  }
   if (e.minuteTag && e.minuteTag !== '无分时') {
     foot += '<span class="xt xt-min" title="洗盘日分时：承接 / 红柱爆量次数 / 尾盘红柱占比">分时 ' + esc(e.minuteTag) + '</span>';
   } else if (e.minuteTag === '无分时') {

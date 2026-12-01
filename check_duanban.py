@@ -2981,7 +2981,9 @@ def build_module(pairs, D):
         # 卡片不再追加同义标签——同一结论说两遍，读者只会更慢。
         if _m:
             _e["minute"] = {k: _m.get(k) for k in
-                            ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green")}
+                            ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green",
+                             # 2026-12-01：拉升失败 / 弱势震荡 —— 用户要的「有拉升但卖盘太多」这类
+                             "pullVerdict", "riseVol", "fallVol")}
         if _ok is False or _m is None:
             confirmed.remove(_e)
             # 用户口径：没有分时就不做判断——无分时的票不进确认池，降到观察池「无分时待补」。
@@ -3429,6 +3431,30 @@ def main():
             # 2026-12-01：归档必须带「归档日 + 机读原因码」。原来只有 entryDate（入池日）、
             # archivedDate 为空、reason 是一句四选一的模糊话术 —— 事后既算不出「归档几天了」，
             # 也没法按原因做回流窗口（000993/002900 就是这么被永久扔掉的）。
+            # 2026-12-01 用户：「形态还好就不该进失效池」。归档前做一次结构复核——
+            # 用当日 K 线重跑 eval_stage，仍达标（confirmed/watching）就**不归档**，
+            # 记进 kept_in_pool 并在池里保留一条（stage 沿用复核结果）。
+            _klp = (D.get('stkKlines') or {}).get(code) or []
+            if len(_klp) >= 8:
+                _bars = [{"day": r[0], "open": r[1], "close": r[2], "high": r[3],
+                          "low": r[4], "volume": r[5]} for r in _klp if isinstance(r, (list, tuple))]
+                _mz = re.search(r"(\d{1,2})/(\d{1,2})涨停", str(info.get('form') or ''))
+                _zt = ("%s-%02d-%02d" % (today_str[:4], int(_mz.group(1)), int(_mz.group(2)))
+                       if _mz else None)
+                if _zt:
+                    try:
+                        _stp = eval_stage(code, _bars, _zt)
+                    except Exception:                        # noqa: BLE001
+                        _stp = None
+                    if _stp and _stp.get('pool') in ('confirmed', 'watching'):
+                        _stp.update({"code": code, "name": info.get('name') or "",
+                                     "sector": info.get('sector') or "", "ztDate": _zt,
+                                     "keptNotArchived": True})
+                        mod.setdefault(_stp['pool'], []).append(_stp)
+                        cur_codes.add(code)
+                        print("[keep] %s %s 结构仍达标（%s），不归档"
+                              % (code, info.get('name') or '', _stp.get('stage')), file=sys.stderr)
+                        continue
             _why = ('KLINE' if code in failed_codes else
                     'MCAP' if code in _mc_map else
                     'GATE' if code in cand_codes else 'EXPIRE')
@@ -3449,6 +3475,7 @@ def main():
         #      · 每次最多回流 8 只（宁缺毋滥，防止一次性换血）
         global _REBACK_USED
         _back_cap = 8
+        _fetch_used = 0
         _reback = []
         for f in list(carried):
             if len(_reback) + _REBACK_USED >= _back_cap:
@@ -3465,7 +3492,21 @@ def main():
                 continue
             _raw = (D.get('stkKlines') or {}).get(_c) or []
             if not _raw:
-                continue                    # 不补抓：本地没有就留在归档池，等主流程扫到
+                # 2026-12-01 用户：「反包失败≠形态失效，结构好就该留确认池」。归档票不在池内、
+                # data.js 里没有 K 线 —— 不补抓就永远回不来（桂发祥 002820 正是这种：代码判它
+                # confirmed·洗3日，生产里却躺在 failPool）。限量 ≤3 只、走本地缓存优先。
+                if _fetch_used >= 3:
+                    continue
+                try:
+                    import kline_cache
+                    _fetch_used += 1
+                    _kk = kline_cache.get_kline(_c, days=60) or []
+                    _raw = [[b.get("day"), b.get("open"), b.get("close"), b.get("high"),
+                             b.get("low"), b.get("volume")] for b in _kk]
+                except Exception:                            # noqa: BLE001
+                    _raw = []
+            if not _raw:
+                continue
             _kl = [{"day": r[0], "open": r[1], "close": r[2], "high": r[3],
                     "low": r[4], "volume": r[5]} for r in _raw if isinstance(r, (list, tuple))]
             _m = re.search(r"(\d{1,2})/(\d{1,2})涨停", str(f.get('form') or ''))

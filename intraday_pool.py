@@ -294,6 +294,20 @@ def analyse(rows):
             prev_t = False
     last_burst_dir = bursts[-1]["dir"] if bursts else None
     early = [b for b in bursts if EARLY[0] <= b["t"] <= EARLY[1]]
+    # 2026-12-01 用户：「今天有拉升但卖盘太多」要单独成一类 —— 拉升成功与失败的区别，
+    # 不在拉升那一刻的量，而在**拉升总量 vs 随后回落总量**。桂发祥：拉 29,421 手、回落 43,651 手
+    # （卖多 48%），且跌破拉升起点 8.60 → 拉升失败。
+    _hi_i = max(range(len(rows)), key=lambda i: float(rows[i]["c"]))
+    _pre = rows[:_hi_i + 1] or rows
+    _lo_i = min(range(len(_pre)), key=lambda i: float(_pre[i]["c"]))
+    _rise_vol = sum(float(rows[i]["v"]) for i in range(_lo_i, _hi_i + 1))
+    _fall_vol = sum(float(rows[i]["v"]) for i in range(_hi_i, len(rows)))
+    _rise_pct = (float(rows[_hi_i]["c"]) / float(rows[_lo_i]["c"]) - 1) * 100 if float(rows[_lo_i]["c"]) else 0
+    verdict = None
+    if _rise_pct >= 1.5 and _rise_vol > 0 and _fall_vol > _rise_vol * 1.5:
+        verdict = "拉升失败（卖压 %.1f 倍于买盘）" % (_fall_vol / _rise_vol)
+    elif break_n >= 3 and above_pct < 40:
+        verdict = "弱势震荡（破线 %d 次、仅 %d%% 时间在均价上）" % (break_n, above_pct)
     return {
         "date": rows[0]["t"] and datetime.now().strftime("%Y-%m-%d"),
         "n": len(rows), "red": red, "green": green, "flat": flat,
@@ -307,6 +321,8 @@ def analyse(rows):
         "firstRecoverMin": first_rec, "touchN": touch_n,
         "endAbove": bool(above[-1]), "wasAbove": any(above),
         "lastBreakT": last_break_t,
+        "pullVerdict": verdict, "riseVol": round(_rise_vol), "fallVol": round(_fall_vol),
+        "risePct": round(_rise_pct, 2),
         "hold": hold, "absorb": absorb,
         "verdict": ("红多且尾盘强" if red > green and tail_pct >= 55 else
                     "红绿相当" if abs(red - green) <= 0.2 * max(1, red + green) else
