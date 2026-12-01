@@ -1931,6 +1931,47 @@ def k20_us_holiday(r, data=None):
         r.ok('K20', '休市口径一致（%s，status=%s）' % (_desc, status or '—'))
 
 
+def k21_review_coverage(r):
+    """反包成功样本必须带「质量标签 + 斜率」，否则复盘只能靠嘴（2026-12-02 用户发火点）。
+
+    根因不是忘了规则，是**规则跑不出数据**：rebound_quality 抓分时失败时写入 type=「无分时」，
+    而它的跳过条件把「有 wash+verify」当成已处理 → 这条永远不再重试，于是每次复盘我都没有斜率可用。
+    这里把「成功池里无分时比例过高」变成可见的 FAIL，避免再次静默退化。
+    """
+    import json as _json
+    import os as _os
+    p = _os.path.join(HERE, "data.js")
+    try:
+        raw = open(p, encoding="utf-8").read()
+        D = _json.loads(raw.split("=", 1)[1].rstrip().rstrip(";"))
+    except Exception as e:                                       # noqa: BLE001
+        r.warn("K21", "读不到 data.js，反包样本质量无法核对（%s）" % str(e)[:60])
+        return
+    total = blank = 0
+    for node in ("duanban", "chenPool"):
+        for e in (D.get(node) or {}).get("success") or []:
+            if not isinstance(e, dict):
+                continue
+            total += 1
+            q = e.get("quality") or {}
+            # 「一字/秒板」没有承接段可算斜率，属正常空值，不算缺失
+            if q.get("type") == "一字/秒板":
+                continue
+            if not q.get("type") or q.get("type") == "无分时" or q.get("slope") in (None, 0):
+                blank += 1
+    if not total:
+        r.ok("K21", "成功池为空，无样本可核（不算缺陷）")
+        return
+    if blank and blank == total:
+        r.fail("K21", "成功池 %d 只全部没有斜率判据（type=无分时）—— rebond_quality 链路已断："
+                      "复盘拿不到斜率，只能靠嘴说，这正是 12-02 被指出的问题" % total)
+    elif blank:
+        r.warn("K21", "成功池 %d 只里有 %d 只缺斜率判据（抓分时失败），复盘时这些样本不能讲斜率"
+               % (total, blank))
+    else:
+        r.ok("K21", "成功池 %d 只均带 type+slope，复盘可引用实时判据" % total)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--verbose', action='store_true')
@@ -1977,6 +2018,8 @@ def main():
         k17_help_guard(r, a.verbose)
     if not only or only == 'K18':
         k18_prompt_numbers(r, a.verbose)
+    if not only or only == 'K21':
+        k21_review_coverage(r)
     return r.dump()
 
 

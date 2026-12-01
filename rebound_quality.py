@@ -32,6 +32,32 @@ SHARE_MIN = 35        # 拉升段成交量占全天比例（%）
 BAND_MAX = 20         # 7~9% 徘徊分钟数上限
 
 
+def fetch_minutes_sina(code):
+    """腾讯 ifzq 失败时的兜底：新浪 1 分钟线，转成同样的 "HHMM price cumvol amt" 文本。"""
+    sym = ("sh" if code.startswith("6") else "sz") + code
+    u = ("https://quotes.sina.cn/cn/api/json_v2.php/CN_MarketDataService.getKLineData"
+         "?symbol=%s&scale=1&ma=no&datalen=300" % sym)
+    req = urllib.request.Request(u, headers={"Referer": "https://finance.sina.com.cn/",
+                                             "User-Agent": "Mozilla/5.0"})
+    arr = json.load(urllib.request.urlopen(req, timeout=15))
+    if not arr:
+        return [], None
+    today = max(str(b["day"])[:10] for b in arr)
+    rows, cum = [], 0.0
+    for b in arr:
+        if str(b["day"])[:10] != today:
+            continue
+        cum += float(b["volume"])
+        rows.append("%s %s %d 0" % (str(b["day"])[11:16].replace(":", ""), b["close"], cum))
+    # 昨收：从日线取
+    u2 = u.replace("scale=1", "scale=240").replace("datalen=300", "datalen=3")
+    req2 = urllib.request.Request(u2, headers={"Referer": "https://finance.sina.com.cn/",
+                                               "User-Agent": "Mozilla/5.0"})
+    k = json.load(urllib.request.urlopen(req2, timeout=15))
+    prev = float(k[-2]["close"]) if len(k) >= 2 else None
+    return rows, prev
+
+
 def fetch_minutes(code, tries=3):
     sym = ("sh" if code.startswith("6") else "sz") + code
     for _ in range(tries):
@@ -44,7 +70,10 @@ def fetch_minutes(code, tries=3):
             return node["data"]["data"], float(node["qt"][sym][4])
         except Exception:                                        # noqa: BLE001
             time.sleep(0.8)
-    return [], None
+    try:
+        return fetch_minutes_sina(code)          # 2026-12-02：腾讯挂了不能直接判「无分时」
+    except Exception:                                            # noqa: BLE001
+        return [], None
 
 
 def metrics(rows, prev):
@@ -199,7 +228,13 @@ def main():
         stat = {}
         for node in ("duanban", "chenPool"):
             for e in (D.get(node) or {}).get("success") or []:
-                if not isinstance(e, dict) or ((e.get("quality") or {}).get("wash") and (e.get("quality") or {}).get("verify")):
+                # 2026-12-02 用户：「斜率和复盘我天天说，你怎么会忘」——查出来根因在这里：
+                # 原来只要 quality 里有 wash+verify 就整条跳过，而 first-run 抓分时失败时
+                # 写入的 type 是「无分时」→ 这条**永远不再重试**，斜率判据事实上从未在生产生效。
+                # 现在只有 type 有效时才跳过；「无分时/空」一律重算。
+                _q0 = e.get("quality") or {}
+                _type_ok = _q0.get("type") and _q0.get("type") != "无分时"
+                if not isinstance(e, dict) or (_type_ok and _q0.get("wash") and _q0.get("verify")):
                     continue
                 if a.verify_only and (e.get("quality") or {}).get("type"):
                     kind, active, why = (e["quality"]["type"], e["quality"].get("active"),
