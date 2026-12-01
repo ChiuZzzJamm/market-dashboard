@@ -422,11 +422,18 @@ def _base_load():
 
 
 def _base_save(seen):
+    # 2026-12-01 深检：原来 except Exception: pass —— 落盘史写失败会**静默把闸门降级**：
+    # 基线永远是空，所有「以前有过现在没了」的退化都退化成 WARN，B6 等于失效。
+    # 写失败必须留痕（用临时文件 + os.replace，避免半截文件）。
+    tmp = BASE_FILE + ".tmp"
     try:
-        json.dump({"updatedAt": datetime.now().strftime("%Y-%m-%d"), "seen": seen},
-                  open(BASE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    except Exception:                                            # noqa: BLE001
-        pass
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"updatedAt": datetime.now().strftime("%Y-%m-%d"), "seen": seen},
+                      f, ensure_ascii=False, indent=1)
+        os.replace(tmp, BASE_FILE)
+    except Exception as e:                                       # noqa: BLE001
+        print("[warn] 字段落盘史写入失败（B6 会退化为「全部首次缺失」→ 一律 WARN）：%s"
+              % str(e)[:120], file=sys.stderr)
 
 
 # ---------------------------------------------------------------- B6 字段台账

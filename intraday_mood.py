@@ -18,6 +18,7 @@ import os
 import sys
 import time
 import urllib.request
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 QT = "https://qt.gtimg.cn/q="
@@ -73,6 +74,23 @@ def limit_pct(code):
 
 
 def yesterday_limit_up():
+    """优先用 **.mood_snapshot 的上一份快照**（2026-12-01 起每天存），
+    回落到本地日线库只在没有任何快照时使用 —— 后者已停更到 10-30，拿它算红盘率会得出 8% 这种假数。"""
+    snap_dir = os.path.join(HERE, ".mood_snapshot")
+    try:
+        files = sorted(f for f in os.listdir(snap_dir) if f.endswith(".json"))
+    except Exception:                                            # noqa: BLE001
+        files = []
+    today = datetime.now().strftime("%Y-%m-%d")
+    prev = [f for f in files if f[:-5] < today]
+    if prev:
+        try:
+            d = json.load(open(os.path.join(snap_dir, prev[-1]), encoding="utf-8"))
+            pct = d.get("pct") or {}
+            out = [c for c, p in pct.items() if isinstance(p, (int, float)) and p >= limit_pct(c) - 0.3]
+            return out, str(d.get("date") or prev[-1][:-5])
+        except Exception:                                        # noqa: BLE001
+            pass
     """昨日涨停名单：读本地日线最后一根（= 最近交易日）算涨幅。"""
     # 2026-12-01 实测：.kline_hist 里有大量票只更新到 10-30，直接取「各自最后一根」
     # 会把不同日期的涨停混在一起（红盘率算成 16%，失真）。先取**全库最新日期**，只用这一天。
@@ -99,6 +117,8 @@ def yesterday_limit_up():
 def main():
     ap = argparse.ArgumentParser(description="盘中三判：涨跌家数比 / 昨涨停红盘率 / 炸板率")
     ap.add_argument("--limit", type=int, default=0, help="只扫前 N 只（调试用）")
+    ap.add_argument("--save-snapshot", action="store_true",
+                    help="把当日全市场涨跌幅存到 .mood_snapshot/<日期>.json，供次日算「昨涨停红盘率」")
     a = ap.parse_args()
     codes = codes_all()
     if a.limit:
@@ -125,6 +145,21 @@ def main():
             lu += 1
         elif q["high"] and (q["high"] / q["prev"] - 1) * 100 >= lim - 0.3:
             zt_open += 1
+    if a.save_snapshot:
+        # 2026-12-01 用户：「同花顺能直接看红盘率吗」——能，但要进二级页数。自己算的前提是
+        # **有昨日的全市场涨跌幅**，而 .kline_hist 只更新到 10-30。这里每天存一份快照，
+        # 次日就能直接算红盘率，不再依赖那个停更的日线库。
+        try:
+            snap_dir = os.path.join(HERE, ".mood_snapshot")
+            os.makedirs(snap_dir, exist_ok=True)
+            recon = {c: round((q["price"] / q["prev"] - 1) * 100, 2)
+                     for c, q in snap.items() if q["prev"] and q["price"]}
+            tag = datetime.now().strftime("%Y-%m-%d")
+            with open(os.path.join(snap_dir, tag + ".json"), "w", encoding="utf-8") as f:
+                json.dump({"date": tag, "n": len(recon), "pct": recon}, f, ensure_ascii=False)
+            print("[mood] 快照已存 .mood_snapshot/%s.json（%d 只）" % (tag, len(recon)))
+        except Exception as e:                                   # noqa: BLE001
+            print("[mood] 快照写入失败：%s" % str(e)[:100])
     ratio = (up / dn) if dn else 99.0
     yzt, last_day = yesterday_limit_up()
     red = sum(1 for c in yzt if c in snap and snap[c]["prev"]
