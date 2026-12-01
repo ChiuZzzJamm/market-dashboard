@@ -236,7 +236,28 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "e78b53317a",
+   "module": "harmonic",
+   "modules": [
+    "harmonic"
+   ],
+   "dim": "板块",
+   "slice": "证券",
+   "kind": "prefer",
+   "rule": "「谐波形态」的 板块 = 证券 偏强（100% vs 整体 39%）",
+   "evidence": {
+    "delta": 0.607,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-01 19:55",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-01 10:29"
+ "updatedAt": "2026-12-01 19:55"
 }
