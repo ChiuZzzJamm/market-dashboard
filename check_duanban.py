@@ -3404,6 +3404,11 @@ def main():
         failed_codes = set(str(c) for c, _ in failed)
         _mc_map = {str(x.get('code')): x for x in _mcap_cut}
         new_fails = []
+        # 2026-12-02：结构复核保留（keptNotArchived）的条目先攒起来，循环结束后统一打标。
+        # 原来直接 append 的是 eval_stage 的裸输出——只有 pool/stage/form/days_ago，
+        # sentiment/story/probability/kline 全空（实测 38 只），前端卡片无 story、
+        # 弹窗无个股消息、概率显示「—」，等于半成品混进池子。
+        _kept_entries = []
         for code in prev_codes - cur_codes:
             info = prev_pools.get(code, {})
             if code in failed_codes:
@@ -3450,7 +3455,8 @@ def main():
                         _stp.update({"code": code, "name": info.get('name') or "",
                                      "sector": info.get('sector') or "", "ztDate": _zt,
                                      "keptNotArchived": True})
-                        mod.setdefault(_stp['pool'], []).append(_stp)
+                        _stp["kline"] = _bars[-90:]
+                        _kept_entries.append(_stp)
                         cur_codes.add(code)
                         print("[keep] %s %s 结构仍达标（%s），不归档"
                               % (code, info.get('name') or '', _stp.get('stage')), file=sys.stderr)
@@ -3462,6 +3468,28 @@ def main():
                               'sector': info.get('sector', ''), 'form': info.get('form', ''),
                               'reason': reason, 'entryDate': today_str,
                               'archivedDate': today_str, 'whyCode': _why})
+        # 2026-12-02：保留条目补齐 sentiment/story/probability/kline（与当轮条目同口径）。
+        if _kept_entries:
+            try:
+                _knt = fetch_notices_batch([str(x.get('code')) for x in _kept_entries])
+            except Exception:                                  # noqa: BLE001
+                _knt = {}
+            for _e2 in _kept_entries:
+                _e2['notices'] = _knt.get(str(_e2.get('code'))) or []
+            _kctx = _pre_ctx(D, market_last_day(D))
+            pre_batch(_kept_entries, _kctx)
+            _n_kept_tagged = 0
+            for _e2 in tag_entries(_kept_entries, D):
+                _e2['keptNotArchived'] = True
+                _p2 = _e2.get('probability')
+                if isinstance(_p2, (int, float)):
+                    # 与主池同口径的池级微调：确认 +4 / 观察 -2
+                    _e2['probability'] = max(15, min(88, round(
+                        _p2 + (4 if _e2.get('pool') == 'confirmed' else -2))))
+                mod.setdefault(_e2.get('pool') or 'watching', []).append(_e2)
+                _n_kept_tagged += 1
+            print("[keep] 保留条目补打标 %d/%d 只（sentiment/story/probability）"
+                  % (_n_kept_tagged, len(_kept_entries)), file=sys.stderr)
         carried = _clean_duanban_fail(prev_ds.get('failPool', []), today_str)
         # R100z120（用户 2026-10-12 截图「同一标的既在确认池又在失效池」）：旧归档滚动保留 5 日，
         # 若某票先失效归档、之后又重新走完形态达标进池（本节 cur_codes），旧归档不该再留——
@@ -3477,6 +3505,7 @@ def main():
         _back_cap = 8
         _fetch_used = 0
         _reback = []
+        _reback_entries = []          # 2026-12-02：回流条目同样要打标，不能裸 append
         for f in list(carried):
             if len(_reback) + _REBACK_USED >= _back_cap:
                 break
@@ -3526,13 +3555,32 @@ def main():
             if not _st or _st.get('pool') not in ('confirmed', 'watching'):
                 continue
             _st.update({"code": _c, "name": f.get('name') or "", "sector": f.get('sector') or "",
-                        "reback": True, "rebackFrom": _arch})
-            mod.setdefault(_st['pool'], []).append(_st)
+                        "reback": True, "rebackFrom": _arch, "kline": _kl[-90:]})
+            _reback_entries.append(_st)
             _reback.append(_c)
             carried.remove(f)
             print("[reback] %s %s 归档池回流 → %s（%s；归档于 %s）"
                   % (_c, f.get('name') or '', _st.get('pool'), _st.get('stage'), _arch),
                   file=sys.stderr)
+        if _reback_entries:
+            # 2026-12-02：回流条目与 kept 同口径补齐 sentiment/story/probability。
+            try:
+                _rnt = fetch_notices_batch([str(x.get('code')) for x in _reback_entries])
+            except Exception:                                  # noqa: BLE001
+                _rnt = {}
+            for _e3 in _reback_entries:
+                _e3['notices'] = _rnt.get(str(_e3.get('code'))) or []
+            pre_batch(_reback_entries, _pre_ctx(D, market_last_day(D)))
+            _n_rb = 0
+            for _e3 in tag_entries(_reback_entries, D):
+                _p3 = _e3.get('probability')
+                if isinstance(_p3, (int, float)):
+                    _e3['probability'] = max(15, min(88, round(
+                        _p3 + (4 if _e3.get('pool') == 'confirmed' else -2))))
+                mod.setdefault(_e3.get('pool') or 'watching', []).append(_e3)
+                _n_rb += 1
+            print("[reback] 回流条目补打标 %d/%d 只"
+                  % (_n_rb, len(_reback_entries)), file=sys.stderr)
         if _reback:
             _REBACK_USED += len(_reback)
             cur_codes |= set(_reback)
