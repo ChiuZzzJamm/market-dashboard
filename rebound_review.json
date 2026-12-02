@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-02 19:58",
+ "asOf": "2026-12-03 07:22",
  "n": 147,
  "okN": 85,
  "failN": 62,
@@ -7,7 +7,7 @@
   "breakMult": 1.8,
   "washDays": 1.9,
   "minVolPct": 62.9,
-  "reboundVolPct": 138.2
+  "reboundVolPct": 76.6
  },
  "failAvg": {
   "breakMult": 1.8,
@@ -861,7 +861,7 @@
    "minVolPct": 37,
    "brokePreLow": false,
    "preLow": 19.21,
-   "reboundVolPct": 1838,
+   "reboundVolPct": 18,
    "reboundPct": 0.0
   },
   {
@@ -1100,7 +1100,7 @@
    "minVolPct": null,
    "brokePreLow": false,
    "preLow": 6.55,
-   "reboundVolPct": 1743,
+   "reboundVolPct": 17,
    "reboundPct": 9.99
   },
   {
@@ -1657,7 +1657,7 @@
    "minVolPct": 78,
    "brokePreLow": false,
    "preLow": 10.9,
-   "reboundVolPct": 1706,
+   "reboundVolPct": 17,
    "reboundPct": 10.01
   },
   {
@@ -2097,7 +2097,7 @@
    "preLow": 19.21,
    "segLow": 20.07,
    "reboundPct": 0.0,
-   "reboundVolPct": 1838
+   "reboundVolPct": 18
   },
   {
    "code": "002983",
@@ -2859,7 +2859,7 @@
    "preLow": 9.98,
    "segLow": 10.27,
    "reboundPct": 0.78,
-   "reboundVolPct": 1997
+   "reboundVolPct": 20
   },
   {
    "code": "002035",
