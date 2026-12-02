@@ -321,6 +321,13 @@ def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=N
             basis_parts.append('涨停日最低价 %.2f 已高于收盘 %.2f（启动位已破、形态失效）→ 退回 ATR 位'
                                % (float(form_stop), close))
             stop_anchor = 'atr-broken'
+        elif not (form_stop and float(form_stop) > 0) and ('chen' in (src or '') or 'duanban' in (src or '')):
+            # R100z391：两池里存在**没有可回溯涨停日**的条目（入池时未记 ztDate，或涨停日已滑出
+            # K 线窗口）。这类票只能退回 ATR 位，但不能与普通 ATR 标的混为一谈——audit 的两池
+            # 止损锚闸门要求「zt_low 或 atr-broken」，此前 8 只无涨停日的票每天被判 FAIL，
+            # 而它们并没有写错锚。显式标 atr-nostruct + 写明原因，闸门才既能拦住真错、又不误报。
+            basis_parts.append('未取到涨停日最低价（该票无有效涨停日或入池时未记日期）→ 退回 ATR 位')
+            stop_anchor = 'atr-nostruct'
 
     stop = round(stop, 2)
     wid = (close - stop) / close

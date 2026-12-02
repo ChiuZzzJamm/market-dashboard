@@ -5208,6 +5208,12 @@ def g65_stop_anchor(r):
             if "已高于收盘" not in str(it.get("basis") or ""):
                 bad.append(f"atrStops {nm} 标了 atr-broken 但 basis 没说明启动位已破")
             continue
+        if anc == "atr-nostruct":
+            # R100z391：两池里**没有可回溯涨停日**的条目（入池时未记 ztDate / 涨停日滑出 K 线窗口）。
+            # 这类只能退回 ATR 位，标 atr-nostruct 并写明原因即可通过；不写原因仍拦。
+            if "未取到涨停日最低价" not in str(it.get("basis") or ""):
+                bad.append(f"atrStops {nm} 标了 atr-nostruct 但 basis 没说明为何没有涨停日")
+            continue
         if anc != "zt_low" and anc != "atr-broken":
             bad.append(f"atrStops {nm} 的止损锚是 {anc!r}（两池应为 zt_low 或 atr-broken）")
             continue

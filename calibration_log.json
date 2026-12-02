@@ -6189,6 +6189,170 @@
      "volExpect": "放量"
     }
    }
+  ],
+  "2026-12-02": [
+   {
+    "date": "2026-12-02",
+    "sector": "半导体",
+    "sectorKey": "半导体",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 3.01,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": 2.185,
+    "excessPctIdx": 2.425,
+    "benchMainPct": 0.47500000000000003,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": 1.69,
+    "excessAvg": 0.865,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "sector": "通信设备",
+    "sectorKey": "通信设备",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 3.43,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": 2.605,
+    "excessPctIdx": 2.845,
+    "benchMainPct": 0.47500000000000003,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": 4.5,
+    "excessAvg": 3.675,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "sector": "元件",
+    "sectorKey": "元件",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 3.3,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": 2.475,
+    "excessPctIdx": 2.715,
+    "benchMainPct": 0.47500000000000003,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": 3.87,
+    "excessAvg": 3.045,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "sector": "煤炭开采加工",
+    "sectorKey": "煤炭开采加工",
+    "predicted": "走强",
+    "dirClass": "up",
+    "actualPct": -0.84,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": -1.665,
+    "excessPctIdx": -1.425,
+    "benchMainPct": 0.47500000000000003,
+    "result": "未命中",
+    "conf": "中",
+    "avgPct": -1.04,
+    "excessAvg": -1.865,
+    "hit": 0,
+    "hitAbs": 0,
+    "hitStock": 0,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "sector": "贵金属",
+    "sectorKey": "贵金属",
+    "predicted": "承压",
+    "dirClass": "down",
+    "actualPct": -0.41,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": -1.235,
+    "excessPctIdx": -0.995,
+    "benchMainPct": 0.47500000000000003,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": -0.83,
+    "excessAvg": -1.655,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "sector": "机场航运",
+    "sectorKey": "机场航运",
+    "predicted": "承压",
+    "dirClass": "down",
+    "actualPct": -0.54,
+    "benchPct": 0.585,
+    "benchSecPct": 0.825,
+    "benchUsed": "sector",
+    "excessPct": -1.365,
+    "excessPctIdx": -1.125,
+    "benchMainPct": 0.47500000000000003,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": -0.93,
+    "excessAvg": -1.755,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3645,
+     "bandHi": 3715,
+     "volExpect": "平量"
+    }
+   }
   ]
  },
  "open": {
@@ -7064,6 +7228,29 @@
    "volHit": 0,
    "score": 0.3,
    "verdict": "未命中",
+   "note": "权重：倾向 0.5 / 点位 0.3 / 量能 0.2；★量能口径 R100z158b 起 = 成交额环比（≥+10% 放量 / ≤−10% 缩量 / 界内平量），环比基准取台账内上一交易日成交额（首日无前值时该项不计入）；口径固定不可调"
+  },
+  "2026-12-02": {
+   "date": "2026-12-02",
+   "openDate": "2026-12-02",
+   "tendency": "偏强",
+   "bandLo": 3645,
+   "bandHi": 3715,
+   "volExpect": "平量",
+   "actual": {
+    "point": 3667.76,
+    "changePct": 0.4,
+    "upRate": 0.7041,
+    "volumeText": "成交约 1.82 万亿",
+    "amountYi": 18200,
+    "amountPrevYi": 19000,
+    "amountChgPct": -4.21
+   },
+   "tendencyHit": 1,
+   "bandHit": 1,
+   "volHit": 1,
+   "score": 1.0,
+   "verdict": "命中",
    "note": "权重：倾向 0.5 / 点位 0.3 / 量能 0.2；★量能口径 R100z158b 起 = 成交额环比（≥+10% 放量 / ≤−10% 缩量 / 界内平量），环比基准取台账内上一交易日成交额（首日无前值时该项不计入）；口径固定不可调"
   }
  }
