@@ -1192,6 +1192,18 @@ def classify_notice(title):
         return None
     if any(k in t for k in NOTICE_NEUTRAL_OVERRIDE):
         return None
+    # R100z392（2026-12-03）：**摘帽是利好，不是利空**。「关于撤销退市风险警示及其他
+    #   风险警示的公告」命中 NOTICE_BEAR_KW 的「退市」被判 bear——600381 青海春天 12-02
+    #   已手改过一次，12-03 原样复发（摘帽＋股东协议转让被写成「短期预期回落」）。
+    #   撤销风险警示意味着交易约束解除（涨跌幅 5%→10%），方向明确，直接判 bull。
+    if "撤销退市风险警示" in t or "撤销其他风险警示" in t or "撤销退市风险警示及其他" in t:
+        return "bull"
+    # R100z392：**问询函回复 / 发行审核问询不进方向判定**。发行股份购买资产、再融资
+    #   的「审核问询函」是审核必经程序，回复类公告不含新增事实；标题含「问询」被判 bear
+    #   会让 002968 新大正、603956 威派格、000555 神州信息这类票天天要 AI 手改回中性。
+    #   「收到问询函 / 被问询」不含回复字样，仍照常判 bear。
+    if "问询" in t and ("回复" in t or "回函" in t or "审核问询" in t):
+        return None
     # R100z276：业绩类公告**不走任何方向判定**（原 R100z223 的 classify_earnings 已整段退役）。
     # 业绩标题在这里就落到下面的词表判定，而词表里的业绩词已全部摘除 → 结果恒为 None 或
     # 被「终止/处罚」这类真事件命中，不会因为「预亏/净利降 70%」被打成 bear/bull。
@@ -2040,6 +2052,12 @@ _DIGEST_RE = re.compile(
     r"^\s*【[^】]{0,10}】"                      # 栏目式开头：【财闻联播】/【早报】
     r"|透视一周牛熊|一周牛熊股|牛熊股榜单"      # 周度汇总栏目
     r"|(?:早报|午报|晚报|收盘播报|收评|复盘|速览|联播|要闻汇总|公告速递)[丨|:：]"
+    # R100z392（2026-12-03）：补两类漏网的汇总稿。
+    # ① 「…｜创业板早参」——栏目名是「早参」不在上列，002980 华盛昌 / 002957 科瑞技术
+    #    12-03 都因这条「19家公司密集回购增持」被判利好 76（正文主体是中际旭创回购）。
+    r"|(?:早参|午参|晚参)[丨|:：]"
+    # ② 「N家公司/N家上市公司 + 动作」的名单式口径——一条覆盖十几家，不是本票的依据。
+    r"|\d{2,3}\s*家(?:上市)?公司"
 )
 
 
@@ -2047,6 +2065,19 @@ def _is_digest_ref(r):
     """判断一条线索是否为「多公司汇总稿」（不可作为单只个股的依据）。"""
     t = str((r or {}).get("title") or "")
     return bool(_DIGEST_RE.search(t))
+
+
+# R100z392（2026-12-03）：**资讯串号过滤**。标题里点了 6 位股票代码、而这代码不是本票时，
+# 这条线索就不属于它——002734 利民股份 12-03 被判利好 70，依据却是「002445，筹划重大
+# 资产重组」（中南文化的事），行情源按代码前缀误配。只丢线索，不改方向判定逻辑。
+# 限定 A 股代码号段（60/68/00/30/8x/92），前后不能紧邻数字，避免误吃金额与日期。
+_CODE_IN_TITLE = re.compile(r"(?<!\d)((?:60|68|00|30|83|87|43|92)\d{4})(?!\d)")
+
+
+def _wrong_code_ref(r, code):
+    """线索标题里的 6 位代码不是本票 → True（该线索与本票无关）。"""
+    m = _CODE_IN_TITLE.search(str((r or {}).get("title") or ""))
+    return bool(m and str(m.group(1)) != str(code))
 
 
 def _clean_title(t):
@@ -2408,6 +2439,10 @@ def tag_entries(entries, D):
         if any(_is_digest_ref(r) for r in (refs + bear_refs)):
             refs = [r for r in refs if not _is_digest_ref(r)]
             bear_refs = [r for r in bear_refs if not _is_digest_ref(r)]
+        # R100z392：串号线索（标题点的是别的票的代码）一并不算本票依据
+        if any(_wrong_code_ref(r, code) for r in (refs + bear_refs)):
+            refs = [r for r in refs if not _wrong_code_ref(r, code)]
+            bear_refs = [r for r in bear_refs if not _wrong_code_ref(r, code)]
         # R100z340：个股级线索必须真的提到这只票。08:30 的 impacts 常把「产业链/
         # 板块」级标题挂到个股上（实测把「光模块禁令松动」挂给安检设备股 003004、
         # 把「覆铜板涨价」挂给 PCB 厂），标成个股级会让权重×2、卡片显示「个股利好」。

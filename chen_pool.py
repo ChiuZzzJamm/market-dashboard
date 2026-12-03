@@ -1442,10 +1442,14 @@ def today_done(D):
         if c and v >= DONE_PCT:
             out[c] = round(v, 2)
 
-    for k in ("strict", "loose", "watching"):
+    for k in ("strict", "loose", "watching", "success"):
         for e in ((D.get("chenPool") or {}).get(k) or []):
             take(e)
-    for k in ("confirmed", "watching"):
+    # R100z392（2026-12-03）：**成功池也要扫**。audit G66 的 want 自 2026-11-26 起把
+    #   `success` 也算「池内」（它们是被 pool_success 移出确认池的已兑现票），但这里只扫
+    #   confirmed/watching —— 于是当天被移出的 7~8 只涨停票必然「没进今日已兑现」，
+    #   G66 每天 FAIL（12-03 实测 002971/600560/002046/003007 四只）。两处口径必须同源。
+    for k in ("confirmed", "watching", "success"):
         for e in ((D.get("duanban") or {}).get(k) or []):
             take(e)
     return out
