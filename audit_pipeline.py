@@ -960,10 +960,10 @@ def g_us_quotes(r):
     if il:
         if not re.search(r"\d", il):
             r.fail("G26b", "aiPrediction.indexLine 没有任何数字（等于没写行情）")
-        elif len(re.findall(r"[+-]\d+\.\d+%", il)) < 2:
+        elif len(re.findall(r"[+\-−]\d+\.\d+%", il)) < 2:
             r.warn("G26b", "indexLine 里的涨跌幅少于 2 个，可能只写了指数没写幅度")
         else:
-            r.ok("G26b", "indexLine 含 %d 个涨跌幅" % len(re.findall(r"[+-]\d+\.\d+%", il)))
+            r.ok("G26b", "indexLine 含 %d 个涨跌幅" % len(re.findall(r"[+\-−]\d+\.\d+%", il)))
 
 
 def g8_g9_g10_data(r):
