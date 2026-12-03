@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 486,
+  "tx": 420,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-03",
- "checked": 486,
+ "checked": 420,
  "liftWindow": [
   2,
   5
@@ -17,24 +17,36 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯486/新浪0/东财0）486/486 只取到"
+   "cover": "行情名源（腾讯420/新浪0/东财0）420/420 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 486/486 只取到（东财486/巨潮0）"
+   "cover": "公告源 420/420 只取到（东财420/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 486/486 只取到"
+   "cover": "解禁源 420/420 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 486/486 只取到（仅供参考）"
+   "cover": "质押源 420/420 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
  "blacklist": {
+  "600186": {
+   "name": "莲花控股",
+   "reasons": [
+    "解禁 2026-12-09（股权激励限售股份，占总股本 0.1%）"
+   ],
+   "count": 1,
+   "watch": [
+    "参考·质押 2.9%（截至 2026-07-17）"
+   ],
+   "severity": "orange",
+   "progress": []
+  },
   "603629": {
    "name": "利通电子",
    "reasons": [
@@ -46,18 +58,6 @@
    ],
    "severity": "orange",
    "progress": []
-  },
-  "603119": {
-   "name": "浙江荣泰",
-   "reasons": [
-    "2026-12-02 减持计划（预披露）"
-   ],
-   "count": 1,
-   "watch": [],
-   "severity": "orange",
-   "progress": [
-    "减持预披露"
-   ]
   },
   "600545": {
    "name": "卓郎智能",

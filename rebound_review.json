@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-03 21:43",
+ "asOf": "2026-12-04 07:22",
  "n": 173,
  "okN": 93,
  "failN": 80,
@@ -7,7 +7,7 @@
   "breakMult": 1.7,
   "washDays": 1.9,
   "minVolPct": 62.5,
-  "reboundVolPct": 103.6
+  "reboundVolPct": 87.1
  },
  "failAvg": {
   "breakMult": 2.0,
@@ -1013,7 +1013,7 @@
    "minVolPct": 37,
    "brokePreLow": false,
    "preLow": 19.21,
-   "reboundVolPct": 1547,
+   "reboundVolPct": 15,
    "reboundPct": 0.43
   },
   {
@@ -2609,7 +2609,7 @@
    "preLow": 19.21,
    "segLow": 20.07,
    "reboundPct": 0.43,
-   "reboundVolPct": 1547
+   "reboundVolPct": 15
   },
   {
    "code": "002983",
@@ -3047,7 +3047,7 @@
    "preLow": 3.3,
    "segLow": 3.08,
    "reboundPct": 1.46,
-   "reboundVolPct": 1813
+   "reboundVolPct": 18
   },
   {
    "code": "600520",
@@ -3200,7 +3200,7 @@
    "preLow": 4.01,
    "segLow": 3.65,
    "reboundPct": 0.23,
-   "reboundVolPct": 1770
+   "reboundVolPct": 18
   },
   {
    "code": "600186",
@@ -3428,7 +3428,7 @@
    "preLow": 8.23,
    "segLow": 9.15,
    "reboundPct": -1.54,
-   "reboundVolPct": 1808
+   "reboundVolPct": 18
   }
  ],
  "note": "成功样本均值为「成功组」口径；失败组从 failPool 补登记后才有值。只有成功样本时会系统性高估——别拿这份均值当门槛。"
