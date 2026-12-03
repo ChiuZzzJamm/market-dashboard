@@ -5052,7 +5052,12 @@ def g62_news_theme_truth(r):
     db = D.get("duanban") or {}
     cp = D.get("chenPool") or {}
     pool = {}
-    for key, zh, tier in (("confirmed", "断板·确认池", "confirm"), ("watching", "断板·观察池", "watch")):
+    # 2026-12-03：当天涨停的票会被 pool_success 移到 success 池，此时它已不在 confirmed/watching，
+    # 于是「要闻题材的池内候选不在池里」这条 FAIL 每天在收盘后必然误报。
+    # success 的票同样是「从池里来的」，判定池内必须包含它。
+    for key, zh, tier in (("confirmed", "断板·确认池", "confirm"),
+                          ("watching", "断板·观察池", "watch"),
+                          ("success", "断板·成功池", "confirm")):
         for e in (db.get(key) or []):
             if isinstance(e, dict):
                 pool.setdefault(str(e.get("code")), (tier, zh))
