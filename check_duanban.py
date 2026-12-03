@@ -1463,6 +1463,7 @@ def check_form(code, kline, zt_date_iso):
 
 
 _REBACK_USED = 0            # 本次运行已回流数（跨扫描轮次累计，硬上限 8）
+_KEEP_USED = 0              # 「结构复核不归档」已放行数（同上，硬上限 8）
 
 MINUTE_JSON = "intraday_minute.json"
 
@@ -3486,13 +3487,17 @@ def main():
                         _stp = eval_stage(code, _bars, _zt)
                     except Exception:                        # noqa: BLE001
                         _stp = None
-                    if _stp and _stp.get('pool') in ('confirmed', 'watching'):
+                    # 2026-12-03 实测：这一支**不设上限也不去重**，每天累计 → 确认池从 20 涨到 108，
+                    # 其中 52 只是 keep 带进来的。改为：已在池跳过、每次最多 8 只。
+                    if _stp and _stp.get('pool') in ('confirmed', 'watching') \
+                            and code not in cur_codes and _KEEP_USED < 8:
                         _stp.update({"code": code, "name": info.get('name') or "",
                                      "sector": info.get('sector') or "", "ztDate": _zt,
                                      "keptNotArchived": True})
                         _stp["kline"] = _bars[-90:]
                         _kept_entries.append(_stp)
                         cur_codes.add(code)
+                        globals()['_KEEP_USED'] = _KEEP_USED + 1
                         print("[keep] %s %s 结构仍达标（%s），不归档"
                               % (code, info.get('name') or '', _stp.get('stage')), file=sys.stderr)
                         continue

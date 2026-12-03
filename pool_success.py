@@ -31,7 +31,8 @@ def acquire(task):
     # `[LOCK][REENTRANT] …子步骤放行、不改锁`。原判据只认 [LOCK][OK]/STOLEN，于是**在 deploy 里
     # 恒判失败**（"拿不到 data 锁"），成功池整轮不更新 —— 这正是 G66「今日已兑现里有 40 只
     # 不在池内或涨幅不足 +7%」连续几天拦部署的根因。REENTRANT 就是成功拿到锁，必须放行。
-    return any(k in r.stdout for k in ("[LOCK][OK]", "STOLEN", "[LOCK][REENTRANT]"))
+    return any(k in r.stdout for k in
+               ("[LOCK][OK]", "STOLEN", "[LOCK][REENTRANT]", "[LOCK][CHAIN]"))
 
 
 def release(task):
@@ -70,6 +71,17 @@ def main():
                     if not isinstance(e, dict):
                         continue
                     pct = e.get("pct")
+                    # 2026-12-03 实测：check_duanban 当天新扫进池的条目**没有 pct 字段**，
+                    # 于是当天涨停的票（金牛化工/泰晶科技/昊华科技）明明 ≥7% 也进不了成功池，
+                    # 池里留着 pct=None 的“涨停票”。这里缺 pct 就从 stkKlines 末两根自己算。
+                    if not isinstance(pct, (int, float)):
+                        _b = (D.get("stkKlines") or {}).get(str(e.get("code"))) or []
+                        if len(_b) >= 2:
+                            try:
+                                if str(_b[-1][0])[:10] == today:
+                                    pct = (float(_b[-1][2]) / float(_b[-2][2]) - 1) * 100
+                            except Exception:                    # noqa: BLE001
+                                pass
                     if isinstance(pct, (int, float)) and pct >= SUCCESS_PCT:
                         # 2026-12-01 用户口径：只有「涨停→断板→洗盘→再涨停」算反包成功；
                         # 连板晋级（中间没断板）不进成功池——风险大于收益，他也不会买。
@@ -91,6 +103,8 @@ def main():
                             e2["successDate"] = today
                             e2["stage"] = "已反包成功"
                             e2["poolFrom"] = k
+                            if isinstance(pct, (int, float)):
+                                e2["pct"] = round(pct, 2)      # 补算来的涨幅要写回，否则成功池显示 None
                             e2["pattern"] = _pat or "未判定"
                             if _pd:
                                 e2["patternDetail"] = _pd

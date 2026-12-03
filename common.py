@@ -1327,5 +1327,7 @@ def lock_acquired(stdout: str) -> bool:
     停在上一日。判据收口到这一个函数，新增锁状态只改这里。
     """
     s = stdout or ""
+    # 2026-12-03：pipeline_lock 新增 `[LOCK][CHAIN]`（父任务同链放行）后，这里没同步 →
+    # pool_success 在父锁下仍然判「拿不到 data 锁」，当天的成功池整轮不写。
     return any(k in s for k in ("[LOCK][OK]", "[LOCK][STALE-STOLEN]",
-                                "[LOCK][REENTRANT]"))
+                                "[LOCK][REENTRANT]", "[LOCK][CHAIN]"))
