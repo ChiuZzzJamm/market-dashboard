@@ -76,6 +76,7 @@ DB = os.path.expanduser('~/.workbuddy/workbuddy.db')
 # 原子实现的两种合法形态：调 `common.write_data_js()`（推荐，唯一入口），
 # 或脚本内自己 `.tmp` + `os.replace`（历史实现，等价安全）。
 DATA_WRITERS = [
+    'update_summary_quote.py',   # 2026-12-04：16:00 写当日摘要骨架（走 common.write_data_js）
     'annotate_pool_meta.py',    # 池元信息
     'apply_narrative.py',       # AI 叙事写回
     'atr_stop.py',              # R100z160：atrStops（全站唯一权威止损源）
