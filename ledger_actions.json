@@ -257,7 +257,28 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "962710dce8",
+   "module": "ai",
+   "modules": [
+    "ai"
+   ],
+   "dim": "板块",
+   "slice": "煤炭开采加工",
+   "kind": "filter",
+   "rule": "「AI 预测」的 板块 = 煤炭开采加工 偏弱（13% vs 整体 43%）",
+   "evidence": {
+    "delta": -0.304,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-04 19:55",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-04 10:26"
+ "updatedAt": "2026-12-04 19:55"
 }

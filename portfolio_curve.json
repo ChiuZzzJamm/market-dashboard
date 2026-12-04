@@ -560,24 +560,38 @@
    "benchMissing": false,
    "benchSecMissing": false,
    "poolConf": "中"
+  },
+  {
+   "date": "2026-12-04",
+   "avgPct": -3.998,
+   "pf": 0.8328,
+   "bench": 0.8637,
+   "benchMain": 0.9291,
+   "benchSec": 0.8586,
+   "dd": -16.72,
+   "nSec": 6,
+   "nStocks": 48,
+   "benchMissing": false,
+   "benchSecMissing": false,
+   "poolConf": "中"
   }
  ],
  "stat": {
-  "days": 40,
-  "totRetPct": -13.25,
-  "benchRetPct": -10.54,
-  "excessPct": -2.71,
-  "comparableDays": 38,
-  "excessComparablePct": 1.77,
-  "totRetComparablePct": -8.77,
-  "benchRetComparablePct": -10.54,
-  "sectorCmpDays": 40,
-  "excessSectorPct": -2.57,
-  "totRetSectorCmpPct": -13.25,
-  "benchSectorCmpRetPct": -10.67,
-  "benchSectorRetPct": -10.67,
-  "benchMainRetPct": -5.06,
-  "benchMainExcessPct": -8.19,
+  "days": 41,
+  "totRetPct": -16.72,
+  "benchRetPct": -13.63,
+  "excessPct": -3.09,
+  "comparableDays": 39,
+  "excessComparablePct": 1.22,
+  "totRetComparablePct": -12.41,
+  "benchRetComparablePct": -13.63,
+  "sectorCmpDays": 41,
+  "excessSectorPct": -2.58,
+  "totRetSectorCmpPct": -16.72,
+  "benchSectorCmpRetPct": -14.14,
+  "benchSectorRetPct": -14.14,
+  "benchMainRetPct": -7.09,
+  "benchMainExcessPct": -9.63,
   "byConf": {
    "高": {
     "days": 4,
@@ -585,9 +599,9 @@
     "maxDdPct": -5.34
    },
    "中": {
-    "days": 39,
-    "totRetPct": -14.36,
-    "maxDdPct": -14.36
+    "days": 40,
+    "totRetPct": -17.79,
+    "maxDdPct": -17.79
    }
   },
   "maxDdPct": -21.84,
@@ -597,10 +611,10 @@
    "stampDutySell": 0.05,
    "slippagePerSide": 0.1,
    "turnover": "T+1 次日兑现，单标的年化换手高；净值为毛收益，未扣费/税/滑点",
-   "sampleWindow": 40,
+   "sampleWindow": 41,
    "sampleEnough": true,
    "benchmarkNote": "★权威基准=同花顺一级行业涨跌幅中位数（benchSec，与预测对象同源）；bench=上证/深成/创业板/中证1000 四指数涨跌幅中位数（大盘参照）；benchMain=上证+深成等权（主板口径代理，低 beta）。三者均为对照线，不代表「买市场」的可交易组合。"
   },
-  "note": "组合=各预测日「置信度=高」板块（无高则取当日最高置信档）的预测标的等权平均涨跌幅累乘；基准=同日市场基准累乘；回撤按组合净值峰谷算。★权威超额=excessSectorPct（同源行业基准，只统计行业基准齐全的 40 天）——组合本身是一篮子行业板块，拿综合指数当尺子是量纲错配，普涨日会虚高。excessComparablePct（指数基准 38 天）与 excessPct 均留作对照。"
+  "note": "组合=各预测日「置信度=高」板块（无高则取当日最高置信档）的预测标的等权平均涨跌幅累乘；基准=同日市场基准累乘；回撤按组合净值峰谷算。★权威超额=excessSectorPct（同源行业基准，只统计行业基准齐全的 41 天）——组合本身是一篮子行业板块，拿综合指数当尺子是量纲错配，普涨日会虚高。excessComparablePct（指数基准 39 天）与 excessPct 均留作对照。"
  }
 }
