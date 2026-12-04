@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 420,
+  "tx": 404,
   "sina": 0,
   "em": 0
  },
- "date": "2026-12-03",
- "checked": 420,
+ "date": "2026-12-04",
+ "checked": 404,
  "liftWindow": [
   2,
   5
@@ -17,19 +17,19 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯420/新浪0/东财0）420/420 只取到"
+   "cover": "行情名源（腾讯404/新浪0/东财0）404/404 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 420/420 只取到（东财420/巨潮0）"
+   "cover": "公告源 404/404 只取到（东财404/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 420/420 只取到"
+   "cover": "解禁源 404/404 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 420/420 只取到（仅供参考）"
+   "cover": "质押源 404/404 只取到（仅供参考）"
   }
  },
  "verdict": "full",
@@ -58,20 +58,6 @@
    ],
    "severity": "orange",
    "progress": []
-  },
-  "600545": {
-   "name": "卓郎智能",
-   "reasons": [
-    "2026-11-14 减持进行中"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 45.3%（截至 2026-07-17）"
-   ],
-   "severity": "red",
-   "progress": [
-    "减持进行中"
-   ]
   }
  },
  "unknown": [],
