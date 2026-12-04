@@ -9,7 +9,7 @@
 <title>每日市场看板 · A股 / 美股</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-<script src="data.js?v=202612040845"></script>
+<script src="data.js?v=202612040918"></script>
 <style>
   /* ===== 雾霾蓝主题（ins 风） ===== */
   :root {
@@ -9133,6 +9133,17 @@ function _dbkHzDraw(chart, view, hz) {
 }
 function dbKlineSvg(kline, hz) {
   if (!kline || kline.length < 2) return '<div class="db-empty">暂无K线数据</div>';
+  /* 2026-12-04 用户截图「坐标轴全是 undefined」：上游有一支把 kline 写成 **对象**
+     （{day,open,close,high,low,volume}），而这里按数组取 b[0..5] → 全 undefined。
+     渲染前统一归一成数组，老数据不必重写也能正常显示。 */
+  if (kline.length && kline[0] && !Array.isArray(kline[0]) && typeof kline[0] === 'object') {
+    kline = kline.map(function (b) {
+      return [b.day || b.d || b[0], Number(b.open != null ? b.open : b.o),
+              Number(b.close != null ? b.close : b.c), Number(b.high != null ? b.high : b.h),
+              Number(b.low != null ? b.low : b.l), Number(b.volume != null ? b.volume : b.v)];
+    }).filter(function (r) { return r[0] && isFinite(r[1]); });
+    if (kline.length < 2) return '<div class="db-empty">暂无K线数据</div>';
+  }
   var view = _dbk_slice(kline, hz); // R100z6g：渲染前裁切，初始视图=数据全量，任何设备不可能错位
   if (view.length < 2) view = kline;
   _dbk_seq++;

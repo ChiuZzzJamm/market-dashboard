@@ -3494,7 +3494,11 @@ def main():
                         _stp.update({"code": code, "name": info.get('name') or "",
                                      "sector": info.get('sector') or "", "ztDate": _zt,
                                      "keptNotArchived": True})
-                        _stp["kline"] = _bars[-90:]
+                        # 2026-12-04 用户截图：弹窗 K 线坐标轴全是 undefined。
+                        # 根因就是这一行——_bars 是 **dict 列表**（day/open/close/...），
+                        # 而前端 dbKlineSvg 按 b[0..5] 取数组，b[0] 恒 undefined。
+                        _stp["kline"] = [[b["day"], b["open"], b["close"], b["high"],
+                                          b["low"], b["volume"]] for b in _bars[-90:]]
                         _kept_entries.append(_stp)
                         cur_codes.add(code)
                         globals()['_KEEP_USED'] = _KEEP_USED + 1
