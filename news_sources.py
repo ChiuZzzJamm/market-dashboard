@@ -75,9 +75,29 @@ def _kw_hit(kw, t):
     return kw.lower() in t.lower()
 
 
+# 2026-12-04 用户「全部修复掉」：AI 会把部委写成全称（工业和信息化部），
+# 而白名单关键词是简称（工信部）→ 判不中 → 每轮都要人工改一遍。
+# 这里只做「机构全称 → 规范简称」的等价映射（同一机构，不改变事实），媒体名一律不为别名。
+ORG_ALIAS = {
+    "工业和信息化部": "工信部",
+    "国家发展和改革委员会": "发改委",
+    "中华人民共和国财政部": "财政部",
+    "中国人民银行": "央行",
+    "国家外汇管理局": "外汇局",
+}
+
+
+def canonical_source(s):
+    t = str(s or "").strip()
+    for full, short in ORG_ALIAS.items():
+        if full in t:
+            t = t.replace(full, short)
+    return t
+
+
 def source_allowed(s):
     """来源字符串是否落在白名单内。返回 (bool, 命中的类别或空串)。"""
-    t = str(s or "").strip()
+    t = canonical_source(s)
     if not t:
         return False, ""
     for kw, cat in SOURCES:
@@ -88,7 +108,7 @@ def source_allowed(s):
 
 def check_source(s):
     """返回 None 表示合规；返回 (违规原因, 建议) 表示不合规。"""
-    t = str(s or "").strip()
+    t = canonical_source(s)
     if not t:
         return "来源为空", "填真实来源（证监会/交易所/财联社 等白名单内机构或媒体）"
     for f in FORBIDDEN:

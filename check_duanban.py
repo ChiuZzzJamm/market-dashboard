@@ -2387,6 +2387,47 @@ def fill_quote_cols(entry, ths_map=None):
     return entry
 
 
+# ── 统一入口（2026-12-04 用户「全部修复掉，深度不变」）───────────────────────────
+# kept（结构复核保留）与 reback（失效池回流）两条路径此前各写一遍：
+# 构造条目 → K 线数组化 → notices → pre_batch → tag_entries → fill_quote_cols → 概率微调。
+# 12-04 就出过「kept 修了、reback 没修」的半修事故（K 线 dict → 前端坐标轴 undefined）。
+# 现在合并为两个函数，两个调用点都只调它们；**判定逻辑一行未动**，只把重复代码收口。
+def _stage_entry(stage, code, name, sector, zt, bars, **flags):
+    """把一个 eval_stage 结果做成可入池条目：K 线一律数组形（前端按 b[0..5] 取）。"""
+    e = dict(stage or {})
+    e.update({"code": code, "name": name or "", "sector": sector or "", "ztDate": zt})
+    e.update(flags)
+    e["kline"] = [[b["day"], b["open"], b["close"], b["high"], b["low"], b["volume"]]
+                  for b in (bars or [])[-90:]]
+    return e
+
+
+def _finalize_extras(entries, D, market_day=None):
+    """补齐 notices/story/probability/报价列 + 池级概率微调（确认 +4 / 观察 -2）。
+
+    与两条路径原来各自的代码逐行等价；返回实际打标条数。
+    注意：调用方负责把条目 append 到 mod（因为不同路径目标池相同但调用点不同）。
+    """
+    if not entries:
+        return []
+    try:
+        _nt = fetch_notices_batch([str(x.get('code')) for x in entries])
+    except Exception:                                            # noqa: BLE001
+        _nt = {}
+    for e in entries:
+        e['notices'] = _nt.get(str(e.get('code'))) or []
+    pre_batch(entries, _pre_ctx(D, market_day or market_last_day(D)))
+    out = []
+    for e in tag_entries(entries, D):
+        fill_quote_cols(e)
+        _p = e.get('probability')
+        if isinstance(_p, (int, float)):
+            e['probability'] = max(15, min(88, round(
+                _p + (4 if e.get('pool') == 'confirmed' else -2))))
+        out.append(e)
+    return out
+
+
 def tag_entries(entries, D):
     """R88 口径打标 + R89 依据小作文化（--module 口径，取代 R87 硬排除闸门）；
     R91j 修订：利好/利空判定只依据新闻内容——
@@ -3531,15 +3572,9 @@ def main():
                     # 其中 52 只是 keep 带进来的。改为：已在池跳过、每次最多 8 只。
                     if _stp and _stp.get('pool') in ('confirmed', 'watching') \
                             and code not in cur_codes and _KEEP_USED < 8:
-                        _stp.update({"code": code, "name": info.get('name') or "",
-                                     "sector": info.get('sector') or "", "ztDate": _zt,
-                                     "keptNotArchived": True})
-                        # 2026-12-04 用户截图：弹窗 K 线坐标轴全是 undefined。
-                        # 根因就是这一行——_bars 是 **dict 列表**（day/open/close/...），
-                        # 而前端 dbKlineSvg 按 b[0..5] 取数组，b[0] 恒 undefined。
-                        _stp["kline"] = [[b["day"], b["open"], b["close"], b["high"],
-                                          b["low"], b["volume"]] for b in _bars[-90:]]
-                        _kept_entries.append(_stp)
+                        _kept_entries.append(_stage_entry(
+                            _stp, code, info.get('name'), info.get('sector'), _zt, _bars,
+                            keptNotArchived=True))
                         cur_codes.add(code)
                         globals()['_KEEP_USED'] = _KEEP_USED + 1
                         print("[keep] %s %s 结构仍达标（%s），不归档"
@@ -3554,23 +3589,9 @@ def main():
                               'archivedDate': today_str, 'whyCode': _why})
         # 2026-12-02：保留条目补齐 sentiment/story/probability/kline（与当轮条目同口径）。
         if _kept_entries:
-            try:
-                _knt = fetch_notices_batch([str(x.get('code')) for x in _kept_entries])
-            except Exception:                                  # noqa: BLE001
-                _knt = {}
-            for _e2 in _kept_entries:
-                _e2['notices'] = _knt.get(str(_e2.get('code'))) or []
-            _kctx = _pre_ctx(D, market_last_day(D))
-            pre_batch(_kept_entries, _kctx)
             _n_kept_tagged = 0
-            for _e2 in tag_entries(_kept_entries, D):
+            for _e2 in _finalize_extras(_kept_entries, D):
                 _e2['keptNotArchived'] = True
-                fill_quote_cols(_e2)
-                _p2 = _e2.get('probability')
-                if isinstance(_p2, (int, float)):
-                    # 与主池同口径的池级微调：确认 +4 / 观察 -2
-                    _e2['probability'] = max(15, min(88, round(
-                        _p2 + (4 if _e2.get('pool') == 'confirmed' else -2))))
                 mod.setdefault(_e2.get('pool') or 'watching', []).append(_e2)
                 _n_kept_tagged += 1
             print("[keep] 保留条目补打标 %d/%d 只（sentiment/story/probability）"
@@ -3641,32 +3662,17 @@ def main():
                 continue
             # 2026-12-04：回流条目也要存**数组形** K 线（前端 dbKlineSvg 按 b[0..5] 取），
             # 直接塞 _kl（dict 列表）会重复 12-04 用户截图那个「坐标轴全 undefined」的坑。
-            _st.update({"code": _c, "name": f.get('name') or "", "sector": f.get('sector') or "",
-                        "reback": True, "rebackFrom": _arch,
-                        "kline": [[b["day"], b["open"], b["close"], b["high"],
-                                   b["low"], b["volume"]] for b in _kl[-90:]]})
-            _reback_entries.append(_st)
+            _reback_entries.append(_stage_entry(
+                _st, _c, f.get('name'), f.get('sector'), _iso, _kl,
+                reback=True, rebackFrom=_arch))
             _reback.append(_c)
             carried.remove(f)
             print("[reback] %s %s 归档池回流 → %s（%s；归档于 %s）"
                   % (_c, f.get('name') or '', _st.get('pool'), _st.get('stage'), _arch),
                   file=sys.stderr)
         if _reback_entries:
-            # 2026-12-02：回流条目与 kept 同口径补齐 sentiment/story/probability。
-            try:
-                _rnt = fetch_notices_batch([str(x.get('code')) for x in _reback_entries])
-            except Exception:                                  # noqa: BLE001
-                _rnt = {}
-            for _e3 in _reback_entries:
-                _e3['notices'] = _rnt.get(str(_e3.get('code'))) or []
-            pre_batch(_reback_entries, _pre_ctx(D, market_last_day(D)))
             _n_rb = 0
-            for _e3 in tag_entries(_reback_entries, D):
-                fill_quote_cols(_e3)
-                _p3 = _e3.get('probability')
-                if isinstance(_p3, (int, float)):
-                    _e3['probability'] = max(15, min(88, round(
-                        _p3 + (4 if _e3.get('pool') == 'confirmed' else -2))))
+            for _e3 in _finalize_extras(_reback_entries, D):
                 mod.setdefault(_e3.get('pool') or 'watching', []).append(_e3)
                 _n_rb += 1
             print("[reback] 回流条目补打标 %d/%d 只"

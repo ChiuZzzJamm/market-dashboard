@@ -227,6 +227,29 @@ def check_impacts(nw, where, violations):
         violations.append(f"{where}: 同一标的跨 impacts 分组重复出现 {dup[:5]}（同一只票不得挂两个板块）")
 
 
+# 2026-12-04 用户「全部修复掉，深度不变」：AI 会把 direction 写成「利多/利空」，
+# 旧逻辑一律补成「中性」——**信息丢了**（利空本意是看跌），于是每轮都要人工再改一遍。
+# 这里按语义映射到三值；映射不出来的才回落「中性」，校验强度不减。
+DIR_ALIAS = {
+    '利多': '看涨', '利好': '看涨', '偏多': '看涨', '上涨': '看涨', '看多': '看涨', '↑': '看涨',
+    '利空': '看跌', '偏空': '看跌', '下跌': '看跌', '看空': '看跌', '↓': '看跌',
+    '中性': '中性', '震荡': '中性', '平稳': '中性',
+}
+
+
+def _norm_direction(v):
+    """返回 (规范值, 是否映射过)。合法值原样返回。"""
+    if v in VALID_DIR:
+        return v, False
+    t = str(v or '').strip()
+    if t in DIR_ALIAS:
+        return DIR_ALIAS[t], True
+    for k, out in DIR_ALIAS.items():
+        if k and k in t:
+            return out, True
+    return '中性', False
+
+
 def fix_direction_inplace(D, dry_run=False):
     """macroNews/intlNews/bankViews 每条应带 direction（看涨/看跌/中性）；缺失/非法自动补为 中性。
 
@@ -251,10 +274,11 @@ def fix_direction_inplace(D, dry_run=False):
                             f"{mk}.{key}[{i}]({(nw.get('sector') or '')[:14]}): direction 缺失/非法"
                             f"（{d!r}）—— 必须由本步写对（--no-fix 只报不补）")
                     else:
-                        nw['direction'] = '中性'
+                        nv, mapped = _norm_direction(d)
+                        nw['direction'] = nv
                         warns.append(
                             f"{mk}.{key}[{i}]({(nw.get('sector') or '')[:14]}): direction 缺失/非法"
-                            f"（{d!r}）→ 自动补为 中性")
+                            f"（{d!r}）→ 自动归一为 {nv}" + ("（语义映射）" if mapped else ""))
     return warns
 
 
