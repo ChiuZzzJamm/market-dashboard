@@ -2104,6 +2104,12 @@ def _is_neg_title(r):
     t = str((r or {}).get("title") or "")
     if re.search(r"扭亏|减亏|亏损收窄|降幅收窄|亏损同比收窄", t):
         return False
+    # 2026-12-04：**摘帽公告不是负面标题**。「撤销退市风险警示」被 _NEG_TITLE_RE 的
+    #   「退市风险」命中 → classify_notice 已判 bull 的公告又被搬回利空列，
+    #   600381 青海春天连续三天（12-02/12-03/12-04）靠 AI 手改才救回来。
+    #   与 classify_notice 的摘帽分支同口径，在源头一次性拦掉。
+    if "撤销退市风险警示" in t or "撤销其他风险警示" in t:
+        return False
     return bool(_NEG_TITLE_RE.search(t))
 
 
@@ -2345,6 +2351,40 @@ def baseline_note(sent, rw, bw):
     if sent == "bear":
         return f"脚本基线：利空加权{bw}/利好加权{rw}（AI 可校准）"
     return "脚本基线：近1日无明确方向新闻（AI 可校准）"
+
+
+_THS_MAP_CACHE = None
+
+
+def fill_quote_cols(entry, ths_map=None):
+    """2026-12-04：keptNotArchived / reback 两条路径只跑 eval_stage + tag_entries，
+    pct / boardPctToday 从来没人填 —— 实测这两类合计 16 只卡片「今日涨跌」「板块涨幅」全空。
+    这里按与主池同口径补齐：pct 取自带 K 线最后两根收盘，boardPctToday 取同花顺行业当日涨幅。
+    ths_map 由调用方给最好（主池那份）；本函数所在作用域拿不到时自己取一份并缓存。"""
+    kl = entry.get("kline") or []
+    if entry.get("pct") is None and len(kl) >= 2:
+        try:
+            _c1, _c0 = float(kl[-1][2]), float(kl[-2][2])
+            if _c0 > 0:
+                entry["pct"] = round((_c1 - _c0) / _c0 * 100, 2)
+        except Exception:                                      # noqa: BLE001
+            pass
+    if entry.get("boardPctToday") is None and entry.get("sector"):
+        if ths_map is None:
+            global _THS_MAP_CACHE
+            if _THS_MAP_CACHE is None:
+                try:
+                    _THS_MAP_CACHE = fetch_ths_board_map() or {}
+                except Exception:                              # noqa: BLE001
+                    _THS_MAP_CACHE = {}
+            ths_map = _THS_MAP_CACHE
+        try:
+            _hit = match_ths_industry(entry["sector"], set(ths_map.keys()))
+            if _hit and ths_map.get(_hit):
+                entry["boardPctToday"] = round(ths_map[_hit]["pct"], 2)
+        except Exception:                                      # noqa: BLE001
+            pass
+    return entry
 
 
 def tag_entries(entries, D):
@@ -3525,6 +3565,7 @@ def main():
             _n_kept_tagged = 0
             for _e2 in tag_entries(_kept_entries, D):
                 _e2['keptNotArchived'] = True
+                fill_quote_cols(_e2)
                 _p2 = _e2.get('probability')
                 if isinstance(_p2, (int, float)):
                     # 与主池同口径的池级微调：确认 +4 / 观察 -2
@@ -3598,8 +3639,12 @@ def main():
                 _st = None
             if not _st or _st.get('pool') not in ('confirmed', 'watching'):
                 continue
+            # 2026-12-04：回流条目也要存**数组形** K 线（前端 dbKlineSvg 按 b[0..5] 取），
+            # 直接塞 _kl（dict 列表）会重复 12-04 用户截图那个「坐标轴全 undefined」的坑。
             _st.update({"code": _c, "name": f.get('name') or "", "sector": f.get('sector') or "",
-                        "reback": True, "rebackFrom": _arch, "kline": _kl[-90:]})
+                        "reback": True, "rebackFrom": _arch,
+                        "kline": [[b["day"], b["open"], b["close"], b["high"],
+                                   b["low"], b["volume"]] for b in _kl[-90:]]})
             _reback_entries.append(_st)
             _reback.append(_c)
             carried.remove(f)
@@ -3617,6 +3662,7 @@ def main():
             pre_batch(_reback_entries, _pre_ctx(D, market_last_day(D)))
             _n_rb = 0
             for _e3 in tag_entries(_reback_entries, D):
+                fill_quote_cols(_e3)
                 _p3 = _e3.get('probability')
                 if isinstance(_p3, (int, float)):
                     _e3['probability'] = max(15, min(88, round(
