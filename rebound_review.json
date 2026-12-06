@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-04 19:55",
- "n": 190,
- "okN": 93,
+ "asOf": "2026-12-06 21:54",
+ "n": 192,
+ "okN": 95,
  "failN": 97,
  "avg": {
   "breakMult": 1.7,
   "washDays": 1.9,
-  "minVolPct": 62.5,
-  "reboundVolPct": 107.1
+  "minVolPct": 62.3,
+  "reboundVolPct": 106.1
  },
  "failAvg": {
   "breakMult": 2.2,
@@ -17,6 +17,44 @@
  "brokeRate": 5,
  "failBrokeRate": 18,
  "rows": [
+  {
+   "code": "600371",
+   "name": "万向德农",
+   "date": "2026-12-04",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-11-30",
+   "breakDate": "2026-12-01",
+   "breakMult": 1.3,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 56,
+   "brokePreLow": false,
+   "preLow": 9.2,
+   "reboundVolPct": 71,
+   "reboundPct": 10.0
+  },
+  {
+   "code": "002298",
+   "name": "中电鑫龙",
+   "date": "2026-12-04",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-11-30",
+   "breakDate": "2026-12-01",
+   "breakMult": 2.04,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 50,
+   "brokePreLow": false,
+   "preLow": 6.29,
+   "reboundVolPct": 43,
+   "reboundPct": 10.0
+  },
   {
    "code": "605289",
    "name": "罗曼股份",

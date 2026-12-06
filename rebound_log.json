@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04",
+ "updatedAt": "2026-12-06",
  "items": [
   {
    "code": "603051",
@@ -2536,6 +2536,22 @@
    "brokePreLow": false,
    "preLow": 11.2,
    "segLow": 11.97
+  },
+  {
+   "code": "600371",
+   "name": "",
+   "date": "2026-12-04",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记"
+  },
+  {
+   "code": "002298",
+   "name": "",
+   "date": "2026-12-04",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记"
   }
  ],
  "note": "成功样本由用户统一给；失败样本由 --harvest-fail 自动采。"

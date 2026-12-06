@@ -8116,9 +8116,12 @@ function renderPolicyLedger() {
                             + Math.round(ok / settled.length * 100) + '%）') : '待次日结算') + '</span>';
       var rows = items.slice(0, 12).map(function (x) {
         var st = x.settle;
-        var tag = st ? ('<b class="' + (st.hit ? 'up' : 'down') + '">' + (st.hit ? '命中' : '落空')
-                       + ' ' + (st.avgPct > 0 ? '+' : '') + st.avgPct + '%</b>（' + st.date.slice(5) + '·'
-                       + st.n + ' 板块）')
+        /* 2026-12-06：点名板块不在当日行业表时，结算走「上证指数代理」——必须标出来，
+           否则读者会以为是券商板块自己涨了 1.89%。 */
+        var _px = st && st.proxy ? '（' + st.proxy + '代理）' : '（' + (st ? st.date.slice(5) : '') + '·' + (st ? st.n : 0) + ' 板块）';
+        var tag = st ? ('<b class="' + (st.hit ? 'up' : 'down') + '"' + (st.proxy ? ' title="' + esc(st.note || '') + '"' : '') + '>'
+                       + (st.hit ? '命中' : '落空')
+                       + ' ' + (st.avgPct > 0 ? '+' : '') + st.avgPct + '%</b>' + esc(_px))
                      : '<span class="en-md">待结算</span>';
         return '<div class="pl-row"><div class="pl-d">' + esc(String(x.date).slice(5)) + '</div>'
           + '<div class="pl-b"><b>' + esc(x.tier || '—') + ' ' + esc(x.score == null ? '' : x.score) + '</b>'
@@ -8126,7 +8129,8 @@ function renderPolicyLedger() {
           + '<div class="pl-s">' + tag + '</div></div>';
       }).join('');
       box.innerHTML = '<h2 class="td-h2">' + head + '</h2>' + rows
-        + '<div class="en-md" style="margin-top:6px">结算口径：信号发布后下一个交易日的「点名板块平均涨幅」，>0 记命中。'
+        + '<div class="en-md" style="margin-top:6px">结算口径：信号发布后下一个交易日的「点名板块平均涨幅」，>0 记命中；'
+        + '点名板块不在当日行业表时按<b>上证指数代理</b>结算并标注，不与板块口径混算。'
         + '政策价值不在写得多漂亮，在资金第二天认不认。</div>';
     }).catch(function () { box.innerHTML = ''; });
 }
