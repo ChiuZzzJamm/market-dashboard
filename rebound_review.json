@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-06 22:03",
+ "asOf": "2026-12-06 22:28",
  "n": 192,
  "okN": 95,
  "failN": 97,
@@ -3425,7 +3425,7 @@
    "preLow": 3.3,
    "segLow": 3.08,
    "reboundPct": -4.02,
-   "reboundVolPct": 1842
+   "reboundVolPct": 18
   },
   {
    "code": "600520",
@@ -3806,7 +3806,7 @@
    "preLow": 8.23,
    "segLow": 9.15,
    "reboundPct": -2.06,
-   "reboundVolPct": 1868
+   "reboundVolPct": 19
   }
  ],
  "note": "成功样本均值为「成功组」口径；失败组从 failPool 补登记后才有值。只有成功样本时会系统性高估——别拿这份均值当门槛。"
