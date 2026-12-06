@@ -159,9 +159,9 @@ def fmt_ai_line(ap, label):
         c = (s.get('confidence') or '').strip()
         items.append(f"{sec}{d}({c})" if c else f"{sec}{d}")
         if s.get('counter'):
-            notes.append("%s:%s" % (sec, cut_text(strip_dd_prefix(s['counter']), 20)))
+            notes.append("%s:%s" % (sec, cut_text(strip_dd_prefix(s['counter']), 30)))
         elif s.get('deduce') and s['deduce'].get('main'):
-            notes.append("%s:%s" % (sec, cut_text(s['deduce']['main'], 20)))
+            notes.append("%s:%s" % (sec, cut_text(s['deduce']['main'], 30)))
     if not items:
         return None
     base = f"🎯 {label}：{'｜'.join(items)}"
@@ -172,7 +172,7 @@ def fmt_ai_line(ap, label):
 # fin-strategy-engine 的三候选推演已并入各模块内容（题材掘金/要闻/AI预测），
 # 微信推送不再单独成段，相关字段随原模块段一并送达。
 
-def fmt_deduce_brief(dd, max_main=26, max_counter=22):
+def fmt_deduce_brief(dd, max_main=40, max_counter=32):
     """把 deduce 压成微信友好的一行：主推（确信度）反证。无 deduce 返回空串。"""
     if not dd or not isinstance(dd, dict):
         return ''
@@ -534,18 +534,42 @@ if DRY:
     print('[DRY-RUN] 未实际发送')
     sys.exit(0)
 
+# 2026-12-06 用户：「微信推送内容没更新全」——周末版 desp 实测 6471 字节，
+# 超过服务端单条上限后被**整条截断**（截图里利空只剩半条，不是我们 cut_text 造成的）。
+# 改为按段落切成若干块，每块 ≤1800 字符，分条发送，标题标（1/2）——内容不删，只分条。
+def _split_desp(text, limit=1800):
+    paras = [x for x in str(text or '').split('\n')]
+    chunks, cur = [], ''
+    for p in paras:
+        if len(cur) + len(p) + 1 > limit and cur.strip():
+            chunks.append(cur.strip())
+            cur = p
+        else:
+            cur = (cur + '\n' + p) if cur else p
+    if cur.strip():
+        chunks.append(cur.strip())
+    return chunks or ['']
+
+_CHUNKS = _split_desp(desp)
+if len(_CHUNKS) > 1:
+    print('[push] desp 超长，拆成 %d 条发送（每条 ≤1800 字符）' % len(_CHUNKS))
+
 for sendkey in sendkeys:
     url = f'https://sctapi.ftqq.com/{sendkey}.send'
-    data = json.dumps({'title':title,'desp':desp}, ensure_ascii=False).encode('utf-8')
-    req = urllib.request.Request(url, data=data, headers={'Content-Type':'application/json'})
-    last_err = ''
-    for attempt in range(1,4):
-        try:
-            resp = urllib.request.urlopen(req, timeout=15)
-            print('push ok:', _mask_key(sendkey), resp.read().decode('utf-8')[:120]); break
-        except Exception as e:
-            last_err = str(e)
-            print('push attempt', attempt, 'failed:', _mask_key(sendkey), e)
-            if attempt < 3: time.sleep(3)
-    else:
-        print('push failed after 3 attempts:', _mask_key(sendkey), last_err)
+  
+    for _i, _chunk in enumerate(_CHUNKS, 1):
+        _title = title if len(_CHUNKS) == 1 else ('%s（%d/%d）' % (title, _i, len(_CHUNKS)))
+        req = urllib.request.Request(url, data=json.dumps(
+            {'title': _title, 'desp': _chunk}, ensure_ascii=False).encode('utf-8'),
+            headers={'Content-Type': 'application/json'})
+        last_err = ''
+        for attempt in range(1, 4):
+            try:
+                resp = urllib.request.urlopen(req, timeout=15)
+                print('push ok:', _mask_key(sendkey), _title, resp.read().decode('utf-8')[:80]); break
+            except Exception as e:
+                last_err = str(e)
+                print('push attempt', attempt, 'failed:', _mask_key(sendkey), e)
+                if attempt < 3: time.sleep(3)
+        else:
+            print('push failed after 3 attempts:', _mask_key(sendkey), _title, last_err)
