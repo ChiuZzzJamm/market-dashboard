@@ -303,6 +303,44 @@ def analyse(rows):
     _rise_vol = sum(float(rows[i]["v"]) for i in range(_lo_i, _hi_i + 1))
     _fall_vol = sum(float(rows[i]["v"]) for i in range(_hi_i, len(rows)))
     _rise_pct = (float(rows[_hi_i]["c"]) / float(rows[_lo_i]["c"]) - 1) * 100 if float(rows[_lo_i]["c"]) else 0
+    # 2026-12-07 用户：「虽然绿柱很多但跌的百分比不高，也是承接强的体现」。
+    # 量化：① 最长「连续下跌段」的每 1% 跌幅消耗量（越大＝越砸不动）；② 该段后 60 分钟红/绿量比。
+    # 口径注意：腾讯分钟线的 o 与 c 常相等（只有最后价），**红绿必须按「与上一分钟收盘比」判**，
+    # 不能按 c<o —— 否则永远找不到绿段（这里踩过一次，返回 None）。
+    _cl = [float(r.get("c") if r.get("c") is not None else (r.get("close") or 0)) for r in rows]
+
+    def _amt(r):
+        if r.get("a"):
+            return float(r["a"]) / 1e8
+        return float(r.get("v") or r.get("volume") or 0) / 1e4
+
+    _best = (0.0, 0, 0)
+    _i = 1
+    while _i < len(_cl):
+        if _cl[_i] < _cl[_i - 1]:
+            _j, _acc = _i, 0.0
+            while _j < len(_cl) and _cl[_j] < _cl[_j - 1]:
+                _acc += _amt(rows[_j])
+                _j += 1
+            if _acc > _best[0]:
+                _best = (_acc, _i, _j)
+            _i = _j
+        else:
+            _i += 1
+    fall_cost = fall_recover = None
+    if _best[0] > 0 and _best[1] > 0:
+        try:
+            _p0, _p1 = _cl[_best[1] - 1], _cl[min(_best[2], len(_cl)) - 1]
+            _fall = (_p1 / _p0 - 1) * 100
+            if _fall < -0.05:
+                fall_cost = round(_best[0] / abs(_fall), 3)
+        except Exception:                                        # noqa: BLE001
+            pass
+        _after = list(range(_best[2], min(_best[2] + 60, len(_cl))))
+        _r = sum(_amt(rows[k]) for k in _after if _cl[k] >= _cl[k - 1])
+        _g2 = sum(_amt(rows[k]) for k in _after if _cl[k] < _cl[k - 1])
+        fall_recover = round(_r / _g2, 2) if _g2 else None
+
     verdict = None
     if _rise_pct >= 1.5 and _rise_vol > 0 and _fall_vol > _rise_vol * 1.5:
         verdict = "拉升失败（卖压 %.1f 倍于买盘）" % (_fall_vol / _rise_vol)
@@ -323,7 +361,7 @@ def analyse(rows):
         "firstRecoverMin": first_rec, "touchN": touch_n,
         "endAbove": bool(above[-1]), "wasAbove": any(above),
         "lastBreakT": last_break_t,
-        "pullVerdict": verdict, "riseVol": round(_rise_vol), "fallVol": round(_fall_vol),
+        "pullVerdict": verdict, "fallCost": fall_cost, "fallRecover": fall_recover, "riseVol": round(_rise_vol), "fallVol": round(_fall_vol),
         "risePct": round(_rise_pct, 2),
         "hold": hold, "absorb": absorb,
         "verdict": ("红多且尾盘强" if red > green and tail_pct >= 55 else
