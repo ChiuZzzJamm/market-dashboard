@@ -2356,6 +2356,27 @@ def baseline_note(sent, rw, bw):
 _THS_MAP_CACHE = None
 
 
+
+def market_stress(D):
+    """当日市场压力（2026-12-07 专业复盘后加）。
+
+    12-04 全场跌 5096 / 涨 460（跌家占比 91.7%）。那天新疆火炬/绿康/西安饮食的分时
+    站上均价只有 14%~19%，系统据此判「分时未承接」→ probability 打到 50 → 次日全涨停。
+    问题不是算错，是**用绝对标准量一个被大盘压扁的日子**。
+    返回 (downShare, stress)：downShare = 跌家占比 0~1；stress = 该值 ≥0.70 视为极端弱市。
+    """
+    b = (D.get('ashare') or {}).get('breadth') or {}
+    try:
+        up, dn = float(b.get('up') or 0), float(b.get('down') or 0)
+    except Exception:                                            # noqa: BLE001
+        return 0.0, False
+    tot = up + dn
+    if tot <= 0:
+        return 0.0, False
+    ds = dn / tot
+    return round(ds, 3), ds >= 0.70
+
+
 def fill_quote_cols(entry, ths_map=None):
     """2026-12-04：keptNotArchived / reback 两条路径只跑 eval_stage + tag_entries，
     pct / boardPctToday 从来没人填 —— 实测这两类合计 16 只卡片「今日涨跌」「板块涨幅」全空。
@@ -3093,7 +3114,9 @@ def build_module(pairs, D):
     # 规则：确认池里「分时未承接」（爆量后创新低 且 尾盘红柱 <35%）→ 降到观察池并写明原因；
     #      其余条目一律打上 minuteTag，让读者一眼看到「这次判断有没有分时依据」。
     _mm = load_minute_map()
+    _downShare, _stress = market_stress(D)
     _demoted = []
+    _excused = []
     for _e in list(confirmed):
         _m = _mm.get(str(_e.get("code")))
         _tag, _ok = minute_tag(_m)
@@ -3105,6 +3128,17 @@ def build_module(pairs, D):
                             ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green",
                              # 2026-12-01：拉升失败 / 弱势震荡 —— 用户要的「有拉升但卖盘太多」这类
                              "pullVerdict", "riseVol", "fallVol")}
+        # 极端弱市（跌家 ≥70%）里的「分时未承接」多为大盘拖累，不降级、不改 stage，
+        # 只在条目上标注 relativeStrength，让读者知道这是市场性弱势而非个股崩坏。
+        if _ok is False and _stress and _m:
+            _rel = (float(_m.get('abovePct') or 0) - _downShare * 100)
+            _e["minute"] = dict(_e.get("minute") or {},
+                                marketDownShare=round(_downShare * 100),
+                                relativeStrength=round(_rel, 1),
+                                marketExcused=True)
+            _e["minuteTag"] = "弱市跟随（跌家 %d%%）" % round(_downShare * 100)
+            _excused.append(_e.get("name") or _e.get("code"))
+            continue
         if _ok is False or _m is None:
             confirmed.remove(_e)
             # 用户口径：没有分时就不做判断——无分时的票不进确认池，降到观察池「无分时待补」。
@@ -3122,6 +3156,9 @@ def build_module(pairs, D):
     if _demoted:
         print("[minute] 分时未承接 → 降观察池 %d 只：%s" % (len(_demoted), "、".join(_demoted[:6])),
               file=sys.stderr)
+    if _excused:
+        print("[minute] 极端弱市（跌家 %d%%）→ 分时弱势不降级 %d 只：%s"
+              % (round(_downShare * 100), len(_excused), "、".join(_excused[:6])), file=sys.stderr)
     # R98k：池级微调——确认池走完全流程形态更完整 +4；观察池仍在形成中 -2
     # R100z197（2026-10-24 用户拍板）：**只调 AI 真给过的值**。
     # 原写法 `(e.get("probability") or 50) ± 4/2` 才是「基线 48%/54%」的真正产地——
@@ -3135,7 +3172,21 @@ def build_module(pairs, D):
     for e in watching:
         _p = e.get("probability")
         if isinstance(_p, (int, float)):
-            e["probability"] = max(15, min(88, round(_p - 2)))
+            # 极端弱市 + 已洗 ≥2 日 + 分时不崩 → 这是「被大盘压住的反包候选」，
+            # 12-04 的三只（新疆火炬/绿康/西安饮食）就是这种：全被 -2 压到 50 分，次日全板。
+            _wash = 0
+            try:
+                _m2 = re.search(r"洗\s*(\d+)\s*日", str(e.get("form") or ""))
+                _wash = int(_m2.group(1)) if _m2 else 0
+            except Exception:                                    # noqa: BLE001
+                _wash = 0
+            _adj = -2
+            if _stress and _wash >= 2:
+                _adj = +4
+                e["probNote"] = (str(e.get("probNote") or "") +
+                                 "｜弱市补偿 +6（跌家 %d%%、洗 %d 日：大盘性弱势不按个股弱势扣分）"
+                                 % (round(_downShare * 100), _wash)).strip("｜")
+            e["probability"] = max(15, min(88, round(_p + _adj)))
     # 观察池内更接近确认的（待企稳）排前，同阶段利空靠后
     # R100z310：观察池排序也改成「三因子分优先」——原来只按 stage，等于把「形态最接近」
     # 当成「最值得盯」，但题材退潮时形态再近也没人接力。
