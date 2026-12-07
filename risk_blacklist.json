@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 445,
+  "tx": 427,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-07",
- "checked": 445,
+ "checked": 427,
  "liftWindow": [
   2,
   5
@@ -17,48 +17,24 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯445/新浪0/东财0）445/445 只取到"
+   "cover": "行情名源（腾讯427/新浪0/东财0）427/427 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 445/445 只取到（东财445/巨潮0）"
+   "cover": "公告源 427/427 只取到（东财427/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 445/445 只取到"
+   "cover": "解禁源 427/427 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 445/445 只取到（仅供参考）"
+   "cover": "质押源 427/427 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
  "blacklist": {
-  "000409": {
-   "name": "云鼎科技",
-   "reasons": [
-    "解禁 2026-12-09（股权激励限售股份，占总股本 0.1%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 2.4%（截至 2026-02-06）"
-   ],
-   "severity": "orange",
-   "progress": []
-  },
-  "600186": {
-   "name": "莲花控股",
-   "reasons": [
-    "解禁 2026-12-09（股权激励限售股份，占总股本 0.1%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 2.9%（截至 2026-07-24）"
-   ],
-   "severity": "orange",
-   "progress": []
-  },
   "002742": {
    "name": "冀衡医药",
    "reasons": [
@@ -67,18 +43,6 @@
    "count": 1,
    "watch": [
     "参考·质押 9.1%（截至 2026-07-24）"
-   ],
-   "severity": "orange",
-   "progress": []
-  },
-  "002783": {
-   "name": "凯龙股份",
-   "reasons": [
-    "解禁 2026-12-09（股权激励限售股份，占总股本 0.6%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 6.0%（截至 2026-07-24）"
    ],
    "severity": "orange",
    "progress": []
