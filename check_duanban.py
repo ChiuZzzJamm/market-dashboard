@@ -2534,7 +2534,11 @@ def tag_entries(entries, D):
             t = str(r.get("title") or "") + str(r.get("summary") or "")
             nm = str(e.get("name") or "")
             return bool((nm and nm in t) or (str(e.get("code") or "") in t))
-        for r in refs:
+        # R100z393（2026-12-07）：**利空线索同样要过这道校验**。此前只校验 refs（利好），
+        # bear_refs 一条都不过——08:30 impacts 把「国泰航空遭太古减持」挂给 603977 国泰集团、
+        # 把「律所被证监局警示」挂给 000691 亚太实业，都以个股级利空（权重×2）入账，
+        # 页面显示成「个股利空」。个股级＝必须点到本票，没点到的降为板块级（权重×1）。
+        for r in refs + bear_refs:
             if r.get("kind") == "stock" and r.get("src") != "notice" and not _names_stock(r):
                 r["kind"] = "sector"
         # kind='sector' 必须带 sec —— 前端「板块消息」段按 sec 出标题；新闻源缺 sector
