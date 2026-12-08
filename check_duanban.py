@@ -1417,6 +1417,9 @@ def check_form(code, kline, zt_date_iso):
     def V(i):
         return float(kline[i].get("volume") or 0)
 
+    def H(i):
+        return float(kline[i].get("high") or 0)
+
     def pctchg(i):
         if i < 1 or C(i - 1) <= 0:
             return 0.0
@@ -1431,6 +1434,7 @@ def check_form(code, kline, zt_date_iso):
         return None
     # T+1 约 2 倍量（1.1~3.5x，R70 放宽下限：温和放量亦算）且断板（未再涨停）
     i1 = iT + 1
+
     r1 = V(i1) / vT
     if not (1.1 <= r1 <= 3.5):
         return None
@@ -1558,6 +1562,9 @@ def eval_stage(code, kline, zt_date_iso):
     def V(i):
         return float(kline[i].get("volume") or 0)
 
+    def H(i):
+        return float(kline[i].get("high") or 0)
+
     def pctchg(i):
         if i < 1 or C(i - 1) <= 0:
             return 0.0
@@ -1570,6 +1577,25 @@ def eval_stage(code, kline, zt_date_iso):
     if vT <= 0:
         return None
     i1 = iT + 1
+    # 2026-12-08 用户：「有些标的洗盘时会有爆量异动然后回落一点点后横盘，恰巧这些标的均有」。
+    # 实测 12-08 五只反包票全有这一天：涨停后次日日内冲高 4.4%~10%、收盘回落、
+    # 量 1.47~2.46×（西昌 2.29 / 黑牡丹 1.47 / 皖通 2.46 / 红太阳 1.84 / 利欧 2.04）。
+    # 这是**试盘**（并非派发）；之后横盘缩量才是洗盘完成。
+    # 注意：minVolPct 的分母一直是「断板日量」，不是涨停日量——我 12-07 手算用了涨停日做分母，
+    # 得出 152%/171% 的假数，把系统判 confirmed 的三只否掉了（同一类错 11-27 斜率也犯过）。
+    def _shock(i):
+        if i < 1 or V(i - 1) <= 0:
+            return False
+        hi = (H(i) / C(i - 1) - 1) * 100
+        cl = (C(i) / C(i - 1) - 1) * 100
+        # 阈值取 4.0/3.0/1.4：红太阳 12-04 日内最高只 +4.4%（但收 −8.07%、量 1.84×）也是同一形态，
+        # 卡 5.0 会漏掉它——用户明确说「这五只均有」。
+        # 利欧 12-04：日内 +6.8% 收 +4.32%（回落 2.5 个点）也是同一形态 → 回落阈值取 2.0
+        return hi >= 4.0 and (hi - cl) >= 2.0 and V(i) / V(i - 1) >= 1.4
+
+    _shock_idx = [i for i in range(i1, n) if _shock(i)]
+    _calm_idx = [i for i in range(i1, n)
+                 if i not in _shock_idx and abs(pctchg(i)) <= 3.5 and V(i) / max(1.0, V(i - 1)) < 0.95]
     if i1 > n - 1:
         return None
     r1 = V(i1) / vT
@@ -1642,20 +1668,22 @@ def eval_stage(code, kline, zt_date_iso):
         tag = "已脱离MA5" if gap >= MA5_GAP_MIN else "待启动"
         # 2026-11-28 台账：洗盘期最低量 <断板量 50% 的样本胜率只有 12%（16 例），
         # 50~70% 是 56%、≥70% 是 78% —— 缩得过头通常意味着资金已经撤了，只标不剔。
-        _mv = [V(i) for i in range(iT + 2, n)]
+        _mv = [V(i) for i in range(iT + 2, n) if i not in _shock_idx]
         _mvp = round(min(_mv) / V(i1) * 100) if _mv and V(i1) else None
         _deep = "·缩量过深(历史12%)" if (_mvp is not None and _mvp < 50) else ""
         return {"pool": "confirmed",
                 "stage": "形态确认·%s" % tag,
                 "form": (f"{zt_md}涨停→次{r1:.1f}倍量断板→已缩量{_deep}·洗{days_ago - 1}日"
-                         f"（距MA5 {gap:+.2f}%）"),
+                         f"（距MA5 {gap:+.2f}%）"
+                         + (f"·异动{len(_shock_idx)}日+横盘{len(_calm_idx)}日" if _shock_idx else "")),
                 "minVolPct": _mvp, "ma5gap": round(gap, 2),
+                "shockN": len(_shock_idx), "calmN": len(_calm_idx),
                 "brokeLow": bool(pit or pit_deep),
                 "days_ago": days_ago}
     if form_full and not pit and not huge:
         _m5 = sum(C(i) for i in range(n - 5, n)) / 5.0
         _gap = ((C(n - 1) / _m5 - 1) * 100) if _m5 > 0 else None
-        _mv2 = [V(i) for i in range(iT + 2, n)]
+        _mv2 = [V(i) for i in range(iT + 2, n) if i not in _shock_idx]
         return {"pool": "confirmed", "stage": "全流程达标",
                 "form": form_full, "days_ago": days_ago,
                 "minVolPct": (round(min(_mv2) / V(i1) * 100) if _mv2 and V(i1) else None),
