@@ -69,6 +69,17 @@ def minute_score(code):
     hi = max(float(b["high"]) for b in rows)
     lo = min(float(b["low"]) for b in rows)
     gain = (last / o - 1) * 100
+    # R100z301（2026-12-08）：`gain` 是「相对开盘价」的涨幅，遇到一字板就失效——
+    # 002767 先锋电子当日 **一字跌停 -9.99%**，open==last → gain 0.00%、振幅 0、
+    # 全程「站上均价」，分时拿 79 分、综合 69.0 挤进前 5。反过来一字涨停也被记 0%。
+    # 改为再取一次 gtimg 的当日涨跌幅（相对**昨收**，与 12-01 mood 修法同口径），
+    # 用它替换「前半小时涨幅」这一子项，并对当日跌幅≥5% 的直接判不入选。
+    try:
+        day_pct = gt_pct(sym)
+    except Exception:                                        # noqa: BLE001
+        day_pct = None
+    if day_pct is not None and day_pct <= -5:
+        return None
     prev_vol30 = None
     if len(days) >= 2:
         prows = [b for b in arr if b["day"][:10] == days[-2] and b["day"][11:16] <= "10:00"]
@@ -80,7 +91,7 @@ def minute_score(code):
     s += 18 if last >= vwap else -18                     # 现价在均价线上
     s += (above - 0.5) * 30                              # 站上时间占比
     s -= min(12, breaks * 3)                             # 破线次数
-    s += max(-8, min(12, gain * 2))                      # 前半小时涨幅
+    s += max(-8, min(12, (day_pct if day_pct is not None else gain) * 0.9))  # 当日涨幅（对昨收）
     if hi and lo and (hi - lo) / (o or 1) > 0.05:        # 振幅过大＝分歧
         s -= 6
     if vr is not None:
@@ -89,6 +100,7 @@ def minute_score(code):
     return {"score": round(max(0, min(100, s)), 1), "vwap": round(vwap, 2),
             "last": round(last, 2), "gain": round(gain, 2), "abovePct": round(above * 100),
             "breaks": breaks, "vr": (round(vr, 2) if vr else None),
+            "dayPct": (round(day_pct, 2) if day_pct is not None else None),
             "hi": round(hi, 2), "lo": round(lo, 2), "n": len(rows)}
 
 
@@ -191,9 +203,10 @@ def main():
     for i, x in enumerate(out[:a.top], 1):
         m = x["minute"]
         print("%d. %-6s %s  %s" % (i, x["name"], x["code"], x["src"]))
-        print("   综合 %.1f ｜ 分时 %.0f（现价 %.2f vs 均价 %.2f，%+.2f%%，站上%d%%，破线%d次，量比%s，%d分钟）"
-              % (x["total"], m["score"], m["last"], m["vwap"], m["gain"], m["abovePct"],
-                 m["breaks"], m["vr"], m["n"]))
+        print("   综合 %.1f ｜ 分时 %.0f（现价 %.2f vs 均价 %.2f，当日 %s，开盘起 %+.2f%%，站上%d%%，破线%d次，量比%s，%d分钟）"
+              % (x["total"], m["score"], m["last"], m["vwap"],
+                 ("%+.2f%%" % m["dayPct"]) if m.get("dayPct") is not None else "—", m["gain"],
+                 m["abovePct"], m["breaks"], m["vr"], m["n"]))
         print("   板块 %.0f（%s %s）" % (x["board"], x["sector"] or "—", x["boardTxt"]))
     _w = [x for x in out if x.get("watch") and x not in out[:a.top]]
     if _w:
