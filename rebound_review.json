@@ -1,21 +1,21 @@
 {
- "asOf": "2026-12-08 20:25",
- "n": 292,
+ "asOf": "2026-12-09 07:28",
+ "n": 295,
  "okN": 104,
- "failN": 188,
+ "failN": 191,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
   "minVolPct": 62.1,
-  "reboundVolPct": 126.0
+  "reboundVolPct": 79.1
  },
  "failAvg": {
   "breakMult": 1.9,
   "washDays": 4.9,
-  "minVolPct": 48.5
+  "minVolPct": 48.6
  },
  "brokeRate": 5,
- "failBrokeRate": 10,
+ "failBrokeRate": 9,
  "rows": [
   {
    "code": "600510",
@@ -166,7 +166,7 @@
    "minVolPct": 47,
    "brokePreLow": false,
    "preLow": 14.87,
-   "reboundVolPct": 1800,
+   "reboundVolPct": 18,
    "reboundPct": 9.98
   },
   {
@@ -185,7 +185,7 @@
    "minVolPct": 72,
    "brokePreLow": false,
    "preLow": 5.03,
-   "reboundVolPct": 1412,
+   "reboundVolPct": 14,
    "reboundPct": 9.94
   },
   {
@@ -1052,6 +1052,26 @@
    "reboundVolPct": 38
   },
   {
+   "code": "002931",
+   "name": "锋龙股份",
+   "date": "2026-12-01",
+   "pool": "断板·失效",
+   "status": "失败",
+   "source": "auto",
+   "note": "超 5 日未反包（已洗 5 日）",
+   "ztDate": "2026-11-30",
+   "breakDate": "2026-12-01",
+   "breakMult": 1.15,
+   "breakType": "倍量",
+   "washDays": 5,
+   "minVolPct": 52,
+   "brokePreLow": false,
+   "preLow": 38.6,
+   "segLow": 43.13,
+   "reboundPct": 7.83,
+   "reboundVolPct": 70
+  },
+  {
    "code": "002905",
    "name": "金逸影视",
    "date": "2026-12-01",
@@ -1109,6 +1129,26 @@
    "segLow": 8.23,
    "reboundPct": 4.62,
    "reboundVolPct": 43
+  },
+  {
+   "code": "002872",
+   "name": "天圣制药",
+   "date": "2026-12-01",
+   "pool": "断板·失效",
+   "status": "失败",
+   "source": "auto",
+   "note": "超 5 日未反包（已洗 5 日）",
+   "ztDate": "2026-11-30",
+   "breakDate": "2026-12-01",
+   "breakMult": 3.34,
+   "breakType": "倍量",
+   "washDays": 5,
+   "minVolPct": 45,
+   "brokePreLow": false,
+   "preLow": 5.28,
+   "segLow": 6.78,
+   "reboundPct": 7.06,
+   "reboundVolPct": 68
   },
   {
    "code": "002857",
@@ -1408,6 +1448,26 @@
    "segLow": 5.78,
    "reboundPct": 3.92,
    "reboundVolPct": 34
+  },
+  {
+   "code": "000700",
+   "name": "模塑科技",
+   "date": "2026-12-01",
+   "pool": "断板·失效",
+   "status": "失败",
+   "source": "auto",
+   "note": "超 5 日未反包（已洗 5 日）",
+   "ztDate": "2026-11-30",
+   "breakDate": "2026-12-01",
+   "breakMult": 1.42,
+   "breakType": "倍量",
+   "washDays": 5,
+   "minVolPct": 70,
+   "brokePreLow": false,
+   "preLow": 12.85,
+   "segLow": 14.78,
+   "reboundPct": 7.04,
+   "reboundVolPct": 85
   },
   {
    "code": "000410",
@@ -2187,7 +2247,7 @@
    "preLow": 4.32,
    "segLow": 4.95,
    "reboundPct": 3.4,
-   "reboundVolPct": 1711
+   "reboundVolPct": 17
   },
   {
    "code": "002396",
@@ -3184,7 +3244,7 @@
    "preLow": 4.62,
    "segLow": 5.05,
    "reboundPct": 2.41,
-   "reboundVolPct": 1651
+   "reboundVolPct": 17
   },
   {
    "code": "600185",
@@ -3282,7 +3342,7 @@
    "minVolPct": 37,
    "brokePreLow": false,
    "preLow": 19.21,
-   "reboundVolPct": 1715,
+   "reboundVolPct": 17,
    "reboundPct": 3.24
   },
   {
@@ -4978,7 +5038,7 @@
    "preLow": 19.21,
    "segLow": 20.07,
    "reboundPct": 3.24,
-   "reboundVolPct": 1715
+   "reboundVolPct": 17
   },
   {
    "code": "002983",
@@ -5416,7 +5476,7 @@
    "preLow": 3.3,
    "segLow": 3.08,
    "reboundPct": 2.75,
-   "reboundVolPct": 1239
+   "reboundVolPct": 12
   },
   {
    "code": "600520",
@@ -5569,7 +5629,7 @@
    "preLow": 4.01,
    "segLow": 3.65,
    "reboundPct": 2.49,
-   "reboundVolPct": 1315
+   "reboundVolPct": 13
   },
   {
    "code": "600186",
@@ -5740,7 +5800,7 @@
    "preLow": 9.98,
    "segLow": 10.27,
    "reboundPct": 5.63,
-   "reboundVolPct": 1960
+   "reboundVolPct": 20
   },
   {
    "code": "002035",
