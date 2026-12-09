@@ -687,7 +687,11 @@ def main():
     with open(_tmp, 'w', encoding='utf-8') as f:
         f.write(out)
     os.replace(_tmp, _p)
-    print(f"[HARMONIC] 写回 data.js：确认池 {len(confirm)} / 观察池 {len(watch)}")
+    # 2026-12-09：原打印 len(confirm)/len(watch)（命中数），而实际写回的是
+    #   pool_c=confirm[:12] / pool_w=watch[:20] 的上卡切片 —— 日志说「写回 21/24、
+    #   实际 data.js 只有 12/20」，每轮都要人工核对一次才敢信。改为直接打印落盘数。
+    print(f"[HARMONIC] 写回 data.js：确认池 {len(pool_c)} / 观察池 {len(pool_w)}"
+          f"（命中 {len(confirm)}/{len(watch)}，上卡上限 12/20）")
 
 
 def _help_guard():
