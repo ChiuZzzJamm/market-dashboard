@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-09 19:52",
- "n": 323,
- "okN": 104,
+ "asOf": "2026-12-10 07:21",
+ "n": 325,
+ "okN": 106,
  "failN": 219,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
-  "minVolPct": 62.1,
-  "reboundVolPct": 132.1
+  "minVolPct": 62.3,
+  "reboundVolPct": 84.3
  },
  "failAvg": {
   "breakMult": 2.2,
@@ -17,6 +17,44 @@
  "brokeRate": 5,
  "failBrokeRate": 8,
  "rows": [
+  {
+   "code": "600120",
+   "name": "浙江东方",
+   "date": "2026-12-09",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-04",
+   "breakDate": "2026-12-07",
+   "breakMult": 1.26,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 74,
+   "brokePreLow": false,
+   "preLow": 3.73,
+   "reboundVolPct": 73,
+   "reboundPct": 10.02
+  },
+  {
+   "code": "002017",
+   "name": "东信和平",
+   "date": "2026-12-09",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-03",
+   "breakDate": "2026-12-04",
+   "breakMult": 2.3,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 71,
+   "brokePreLow": false,
+   "preLow": 10.12,
+   "reboundVolPct": 66,
+   "reboundPct": 10.04
+  },
   {
    "code": "600510",
    "name": "黑牡丹",
@@ -185,7 +223,7 @@
    "minVolPct": 72,
    "brokePreLow": false,
    "preLow": 5.03,
-   "reboundVolPct": 1996,
+   "reboundVolPct": 20,
    "reboundPct": 10.06
   },
   {
@@ -374,7 +412,7 @@
    "washDays": 1,
    "minVolPct": 64,
    "brokePreLow": false,
-   "preLow": 27.87,
+   "preLow": 27.92,
    "reboundVolPct": 68,
    "reboundPct": -0.03
   },
@@ -416,7 +454,7 @@
    "preLow": 18.01,
    "segLow": 20.7,
    "reboundPct": -1.54,
-   "reboundVolPct": 1649
+   "reboundVolPct": 16
   },
   {
    "code": "603739",
@@ -674,7 +712,7 @@
    "preLow": 8.28,
    "segLow": 8.9,
    "reboundPct": -1.17,
-   "reboundVolPct": 1943
+   "reboundVolPct": 19
   },
   {
    "code": "600259",
@@ -1409,7 +1447,7 @@
    "preLow": 2.36,
    "segLow": 2.44,
    "reboundPct": -1.59,
-   "reboundVolPct": 1925
+   "reboundVolPct": 19
   },
   {
    "code": "601595",
@@ -2007,7 +2045,7 @@
    "preLow": 5.4,
    "segLow": 5.78,
    "reboundPct": -2.79,
-   "reboundVolPct": 1994
+   "reboundVolPct": 20
   },
   {
    "code": "000700",
@@ -2807,7 +2845,7 @@
    "preLow": 4.32,
    "segLow": 4.95,
    "reboundPct": -2.71,
-   "reboundVolPct": 1341
+   "reboundVolPct": 13
   },
   {
    "code": "002396",
@@ -3623,7 +3661,7 @@
    "minVolPct": 48,
    "brokePreLow": false,
    "preLow": 16.16,
-   "reboundVolPct": 1871,
+   "reboundVolPct": 19,
    "reboundPct": -1.13
   },
   {
@@ -3902,7 +3940,7 @@
    "minVolPct": 37,
    "brokePreLow": false,
    "preLow": 19.21,
-   "reboundVolPct": 1125,
+   "reboundVolPct": 11,
    "reboundPct": 0.0
   },
   {
@@ -4799,7 +4837,7 @@
    "preLow": 9.49,
    "segLow": 9.95,
    "reboundPct": -1.68,
-   "reboundVolPct": 1940
+   "reboundVolPct": 19
   },
   {
    "code": "603051",
@@ -4879,7 +4917,7 @@
    "preLow": 10.46,
    "segLow": 11.3,
    "reboundPct": -0.69,
-   "reboundVolPct": 1840
+   "reboundVolPct": 18
   },
   {
    "code": "002913",
@@ -5039,7 +5077,7 @@
    "preLow": 11.99,
    "segLow": 13.15,
    "reboundPct": -1.91,
-   "reboundVolPct": 1666
+   "reboundVolPct": 17
   },
   {
    "code": "002077",
@@ -5319,7 +5357,7 @@
    "preLow": 2.99,
    "segLow": 3.48,
    "reboundPct": -1.75,
-   "reboundVolPct": 1609
+   "reboundVolPct": 16
   },
   {
    "code": "600189",
@@ -5598,7 +5636,7 @@
    "preLow": 19.21,
    "segLow": 20.07,
    "reboundPct": 0.0,
-   "reboundVolPct": 1125
+   "reboundVolPct": 11
   },
   {
    "code": "002983",
@@ -6036,7 +6074,7 @@
    "preLow": 3.3,
    "segLow": 3.08,
    "reboundPct": 0.6,
-   "reboundVolPct": 1539
+   "reboundVolPct": 15
   },
   {
    "code": "600520",
@@ -6189,7 +6227,7 @@
    "preLow": 4.01,
    "segLow": 3.65,
    "reboundPct": -0.97,
-   "reboundVolPct": 1014
+   "reboundVolPct": 10
   },
   {
    "code": "600186",
@@ -6303,7 +6341,7 @@
    "preLow": 3.76,
    "segLow": 3.45,
    "reboundPct": -3.48,
-   "reboundVolPct": 1824
+   "reboundVolPct": 18
   },
   {
    "code": "002535",
@@ -6360,7 +6398,7 @@
    "preLow": 9.98,
    "segLow": 10.27,
    "reboundPct": -3.13,
-   "reboundVolPct": 1373
+   "reboundVolPct": 14
   },
   {
    "code": "002035",
@@ -6379,7 +6417,7 @@
    "preLow": 4.24,
    "segLow": 3.84,
    "reboundPct": -2.37,
-   "reboundVolPct": 1710
+   "reboundVolPct": 17
   },
   {
    "code": "000628",
@@ -6417,7 +6455,7 @@
    "preLow": 8.23,
    "segLow": 9.15,
    "reboundPct": 1.11,
-   "reboundVolPct": 1701
+   "reboundVolPct": 17
   }
  ],
  "note": "成功样本均值为「成功组」口径；失败组从 failPool 补登记后才有值。只有成功样本时会系统性高估——别拿这份均值当门槛。"
