@@ -278,7 +278,49 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "e710f72ae6",
+   "module": "duanban_watching",
+   "modules": [
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "家居用品",
+   "kind": "filter",
+   "rule": "「断板·观察池」的 板块 = 家居用品 偏弱（7% vs 整体 43%）",
+   "evidence": {
+    "delta": -0.361,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-09 19:48",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "a8fc8bed55",
+   "module": "duanban_watching",
+   "modules": [
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "化学制药",
+   "kind": "filter",
+   "rule": "「断板·观察池」的 板块 = 化学制药 偏弱（7% vs 整体 43%）",
+   "evidence": {
+    "delta": -0.361,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-09 19:48",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-09 10:33"
+ "updatedAt": "2026-12-09 19:52"
 }

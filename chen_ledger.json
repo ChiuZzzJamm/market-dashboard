@@ -13803,7 +13803,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 27.3,
+    "buyPrice": 26.0,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -13952,7 +13961,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 24.7,
+    "buyPrice": 26.46,
+    "retPct": -6.65,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14021,7 +14039,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 11.96,
+    "buyPrice": 12.43,
+    "retPct": -3.78,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14162,7 +14189,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 18.24,
+    "buyPrice": 19.38,
+    "retPct": -5.88,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14231,7 +14267,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 34.53,
+    "buyPrice": 37.27,
+    "retPct": -7.35,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14366,7 +14411,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 147.5,
+    "buyPrice": 157.8,
+    "retPct": -6.53,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14658,7 +14712,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 5.62,
+    "buyPrice": 6.09,
+    "retPct": -7.72,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -14793,7 +14856,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-02",
+    "exitPrice": 11.4,
+    "buyPrice": 11.96,
+    "retPct": -4.68,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   }
   },
   {
    "pool": "duanban",
@@ -15955,7 +16027,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-03",
+    "exitPrice": 29.93,
+    "buyPrice": 28.5,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "chen_loose",
@@ -18703,7 +18784,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-03",
+    "exitPrice": 5.65,
+    "buyPrice": 5.38,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -19444,7 +19534,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-03",
+    "exitPrice": 13.15,
+    "buyPrice": 12.52,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -19507,7 +19606,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-03",
+    "exitPrice": 9.46,
+    "buyPrice": 9.01,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -19705,7 +19813,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-03",
+    "exitPrice": 25.13,
+    "buyPrice": 23.93,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -22550,7 +22667,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-04",
+    "exitPrice": 37.67,
+    "buyPrice": 35.88,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -23893,7 +24019,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-07",
+    "exitPrice": 23.99,
+    "buyPrice": 22.85,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -24235,7 +24370,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 14.24,
+    "buyPrice": 13.56,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "chen_loose",
@@ -24571,7 +24715,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 4.99,
+    "buyPrice": 4.75,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -24634,7 +24787,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 5.37,
+    "buyPrice": 5.11,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -24769,7 +24931,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 11.45,
+    "buyPrice": 11.46,
+    "retPct": -0.09,
+    "note": "收盘跌破止损位"
+   }
   },
   {
    "pool": "duanban",
@@ -24901,7 +25072,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 5.75,
+    "buyPrice": 5.48,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -24964,7 +25144,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 18.69,
+    "buyPrice": 19.7,
+    "retPct": -5.13,
+    "note": "收盘跌破止损位"
+   }
   },
   {
    "pool": "duanban",
@@ -25033,7 +25222,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 13.92,
+    "buyPrice": 13.26,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25165,7 +25363,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 24.68,
+    "buyPrice": 23.5,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25228,7 +25435,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 6.87,
+    "buyPrice": 6.54,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25291,7 +25507,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 9.83,
+    "buyPrice": 9.36,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25426,7 +25651,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 27.72,
+    "buyPrice": 26.4,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25702,7 +25936,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 4.07,
+    "buyPrice": 3.88,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25771,7 +26014,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 33.48,
+    "buyPrice": 31.89,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -25834,7 +26086,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 7.78,
+    "buyPrice": 7.41,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -26110,7 +26371,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 10.57,
+    "buyPrice": 10.07,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "duanban",
@@ -26380,7 +26650,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 55.73,
+    "buyPrice": 53.08,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "chen_loose",
@@ -26550,7 +26829,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-08",
+    "exitPrice": 4.0,
+    "buyPrice": 3.81,
+    "retPct": 5.0,
+    "note": "盘中触 +5.0% 当天兑现"
+   }
   },
   {
    "pool": "chen_loose",
@@ -26676,7 +26964,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 4.31,
+    "buyPrice": 4.31,
+    "retPct": 0.0,
+    "note": "开盘价 4.31 已跌破止损位 4.40，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27054,7 +27351,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 28.31,
+    "buyPrice": 28.31,
+    "retPct": 0.0,
+    "note": "开盘价 28.31 已跌破止损位 29.68，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27180,7 +27486,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 18.29,
+    "buyPrice": 18.29,
+    "retPct": 0.0,
+    "note": "开盘价 18.29 已跌破止损位 18.38，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27306,7 +27621,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 20.2,
+    "buyPrice": 20.2,
+    "retPct": 0.0,
+    "note": "开盘价 20.20 已跌破止损位 21.65，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27438,7 +27762,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 10.96,
+    "buyPrice": 10.96,
+    "retPct": 0.0,
+    "note": "开盘价 10.96 已跌破止损位 11.43，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27501,7 +27834,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 5.67,
+    "buyPrice": 5.67,
+    "retPct": 0.0,
+    "note": "开盘价 5.67 已跌破止损位 6.00，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27564,7 +27906,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 6.74,
+    "buyPrice": 6.74,
+    "retPct": 0.0,
+    "note": "开盘价 6.74 已跌破止损位 7.00，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27627,7 +27978,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 26.8,
+    "buyPrice": 26.8,
+    "retPct": 0.0,
+    "note": "开盘价 26.80 已跌破止损位 28.87，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27690,7 +28050,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 6.2,
+    "buyPrice": 6.2,
+    "retPct": 0.0,
+    "note": "开盘价 6.20 已跌破止损位 6.60，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27759,7 +28128,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 13.27,
+    "buyPrice": 13.27,
+    "retPct": 0.0,
+    "note": "开盘价 13.27 已跌破止损位 15.68，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -27822,7 +28200,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 5.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-09",
+    "buyDay": "2026-12-09",
+    "exitPrice": 4.24,
+    "buyPrice": 4.24,
+    "retPct": 0.0,
+    "note": "开盘价 4.24 已跌破止损位 4.53，按纪律不进场"
+   }
   },
   {
    "pool": "duanban",
@@ -28012,9 +28399,1652 @@
    "tgtPct": 5.0,
    "holdDays": 5,
    "result": null
+  },
+  {
+   "pool": "chen_strict",
+   "tier": "strict",
+   "code": "003005",
+   "name": "竞业达",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {},
+   "ztDate": "2026-12-07",
+   "stopPrice": 11.88,
+   "stopAnchor": "zt_low",
+   "ztLow": 11.88,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "003010",
+   "name": "若羽臣",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "both",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 26.9,
+     "why": "今日-2.15% / 5日+0.21% / 涨停0只 / 扩散10%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 73,
+     "why": "成交额池内分位 65 · 放量2.0倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 互联网电商 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 55.2,
+    "tier": "强",
+    "why": "题材回踩(27)×55% + 人气73×45% + 形态修正+8 = 55（情绪分歧 作闸门）",
+    "form": {
+     "q": 88,
+     "adj": 7.6,
+     "minVolPct": 90,
+     "ma5gap": 6.24,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 26.43,
+   "stopAnchor": "zt_low",
+   "ztLow": 26.43,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "603983",
+   "name": "丸美生物",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "both",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 29.2,
+     "why": "今日-1.64% / 5日+2.37% / 涨停0只 / 扩散15%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 37.4,
+     "why": "成交额池内分位 29 · 放量3.2倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 美容护理 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 34.1,
+    "tier": "弱",
+    "why": "题材回踩(29)×55% + 人气37×45% + 形态修正+1 = 34（情绪分歧 作闸门）",
+    "form": {
+     "q": 56,
+     "adj": 1.2,
+     "minVolPct": 46,
+     "ma5gap": 5.1,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 27.63,
+   "stopAnchor": "zt_low",
+   "ztLow": 27.63,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "002195",
+   "name": "岩山科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 32.3,
+     "why": "今日-1.09% / 5日+3.17% / 涨停0只 / 扩散23%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 100,
+     "why": "成交额池内分位 97 · 爆量4.2倍（+3）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 IT服务 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 64.4,
+    "tier": "强",
+    "why": "题材回踩(32)×55% + 人气100×45% + 形态修正+2 = 64（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 5.13,
+   "stopAnchor": "zt_low",
+   "ztLow": 5.13,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "002161",
+   "name": "远望谷",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 30.8,
+     "why": "今日-1.32% / 5日+0.82% / 涨停0只 / 扩散21%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 58.3,
+     "why": "成交额池内分位 55 · 爆量4.1倍（+3）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 其他电子 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 44.8,
+    "tier": "中",
+    "why": "题材回踩(31)×55% + 人气58×45% + 形态修正+2 = 45（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 4.56,
+   "stopAnchor": "zt_low",
+   "ztLow": 4.56,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "000711",
+   "name": "京蓝科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 37.4,
+     "why": "今日-1.49% / 5日-1.54% / 涨停1只 / 扩散10%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 87,
+     "why": "成交额池内分位 84 · 爆量3.6倍（+3）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 环境治理 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 61.3,
+    "tier": "强",
+    "why": "题材阴跌(37)×55% + 人气87×45% + 形态修正+2 = 61（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 4.19,
+   "stopAnchor": "zt_low",
+   "ztLow": 4.19,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "603232",
+   "name": "格尔软件",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-08",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 39.5,
+     "why": "今日-0.29% / 5日+3.12% / 涨停0只 / 扩散36%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 96.8,
+     "why": "成交额池内分位 94 · 爆量16.2倍（+3）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 软件开发 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 66.9,
+    "tier": "强",
+    "why": "题材回踩(40)×55% + 人气97×45% + 形态修正+2 = 67（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 21.31,
+   "stopAnchor": "zt_low",
+   "ztLow": 21.31,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "000066",
+   "name": "中国长城",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-07",
+   "entryDate": "2026-12-09",
+   "cross": "chen",
+   "preSnapshot": {},
+   "ztDate": "2026-12-04",
+   "stopPrice": 13.01,
+   "stopAnchor": "zt_low",
+   "ztLow": 13.01,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "001223",
+   "name": "欧克科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 56.6,
+     "why": "今日-0.04% / 5日-2.31% / 涨停3只 / 扩散34%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 16,
+     "why": "成交额池内分位 16"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 自动化设备 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 38.3,
+    "tier": "中",
+    "why": "题材阴跌(57)×55% + 人气16×45% = 38（情绪分歧 作闸门）",
+    "form": {
+     "q": 50,
+     "adj": 0,
+     "minVolPct": 46,
+     "ma5gap": 5.39,
+     "daysAgo": 4,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-03",
+   "stopPrice": 30.48,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 30.48,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603080",
+   "name": "新疆火炬",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 23.9,
+     "why": "今日-1.83% / 5日+0.52% / 涨停0只 / 扩散7%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 61.8,
+     "why": "成交额池内分位 62"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 燃气 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 38.6,
+    "tier": "中",
+    "why": "题材回踩(24)×55% + 人气62×45% + 形态修正-2 = 39（情绪分歧 作闸门）",
+    "form": {
+     "q": 38,
+     "adj": -2.4,
+     "minVolPct": 47,
+     "ma5gap": 7.56,
+     "daysAgo": 5,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-02",
+   "stopPrice": 18.8,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 18.8,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603169",
+   "name": "兰石重装",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 49,
+     "why": "今日-1.10% / 5日-0.78% / 涨停1只 / 扩散20%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 81.7,
+     "why": "成交额池内分位 82"
+    },
+    "ladder": {
+     "label": "2板",
+     "score": 70,
+     "why": "板块 专用设备 有 1 只连板、最高 2 板（银宝山新），银宝山新 的题材是「半导体装备+华为+精密模具」",
+     "n": 1,
+     "maxLb": 2,
+     "names": [
+      "银宝山新"
+     ],
+     "themes": [
+      "半导体装备",
+      "华为",
+      "精密模具"
+     ],
+     "topName": "银宝山新",
+     "inLadder": false,
+     "bonus": 6,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 73.7,
+    "tier": "强",
+    "why": "题材阴跌(49)×55% + 人气82×45% + 连板2板+6 + 形态修正+4 = 74（情绪分歧 作闸门）",
+    "form": {
+     "q": 70,
+     "adj": 4,
+     "minVolPct": 60,
+     "ma5gap": 7.04,
+     "daysAgo": 3,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-04",
+   "stopPrice": 5.02,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 5.02,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002331",
+   "name": "皖通科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 32.3,
+     "why": "今日-1.09% / 5日+3.17% / 涨停0只 / 扩散23%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 83.7,
+     "why": "成交额池内分位 76 · 放量2.5倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 IT服务 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 57,
+    "tier": "强",
+    "why": "题材回踩(32)×55% + 人气84×45% + 形态修正+2 = 57（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": 51,
+     "ma5gap": 8.19,
+     "daysAgo": 5,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-02",
+   "stopPrice": 6.61,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 6.61,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "600235",
+   "name": "民丰特纸",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 25.1,
+     "why": "今日-2.20% / 5日+1.05% / 涨停0只 / 扩散8%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 25.2,
+     "why": "成交额池内分位 25"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 造纸 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 27.1,
+    "tier": "弱",
+    "why": "题材回踩(25)×55% + 人气25×45% + 形态修正+2 = 27（情绪分歧 作闸门）",
+    "form": {
+     "q": 60,
+     "adj": 2,
+     "minVolPct": 69,
+     "ma5gap": -1.72,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 5.11,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 5.11,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "000062",
+   "name": "深圳华强",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 30.8,
+     "why": "今日-1.32% / 5日+0.82% / 涨停0只 / 扩散21%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 87.6,
+     "why": "成交额池内分位 96 · 缩量断板（-8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 其他电子 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 57.2,
+    "tier": "强",
+    "why": "题材回踩(31)×55% + 人气88×45% + 形态修正+1 = 57（情绪分歧 作闸门）",
+    "form": {
+     "q": 54,
+     "adj": 0.8,
+     "minVolPct": 59,
+     "ma5gap": -5.87,
+     "daysAgo": 4,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-03",
+   "stopPrice": 23.11,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 23.11,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "600059",
+   "name": "古越龙山",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "无板块",
+     "day": null,
+     "score": 8,
+     "why": "板块名未匹配到行业表",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 76.2,
+     "why": "成交额池内分位 76"
+    },
+    "ladder": {
+     "label": "3板",
+     "score": 85,
+     "why": "板块 非白酒 有 1 只连板、最高 3 板（会稽山），会稽山 的题材是「中高档黄酒+兰亭+酿酒」",
+     "n": 1,
+     "maxLb": 3,
+     "names": [
+      "会稽山"
+     ],
+     "themes": [
+      "中高档黄酒",
+      "兰亭",
+      "酿酒"
+     ],
+     "topName": "会稽山",
+     "inLadder": false,
+     "bonus": 9,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 55.3,
+    "tier": "强",
+    "why": "题材无板块(8)×55% + 人气76×45% + 连板3板+9 + 形态修正+8 = 55（情绪分歧 作闸门）",
+    "form": {
+     "q": 88,
+     "adj": 7.6,
+     "minVolPct": 80,
+     "ma5gap": 3.81,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 7.78,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 7.78,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603737",
+   "name": "三棵树",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 23.9,
+     "why": "今日-1.90% / 5日+0.70% / 涨停1只 / 扩散7%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 31.7,
+     "why": "成交额池内分位 32"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 建筑材料 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 32.6,
+    "tier": "弱",
+    "why": "题材回踩(24)×55% + 人气32×45% + 形态修正+5 = 33（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 64,
+     "ma5gap": 4.79,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 20.8,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 20.8,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "000536",
+   "name": "华映科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 45.2,
+     "why": "今日-0.97% / 5日-1.18% / 涨停0只 / 扩散17%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 91.4,
+     "why": "成交额池内分位 91"
+    },
+    "ladder": {
+     "label": "2板",
+     "score": 70,
+     "why": "板块 光学光电子 有 1 只连板、最高 2 板（欧菲光），欧菲光 的题材是「机器视觉+人形机器人+3D视觉」",
+     "n": 1,
+     "maxLb": 2,
+     "names": [
+      "欧菲光"
+     ],
+     "themes": [
+      "机器视觉",
+      "人形机器人",
+      "3D视觉"
+     ],
+     "topName": "欧菲光",
+     "inLadder": false,
+     "bonus": 6,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 76.4,
+    "tier": "强",
+    "why": "题材阴跌(45)×55% + 人气91×45% + 连板2板+6 + 形态修正+4 = 76（情绪分歧 作闸门）",
+    "form": {
+     "q": 72,
+     "adj": 4.4,
+     "minVolPct": 71,
+     "ma5gap": -1.37,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 4.1,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 4.1,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "601778",
+   "name": "晶科科技",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 38.6,
+     "why": "今日-0.85% / 5日-0.69% / 涨停1只 / 扩散12%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 66,
+     "why": "成交额池内分位 66"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 电力 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 56.1,
+    "tier": "强",
+    "why": "题材阴跌(39)×55% + 人气66×45% + 形态修正+5 = 56（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 61,
+     "ma5gap": 2.82,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 2.68,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 2.68,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603919",
+   "name": "金徽酒",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "退潮",
+     "day": null,
+     "score": 8,
+     "why": "今日-1.45% / 5日+7.89% / 涨停0只 / 扩散21%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 69.2,
+     "why": "成交额池内分位 69"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 白酒 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 43.1,
+    "tier": "中",
+    "why": "题材退潮(8)×55% + 人气69×45% + 形态修正+8 = 43（情绪分歧 作闸门）",
+    "form": {
+     "q": 88,
+     "adj": 7.6,
+     "minVolPct": 86,
+     "ma5gap": 3.92,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 17.11,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 17.11,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "600983",
+   "name": "惠而浦",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 35.5,
+     "why": "今日-0.49% / 5日+1.67% / 涨停1只 / 扩散30%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 15.5,
+     "why": "成交额池内分位 16"
+    },
+    "ladder": {
+     "label": "有龙头",
+     "score": 100,
+     "why": "板块 白色家电 有 1 只连板、最高 4 板（长虹美菱），长虹美菱 的题材是「量子科技+洗衣机新品+京东合作」",
+     "n": 1,
+     "maxLb": 4,
+     "names": [
+      "长虹美菱"
+     ],
+     "themes": [
+      "量子科技",
+      "洗衣机新品",
+      "京东合作"
+     ],
+     "topName": "长虹美菱",
+     "inLadder": false,
+     "bonus": 12,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 43.7,
+    "tier": "中",
+    "why": "题材回踩(36)×55% + 人气16×45% + 连板有龙头+12 + 形态修正+5 = 44（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 61,
+     "ma5gap": 3.44,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 8.2,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 8.2,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603708",
+   "name": "家家悦",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 22.3,
+     "why": "今日-3.19% / 5日+2.22% / 涨停0只 / 扩散6%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 67.8,
+     "why": "成交额池内分位 68"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 零售 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 47.2,
+    "tier": "中",
+    "why": "题材回踩(22)×55% + 人气68×45% + 形态修正+4 = 47（情绪分歧 作闸门）",
+    "form": {
+     "q": 72,
+     "adj": 4.4,
+     "minVolPct": 79,
+     "ma5gap": -2.18,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 9.73,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 9.73,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002568",
+   "name": "百润股份",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "无板块",
+     "day": null,
+     "score": 8,
+     "why": "板块名未匹配到行业表",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 63.2,
+     "why": "成交额池内分位 63"
+    },
+    "ladder": {
+     "label": "3板",
+     "score": 85,
+     "why": "板块 非白酒 有 1 只连板、最高 3 板（会稽山），会稽山 的题材是「中高档黄酒+兰亭+酿酒」",
+     "n": 1,
+     "maxLb": 3,
+     "names": [
+      "会稽山"
+     ],
+     "themes": [
+      "中高档黄酒",
+      "兰亭",
+      "酿酒"
+     ],
+     "topName": "会稽山",
+     "inLadder": false,
+     "bonus": 9,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 49.4,
+    "tier": "中",
+    "why": "题材无板块(8)×55% + 人气63×45% + 连板3板+9 + 形态修正+8 = 49（情绪分歧 作闸门）",
+    "form": {
+     "q": 88,
+     "adj": 7.6,
+     "minVolPct": 79,
+     "ma5gap": 5.91,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 17.11,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 17.11,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002578",
+   "name": "闽发铝业",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 29.2,
+     "why": "今日-1.37% / 5日+0.26% / 涨停0只 / 扩散15%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 72,
+     "why": "成交额池内分位 72"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 工业金属 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 56.1,
+    "tier": "强",
+    "why": "题材回踩(29)×55% + 人气72×45% + 形态修正+8 = 56（情绪分歧 作闸门）",
+    "form": {
+     "q": 88,
+     "adj": 7.6,
+     "minVolPct": 73,
+     "ma5gap": 3.88,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 4.31,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 4.31,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "600356",
+   "name": "恒丰纸业",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 25.1,
+     "why": "今日-2.20% / 5日+1.05% / 涨停0只 / 扩散8%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 46.2,
+     "why": "成交额池内分位 38 · 放量3.4倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 造纸 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 38.6,
+    "tier": "中",
+    "why": "题材回踩(25)×55% + 人气46×45% + 形态修正+4 = 39（情绪分歧 作闸门）",
+    "form": {
+     "q": 70,
+     "adj": 4,
+     "minVolPct": 56,
+     "ma5gap": 1.01,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 9.7,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 9.7,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "603118",
+   "name": "共进股份",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 51,
+     "why": "今日-0.87% / 5日-1.06% / 涨停1只 / 扩散24%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 98.5,
+     "why": "成交额池内分位 90 · 放量3.3倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 通信设备 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 78.8,
+    "tier": "强",
+    "why": "题材阴跌(51)×55% + 人气98×45% + 形态修正+6 = 79（情绪分歧 作闸门）",
+    "form": {
+     "q": 82,
+     "adj": 6.4,
+     "minVolPct": 79,
+     "ma5gap": 0.4,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-07",
+   "stopPrice": 13.88,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 13.88,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002809",
+   "name": "红墙股份",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 41.7,
+     "why": "今日-1.36% / 5日-1.05% / 涨停1只 / 扩散14%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 10,
+     "why": "成交额池内分位 10"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 化学制品 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 24.2,
+    "tier": "弱",
+    "why": "题材阴跌(42)×55% + 人气10×45% + 形态修正-3 = 24（情绪分歧 作闸门）",
+    "form": {
+     "q": 34,
+     "adj": -3.2,
+     "minVolPct": 37,
+     "ma5gap": -2.24,
+     "daysAgo": 4,
+     "brokeLow": true
+    }
+   },
+   "ztDate": "2026-12-03",
+   "stopPrice": 6.62,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 6.62,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "601678",
+   "name": "滨化股份",
+   "confirmDate": "2026-12-09",
+   "firstSeenDate": "2026-12-09",
+   "entryDate": "2026-12-09",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 46.6,
+     "why": "今日-1.30% / 5日-2.07% / 涨停0只 / 扩散18%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 28,
+     "why": "成交额池内分位 28"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 化学原料 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 53（昨 108，↓） · 跌停 7（昨 4，↑） · 最高板 5（昨 4，↑） · 连板股 15（昨 13，↑） · 分歧率 47%（昨 15，↑） · 接力率 28%（昨 12，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 35,
+    "tier": "弱",
+    "why": "题材阴跌(47)×55% + 人气28×45% + 形态修正-3 = 35（情绪分歧 作闸门）",
+    "form": {
+     "q": 34,
+     "adj": -3.2,
+     "minVolPct": 26,
+     "ma5gap": -1.35,
+     "daysAgo": 4,
+     "brokeLow": true
+    }
+   },
+   "ztDate": "2026-12-03",
+   "stopPrice": 4.36,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 4.36,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
   }
  ],
- "updatedAt": "2026-12-08 16:14",
+ "updatedAt": "2026-12-09 16:13",
  "resettleAt": "R100z299",
  "anchorVer": "R100z331",
  "anchorNote": "止损锚＝涨停日（T日）最低价，断板与陈学长同口径；2026-11-10 22:1x 统一"
