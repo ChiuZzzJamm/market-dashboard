@@ -193,7 +193,11 @@ def build_star(D, base=None):
         # 两市成交额正确口径 = 沪市（上证指数）+ 深市（深证综指 399106）。
         _amt = {x.get("sym"): (x.get("amount") or 0) for x in idx}
         total_amt = _amt.get("sh000001", 0) + (_amt.get("sz399106") or _amt.get("sz399001", 0))
-        market_line += f"，半小时两市成交约 {total_amt:.0f} 亿"
+        # 2026-12-09：这是**抓取时刻的累计额**（脚本常在 10:16 跑＝46 分钟），
+        # 原来写成「半小时」虚高约 28%（实测 5829 vs 至10:00 约 4555 亿）。
+        # 分时截断方案实测不可用：腾讯 day/query 的当日分时会在盘中重算，
+        # 同一 10:00 两次取到 4555 / 5303，与快照不同源会自相矛盾——所以只修标签。
+        market_line += f"，{now.strftime('%H:%M')} 累计两市成交约 {total_amt:.0f} 亿"
     if degraded:
         market_line += "（⚠️ 行业/资金接口抓空，板块判定本次不参与）"
 

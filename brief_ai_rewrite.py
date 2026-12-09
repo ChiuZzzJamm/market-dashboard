@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""R100z9x：开盘精选 AI 文案写回（只改 duanban.brief 的 sentiment / pushText）。
+"""R100z9x：开盘精选 AI 文案写回（只改 duanban.brief 的 marketLine / sentiment / pushText / picks）。
 
 纪律：唯一写入口 duanban.brief；其余字段（ashare/us/断板池/谐波/横盘启动/fullScan…）
 一律按原样 round-trip 回去，不做任何加工。
@@ -24,6 +24,14 @@ TODAY = datetime.date.today().isoformat()
 
 # 可选：picks 删减白名单（只删不加）。空集合=保持 update_brief.py 原样。
 DROP_CODES = set()
+
+# 2026-12-09：脚本给的成交额是「抓取时刻（10:16）累计」却标成「半小时」（实测 5829 亿
+# vs 至 10:00 真实 4555 亿，虚高 28%）。脚本已改为标「HH:MM 累计」；本日页面按
+# 「至 10:00」口径改写，与已推送的微信文案同数同窗，避免同页出现两个成交额。
+MARKETLINE = (
+    '上证指数-0.28%（开盘-0.26%），深证成指-0.62%（开盘-0.77%），创业板指-0.87%（开盘-1.19%），'
+    '至10:00 两市成交约 4555 亿（昨日同期 4225 亿）'
+)
 
 SENTIMENT = (
     '开盘板块情绪：90 个行业 9 涨 81 跌、中位-0.75%，仅电机+2.40% 算一个方向（自动化与机器人链）；'
@@ -111,6 +119,7 @@ def main():
 
     star["sentiment"] = SENTIMENT
     star["pushText"] = PUSHTEXT
+    star["marketLine"] = MARKETLINE
 
     out = "window.DASHBOARD_DATA = " + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ";\n"
     # R100z179（L11 硬约束）：先写临时文件、node --check 通过再 os.replace。
