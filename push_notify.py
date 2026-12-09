@@ -534,42 +534,91 @@ if DRY:
     print('[DRY-RUN] 未实际发送')
     sys.exit(0)
 
-# 2026-12-06 用户：「微信推送内容没更新全」——周末版 desp 实测 6471 字节，
-# 超过服务端单条上限后被**整条截断**（截图里利空只剩半条，不是我们 cut_text 造成的）。
-# 改为按段落切成若干块，每块 ≤1800 字符，分条发送，标题标（1/2）——内容不删，只分条。
-def _split_desp(text, limit=1800):
-    paras = [x for x in str(text or '').split('\n')]
-    chunks, cur = [], ''
-    for p in paras:
-        if len(cur) + len(p) + 1 > limit and cur.strip():
-            chunks.append(cur.strip())
-            cur = p
-        else:
-            cur = (cur + '\n' + p) if cur else p
-    if cur.strip():
-        chunks.append(cur.strip())
-    return chunks or ['']
+# 2026-12-09 用户：「分两次了，但是还没显示全」+ 截图底部「今日免费额度:2/5」——
+# 真相有两层，我 12-06 的「拆条」方向是错的：
+#   ① Server酱免费版 **5 条/天**，我们 4 次推送 × 2 个 sendkey 已经吃满，
+#      再拆条 → 额度耗尽，后面的内容直接被额度提示顶掉；
+#   ② 单条 desp 实际可显示约 **2048 字节 ≈ 650 汉字**，1800 字符（≈5400 字节）照样被截断。
+# 所以正确做法不是拆条，是**压到一条 650 字以内**，完整内容留在页面。
+_MAX_CHARS = 1100
 
-_CHUNKS = _split_desp(desp)
-if len(_CHUNKS) > 1:
-    print('[push] desp 超长，拆成 %d 条发送（每条 ≤1800 字符）' % len(_CHUNKS))
+
+def _shrink(desp, limit=_MAX_CHARS):
+    """按「段落配额 + 优先级」压到一条内。
+
+    2026-12-09：旧版整段删 → 把 ✅利好/⚠️利空 整块删光，只剩 AI预测（277 字）。
+    现在每类段有自己的配额，超出就截断该段（保留开头几条），总长仍超再从最低优先级整段删。
+    优先级：AI预测 > 利好 > 利空 > 研判 > 链接 > 美股 > 前瞻 > 领涨跌 > 资金 > 要闻 > 日韩。
+    """
+    text = str(desp or '')
+    if len(text) <= limit:
+        return text
+    # 上限依据：A股收盘版 1382 字（2744 字节）历史上能完整显示；周末版 2462 字被截。
+    # 取 1100 字（≈3300 字节）作为安全线，保留更多内容而不是一味砍。
+    QUOTA = {'🎯': 300, '✅': 380, '⚠️': 250, '💡': 250, '🌐': 60, '📊': 150,
+             '📈': 150, '📉': 110, '💰': 100, '📰': 90, '🌏': 40, '🔥': 40, '🔴': 40}
+    RANK = {'🎯': 100, '✅': 92, '⚠️': 88, '💡': 70, '🌐': 65, '📊': 60,
+            '📈': 50, '📉': 45, '💰': 40, '📰': 30, '🌏': 10, '🔥': 5, '🔴': 5}
+
+    def _head(seg):
+        t = seg.strip()
+        for k in QUOTA:
+            if t.startswith(k):
+                return k
+        return ''
+
+    def _rank(seg):
+        return RANK.get(_head(seg), 35)
+
+    segs = [x for x in text.split('\n\n') if x.strip()]
+    capped = []
+    for seg in segs:
+        q = QUOTA.get(_head(seg))
+        if q and len(seg) > q:
+            seg = seg[:q] + '…'
+        capped.append(seg)
+    segs = capped
+    while sum(len(x) + 2 for x in segs) > limit and len(segs) > 1:
+        idx = min(range(len(segs)), key=lambda i: (_rank(segs[i]), -len(segs[i])))
+        segs.pop(idx)
+    out = '\n\n'.join(segs)
+    if len(out) > limit:
+        longest = max(range(len(segs)), key=lambda i: len(segs[i]))
+        over = len(out) - limit + 6
+        segs[longest] = segs[longest][:max(40, len(segs[longest]) - over)] + '…'
+        out = '\n\n'.join(segs)
+    return out
+
+
+# A股收盘版历史 1382 字可完整显示（未被投诉），只对周末/超长版压缩；
+# 另外清掉被截断后留下的「3. …」孤行，避免正文尾巴像没写完。
+def _tidy(t):
+    keep = []
+    for ln in str(t).split('\n'):
+        if re.match(r'^\s*\d+\.\s*[…]?\s*$', ln):
+            continue
+        keep.append(ln)
+    return '\n'.join(keep).strip()
+
+_DESP = _tidy(_shrink(desp)) if len(desp) > 1400 else _tidy(desp)
+if len(_DESP) < len(str(desp or '')):
+    print('[push] 正文 %d → %d 字（单条上限 %d，完整版见页面）'
+          % (len(str(desp or '')), len(_DESP), _MAX_CHARS))
 
 for sendkey in sendkeys:
     url = f'https://sctapi.ftqq.com/{sendkey}.send'
   
-    for _i, _chunk in enumerate(_CHUNKS, 1):
-        _title = title if len(_CHUNKS) == 1 else ('%s（%d/%d）' % (title, _i, len(_CHUNKS)))
-        req = urllib.request.Request(url, data=json.dumps(
-            {'title': _title, 'desp': _chunk}, ensure_ascii=False).encode('utf-8'),
-            headers={'Content-Type': 'application/json'})
-        last_err = ''
-        for attempt in range(1, 4):
-            try:
-                resp = urllib.request.urlopen(req, timeout=15)
-                print('push ok:', _mask_key(sendkey), _title, resp.read().decode('utf-8')[:80]); break
-            except Exception as e:
-                last_err = str(e)
-                print('push attempt', attempt, 'failed:', _mask_key(sendkey), e)
-                if attempt < 3: time.sleep(3)
-        else:
-            print('push failed after 3 attempts:', _mask_key(sendkey), _title, last_err)
+    req = urllib.request.Request(url, data=json.dumps(
+        {'title': title, 'desp': _DESP}, ensure_ascii=False).encode('utf-8'),
+        headers={'Content-Type': 'application/json'})
+    last_err = ''
+    for attempt in range(1, 4):
+        try:
+            resp = urllib.request.urlopen(req, timeout=15)
+            print('push ok:', _mask_key(sendkey), title, resp.read().decode('utf-8')[:90]); break
+        except Exception as e:
+            last_err = str(e)
+            print('push attempt', attempt, 'failed:', _mask_key(sendkey), e)
+            if attempt < 3: time.sleep(3)
+    else:
+        print('push failed after 3 attempts:', _mask_key(sendkey), last_err)
