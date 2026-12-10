@@ -500,8 +500,19 @@ def m11_toc():
 # 它会让人直接认定「这份是两天前的」而不去读正文。判据：表头 N ≥ 正文出现的最大 N。
 HDR_RE = re.compile(r"最近更新\s*R100z(\d+)")
 def m12_head():
+    """2026-12-10 用户指出：只扫 PROJECT-MEMORY 会漏掉**日志里先出现的更大编号**。
+
+    实测当日：PROJECT 最大 390、日志里已出现 391 → 表头「R100z390」被判未落后，
+    但整份记忆其实已经慢了一拍。现在扫描 memory/ 全量 .md（含日志、CHRONICLE、CHECKLIST、
+    归档），表头必须 ≥ 全部文件里出现的最大编号。
+    """
     m = HDR_RE.search(pm)
-    ver = [int(x) for x in re.findall(r"R100z(\d+)", pm)]
+    ver = []
+    for _f in sorted(glob.glob(os.path.join(MEM, "**", "*.md"), recursive=True)):
+        try:
+            ver += [int(x) for x in re.findall(r"R100z(\d+)", open(_f, encoding="utf-8").read())]
+        except Exception:                                        # noqa: BLE001
+            continue
     if not m:
         warn("M12 表头没有「最近更新 R100z<N>」—— 无法判断这份记忆新不新"); return
     hv = int(m.group(1))
