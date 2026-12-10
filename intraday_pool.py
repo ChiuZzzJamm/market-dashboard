@@ -72,7 +72,24 @@ def _sina_rows(code, scale=1, datalen=300):
     return rows
 
 
+_MIN_CACHE = {}
+
+
 def fetch_minutes(code, retries=2):
+    """分时抓取（带进程内缓存）。
+
+    2026-12-11 性能：同一轮里 intraday_pool / rebound_quality / open_pick10 对同一只票
+    会各抓一次，3 次 HTTP。这里加**进程内**缓存（键=代码，进程结束即失效），
+    不跨日复用 —— 避免把昨日分时当今日（12-04 踩过日期坑）。
+    """
+    if code in _MIN_CACHE:
+        return _MIN_CACHE[code]
+    rows = _fetch_minutes_raw(code, retries)
+    _MIN_CACHE[code] = rows
+    return rows
+
+
+def _fetch_minutes_raw(code, retries=2):
     """腾讯分钟线为主（cum 量 → 差分），东财为备。两家都限流：失败就退避，不硬打。"""
     for attempt in range(retries):
         # ① 腾讯：data.data.data = ["0930 price cumVol cumAmt", ...]

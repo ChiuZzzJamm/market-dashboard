@@ -58,18 +58,23 @@ def fetch_minutes_sina(code):
     return rows, prev
 
 
+_MIN_CACHE = {}
+
+
 def fetch_minutes(code, tries=3):
-    sym = ("sh" if code.startswith("6") else "sz") + code
-    for _ in range(tries):
-        try:
-            req = urllib.request.Request(MIN_API % sym,
-                                         headers={"Referer": "https://gu.qq.com/",
-                                                  "User-Agent": "Mozilla/5.0"})
-            j = json.load(urllib.request.urlopen(req, timeout=12))
-            node = j["data"][sym]
-            return node["data"]["data"], float(node["qt"][sym][4])
-        except Exception:                                        # noqa: BLE001
-            time.sleep(0.8)
+    """分时抓取（带进程内缓存，键=代码；进程结束即失效）。
+
+    2026-12-11 性能：与 intraday_pool 之间会对同一只票重复抓 2~3 次，这里做单进程复用。
+    保留原返回值结构 (rows, prev)。
+    """
+    if code in _MIN_CACHE:
+        return _MIN_CACHE[code]
+    rows, prev = _fetch_minutes_raw(code, tries)
+    _MIN_CACHE[code] = (rows, prev)
+    return rows, prev
+
+
+def _fetch_minutes_raw(code, tries=3):
     try:
         return fetch_minutes_sina(code)          # 2026-12-02：腾讯挂了不能直接判「无分时」
     except Exception:                                            # noqa: BLE001

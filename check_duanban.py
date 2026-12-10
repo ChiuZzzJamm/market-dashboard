@@ -240,8 +240,8 @@ def get_kline(code, sym):
         try:
             json.dump({"ts": time.time(), "bars": kl},
                       open(cp, "w", encoding="utf-8"))
-        except Exception:
-            pass
+        except Exception as e:                                   # noqa: BLE001
+            print("[warn] K线缓存写入失败 %s（下一轮重抓）：%s" % (code, e), file=sys.stderr)
         return kl
     # 备用源：新浪（限频窗口兜底）
     kl2 = get_json_urllib(SINA_KLINE.format(sym=sym), retries=3, gap=1)
@@ -249,8 +249,8 @@ def get_kline(code, sym):
         try:
             json.dump({"ts": time.time(), "bars": kl2},
                       open(cp, "w", encoding="utf-8"))
-        except Exception:
-            pass
+        except Exception as e:                                   # noqa: BLE001
+            print("[warn] K线缓存写入失败 %s（新浪兜底）：%s" % (code, e), file=sys.stderr)
         return kl2
     if fresh or stale:
         print(f"[warn] {code} 腾讯/新浪均失败，启用本地缓存兜底", file=sys.stderr)
@@ -864,8 +864,8 @@ def fetch_market_caps(codes, today=None):
             try:
                 with open(cache, "w", encoding="utf-8") as f:
                     json.dump(out, f, ensure_ascii=False)
-            except Exception:
-                pass
+            except Exception as e:                               # noqa: BLE001
+                print("[warn] 市值缓存写入失败（下一轮会重抓，仅影响速度）：%s" % e, file=sys.stderr)
     return out
 
 
@@ -3278,10 +3278,15 @@ def _trading_days_between(d0, d1):
 
 
 def _load_duanban_state():
+    """读池状态。**首次运行没有文件是正常的；文件存在却解析失败必须报出来**——
+    静默 return {} 会让历史 confirmed/归档记录看起来"从没存在过"，2026-12-11 除虫时确认此处原为裸 except。"""
     try:
         with open(_DUANBAN_STATE_FILE, encoding='utf-8') as f:
             return json.load(f)
-    except Exception:
+    except FileNotFoundError:
+        return {}
+    except Exception as e:                                       # noqa: BLE001
+        print("[warn] 断板状态文件解析失败（历史池记录将丢失）：%s" % e, file=sys.stderr)
         return {}
 
 

@@ -1750,8 +1750,9 @@ def main():
                           % (len(old.get("strict") or []), len(old.get("loose") or []),
                              len(old.get("watching") or [])), file=sys.stderr)
                     return
-            except Exception:
-                pass
+            except Exception as e:                               # noqa: BLE001
+                # 不阻断流程，但必须留痕：读不到旧池时下面的 merge 可能把既有池覆盖成空。
+                print("[warn] 读既有陈学长池失败（merge 将按本轮结果重写）：%s" % e, file=sys.stderr)
         return
 
     # ---------- 留痕（无论是否 merge 都写台账，保证不漏样本）----------

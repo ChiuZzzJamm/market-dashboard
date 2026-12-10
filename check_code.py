@@ -1982,7 +1982,8 @@ def k22_silent_except(r):
     """
     import glob as _g
     import re as _re
-    BASELINE = 189
+    # 2026-12-11 第二轮：给 6 处高危静默点补了 stderr 日志，基线收紧到 183（棘轮只许往下）
+    BASELINE = 183
     silent = 0
     for f in _g.glob(os.path.join(HERE, "*.py")):
         src = open(f, encoding="utf-8", errors="ignore").read().split("\n")

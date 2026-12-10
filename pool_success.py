@@ -192,6 +192,7 @@ def main():
             if isinstance(_v, dict) and _v.get("name"):
                 _nm.setdefault(str(_c), str(_v["name"]))
         want = {}
+        _bad_pct = 0
         for _pool, _keys in ((cp, ("strict", "loose", "watching", "success")),
                              (D.get("duanban") or {}, ("confirmed", "watching", "success"))):
             for _k in _keys:
@@ -201,11 +202,15 @@ def main():
                     try:
                         _v = float(_e.get("pct"))
                     except (TypeError, ValueError):
+                        _bad_pct += 1          # 2026-12-11：不再静默——末尾汇总一条，避免刷屏
                         continue
                     if _v >= SUCCESS_PCT:
                         _c = str(_e.get("code") or "")
                         if _c:
                             want[_c] = (round(_v, 2), _e.get("name") or "")
+        if _bad_pct:
+            print("[warn] %d 只条目 pct 缺失/非数值，未参与「反包成功」判定（多为抓取缺列）"
+                  % _bad_pct, file=sys.stderr)
         done = []
         dropped = 0
         for _c, (_pct, _n) in sorted(want.items()):

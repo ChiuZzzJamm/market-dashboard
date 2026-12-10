@@ -958,7 +958,8 @@ def stats_from_stops(D, bench):
         return {}, None, 0
     try:
         L = json.load(open(STOP_LEDGER, encoding='utf-8'))
-    except Exception:
+    except Exception as e:                                       # noqa: BLE001
+        print("[warn] 止损台账解析失败，止损口径成绩单将为空：%s" % e, file=sys.stderr)
         return {}, None, 0
     ent = L.get('entries') or {}
     K = D.get('stkKlines') or {}
