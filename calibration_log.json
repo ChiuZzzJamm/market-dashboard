@@ -7173,6 +7173,170 @@
      "volExpect": "平量"
     }
    }
+  ],
+  "2026-12-10": [
+   {
+    "date": "2026-12-10",
+    "sector": "半导体",
+    "sectorKey": "半导体",
+    "predicted": "走强",
+    "dirClass": "up",
+    "actualPct": 1.84,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": 0.38,
+    "excessPctIdx": 0.65,
+    "benchMainPct": 0.845,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": 1.23,
+    "excessAvg": -0.23,
+    "hit": 1,
+    "hitAbs": 1,
+    "hitStock": 0,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "sector": "光学光电子",
+    "sectorKey": "光学光电子",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 1.1,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": -0.36,
+    "excessPctIdx": -0.09,
+    "benchMainPct": 0.845,
+    "result": "部分兑现",
+    "conf": "中",
+    "avgPct": 0.54,
+    "excessAvg": -0.92,
+    "hit": 0,
+    "hitAbs": 1,
+    "hitStock": 0,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "sector": "计算机设备",
+    "sectorKey": "计算机设备",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 1.4,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": -0.06,
+    "excessPctIdx": 0.21,
+    "benchMainPct": 0.845,
+    "result": "部分兑现",
+    "conf": "中",
+    "avgPct": 2.06,
+    "excessAvg": 0.6,
+    "hit": 0.5,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "sector": "通信设备",
+    "sectorKey": "通信设备",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 1.32,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": -0.14,
+    "excessPctIdx": 0.13,
+    "benchMainPct": 0.845,
+    "result": "部分兑现",
+    "conf": "中",
+    "avgPct": 1.71,
+    "excessAvg": 0.25,
+    "hit": 0.5,
+    "hitAbs": 1,
+    "hitStock": 1,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "sector": "小金属",
+    "sectorKey": "小金属",
+    "predicted": "偏强",
+    "dirClass": "up",
+    "actualPct": 1.49,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": 0.03,
+    "excessPctIdx": 0.3,
+    "benchMainPct": 0.845,
+    "result": "命中",
+    "conf": "中",
+    "avgPct": 1.39,
+    "excessAvg": -0.07,
+    "hit": 0.5,
+    "hitAbs": 1,
+    "hitStock": 0.5,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   },
+   {
+    "date": "2026-12-10",
+    "sector": "零售",
+    "sectorKey": "零售",
+    "predicted": "承压",
+    "dirClass": "down",
+    "actualPct": 2.95,
+    "benchPct": 1.19,
+    "benchSecPct": 1.46,
+    "benchUsed": "sector",
+    "excessPct": 1.49,
+    "excessPctIdx": 1.76,
+    "benchMainPct": 0.845,
+    "result": "未命中",
+    "conf": "中",
+    "avgPct": 3.15,
+    "excessAvg": 1.69,
+    "hit": 0,
+    "hitAbs": 0,
+    "hitStock": 0,
+    "pos": {
+     "tendency": "偏强",
+     "bandLo": 3600,
+     "bandHi": 3665,
+     "volExpect": "放量"
+    }
+   }
   ]
  },
  "open": {
@@ -8186,6 +8350,29 @@
    "volHit": 1,
    "score": 0.75,
    "verdict": "部分兑现",
+   "note": "权重：倾向 0.5 / 点位 0.3 / 量能 0.2；★量能口径 R100z158b 起 = 成交额环比（≥+10% 放量 / ≤−10% 缩量 / 界内平量），环比基准取台账内上一交易日成交额（首日无前值时该项不计入）；口径固定不可调"
+  },
+  "2026-12-10": {
+   "date": "2026-12-10",
+   "openDate": "2026-12-10",
+   "tendency": "偏强",
+   "bandLo": 3600,
+   "bandHi": 3665,
+   "volExpect": "放量",
+   "actual": {
+    "point": 3652.71,
+    "changePct": 0.49,
+    "upRate": 0.856,
+    "volumeText": "成交约 1.67 万亿",
+    "amountYi": 16700,
+    "amountPrevYi": 14200,
+    "amountChgPct": 17.61
+   },
+   "tendencyHit": 1,
+   "bandHit": 1,
+   "volHit": 1,
+   "score": 1.0,
+   "verdict": "命中",
    "note": "权重：倾向 0.5 / 点位 0.3 / 量能 0.2；★量能口径 R100z158b 起 = 成交额环比（≥+10% 放量 / ≤−10% 缩量 / 界内平量），环比基准取台账内上一交易日成交额（首日无前值时该项不计入）；口径固定不可调"
   }
  }
