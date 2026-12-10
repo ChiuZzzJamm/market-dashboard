@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 413,
+  "tx": 422,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-10",
- "checked": 413,
+ "checked": 422,
  "liftWindow": [
   2,
   5
@@ -17,24 +17,34 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯413/新浪0/东财0）413/413 只取到"
+   "cover": "行情名源（腾讯422/新浪0/东财0）422/422 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 413/413 只取到（东财413/巨潮0）"
+   "cover": "公告源 422/422 只取到（东财422/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 413/413 只取到"
+   "cover": "解禁源 422/422 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 413/413 只取到（仅供参考）"
+   "cover": "质押源 422/422 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
  "blacklist": {
+  "002281": {
+   "name": "光迅科技",
+   "reasons": [
+    "解禁 2026-12-16（定向增发机构配售股份，占总股本 1.6%）"
+   ],
+   "count": 1,
+   "watch": [],
+   "severity": "orange",
+   "progress": []
+  },
   "600908": {
    "name": "无锡银行",
    "reasons": [
@@ -62,6 +72,16 @@
    "progress": [
     "减持预披露"
    ]
+  },
+  "001255": {
+   "name": "博菲电气",
+   "reasons": [
+    "解禁 2026-12-16（股权激励限售股份，占总股本 0.4%）"
+   ],
+   "count": 1,
+   "watch": [],
+   "severity": "orange",
+   "progress": []
   },
   "600406": {
    "name": "国电南瑞",
