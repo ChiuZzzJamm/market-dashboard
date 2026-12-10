@@ -381,10 +381,8 @@ elif mode == 'us':
         f"📈 前瞻：{open_outlook_text}" if open_outlook_text else '',
         build_panorama_line(D.get('panorama')),
     ]
-    # 当日 AI 预测（08:30 任务已写入顶层 aiPrediction）：紧凑一行，与 prompt 口径一致
-    ai_line = fmt_ai_line(D.get('aiPrediction'), '今日AI预测')
-    if ai_line:
-        parts.append(ai_line)
+    # 2026-12-10 用户：「把 AI 预测删掉」——微信推送不再带 🎯 段（页面保留）。
+    # 原因：这一段 200~300 字，删掉后腾出的空间让美股/前瞻/要闻能完整显示。
     desp = '\n\n'.join(parts)
 
 elif mode == 'weekend':
@@ -453,9 +451,7 @@ elif mode == 'weekend':
         f"📈 前瞻：{monday_outlook}" if monday_outlook else '',
         f"📰 要闻：\n{weekend_news}",
     ]
-    ai_line = fmt_ai_line(D.get('aiPrediction'), '周一AI预测')
-    if ai_line:
-        parts.append(ai_line)
+    # 2026-12-10 用户：「把 AI 预测删掉」——周末推送同样不再带 🎯 段。
     if up_lines:
         parts.append("✅ 利好：\n" + '\n'.join(up_lines))
     if down_lines:
@@ -540,46 +536,46 @@ if DRY:
 #      再拆条 → 额度耗尽，后面的内容直接被额度提示顶掉；
 #   ② 单条 desp 实际可显示约 **2048 字节 ≈ 650 汉字**，1800 字符（≈5400 字节）照样被截断。
 # 所以正确做法不是拆条，是**压到一条 650 字以内**，完整内容留在页面。
-_MAX_CHARS = 1100
+_MAX_CHARS = 1250
 
 
 def _shrink(desp, limit=_MAX_CHARS):
-    """按「段落配额 + 优先级」压到一条内。
+    """超长时：先按「软配额」压缩各段（保留所有段落），再不够才整段删。
 
-    2026-12-09：旧版整段删 → 把 ✅利好/⚠️利空 整块删光，只剩 AI预测（277 字）。
-    现在每类段有自己的配额，超出就截断该段（保留开头几条），总长仍超再从最低优先级整段删。
-    优先级：AI预测 > 利好 > 利空 > 研判 > 链接 > 美股 > 前瞻 > 领涨跌 > 资金 > 要闻 > 日韩。
+    2026-12-10 三次修正：
+      ① 旧版整段删 → 利好利空全没，只剩 AI 预测；
+      ② 加段配额 → 前瞻被整段删（读者看不到结论）；
+      ③ 现在：总量不超就不动；超了先给每段软配额（📈 380 / ✅ 260 / ⚠️ 240 …），
+         这样「美股+前瞻+利好+利空」都能留，只是各自变短；仍超才按优先级删最低的段。
     """
     text = str(desp or '')
     if len(text) <= limit:
         return text
-    # 上限依据：A股收盘版 1382 字（2744 字节）历史上能完整显示；周末版 2462 字被截。
-    # 取 1100 字（≈3300 字节）作为安全线，保留更多内容而不是一味砍。
-    QUOTA = {'🎯': 300, '✅': 380, '⚠️': 250, '💡': 250, '🌐': 60, '📊': 150,
-             '📈': 150, '📉': 110, '💰': 100, '📰': 90, '🌏': 40, '🔥': 40, '🔴': 40}
-    RANK = {'🎯': 100, '✅': 92, '⚠️': 88, '💡': 70, '🌐': 65, '📊': 60,
-            '📈': 50, '📉': 45, '💰': 40, '📰': 30, '🌏': 10, '🔥': 5, '🔴': 5}
+    # 按比例缩放，不写死绝对值：原文 1897 字 → 每段留 74%，2286 字 → 留 61%。
+    # 这样「尽量显示全」，而且不同模式（us/weekend）自动适配各自的预算。
+    _ratio = max(0.45, limit / float(len(text) or 1))
+    RANK = {'🎯': 100, '📈': 96, '✅': 92, '⚠️': 88, '💡': 80, '📊': 70,
+            '📉': 55, '💰': 50, '📰': 20, '🌏': 12, '🔥': 8, '🔴': 8, '🌐': 66}
+
+    KEYS = ('🎯', '📈', '✅', '⚠️', '💡', '📊', '📰', '🌏', '💰', '📉', '🔥', '🔴', '🌐')
 
     def _head(seg):
         t = seg.strip()
-        for k in QUOTA:
+        for k in KEYS:
             if t.startswith(k):
                 return k
         return ''
 
-    def _rank(seg):
-        return RANK.get(_head(seg), 35)
-
     segs = [x for x in text.split('\n\n') if x.strip()]
     capped = []
     for seg in segs:
-        q = QUOTA.get(_head(seg))
-        if q and len(seg) > q:
-            seg = seg[:q] + '…'
+        keep = max(60, int(len(seg) * _ratio))
+        if len(seg) > keep:
+            seg = seg[:keep].rstrip('，、； ') + '…'
         capped.append(seg)
     segs = capped
     while sum(len(x) + 2 for x in segs) > limit and len(segs) > 1:
-        idx = min(range(len(segs)), key=lambda i: (_rank(segs[i]), -len(segs[i])))
+        idx = min(range(len(segs)), key=lambda i: (RANK.get(_head(segs[i]), 35), -len(segs[i])))
         segs.pop(idx)
     out = '\n\n'.join(segs)
     if len(out) > limit:
@@ -600,7 +596,9 @@ def _tidy(t):
         keep.append(ln)
     return '\n'.join(keep).strip()
 
-_DESP = _tidy(_shrink(desp)) if len(desp) > 1400 else _tidy(desp)
+# 阈值按**字节**判：ashare 原文 2790 字节历史上能完整显示 → 不压；
+# weekend 6115 字节、us 5000+ 字节必压。
+_DESP = _tidy(_shrink(desp)) if len(desp.encode()) > 3000 else _tidy(desp)
 if len(_DESP) < len(str(desp or '')):
     print('[push] 正文 %d → %d 字（单条上限 %d，完整版见页面）'
           % (len(str(desp or '')), len(_DESP), _MAX_CHARS))
