@@ -225,7 +225,7 @@ def action_id(module, dim, slc, kind):
     return hashlib.sha1(("%s|%s|%s|%s" % (module, dim, slc, kind)).encode()).hexdigest()[:10]
 
 
-def make_actions(module, overall_win, slices, dim, policy, kind_hint="filter"):
+def make_actions(module, overall_win, slices, dim, policy):
     """从切片区生成动作：明显更差 → 剔除；明显更好 → 优先。三重护栏见文件头。"""
     out = []
     delta_min = float(policy.get("sliceDelta", 0.10))

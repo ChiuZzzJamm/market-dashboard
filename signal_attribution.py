@@ -536,6 +536,22 @@ def suggest_weights(summary, prior=None):
     w = {s: round(v / tot, 3) for s, v in raw.items() if v > 0}
     zero = [SRC_LABEL.get(s, s) for s, v in raw.items() if v <= 0]
     msg = '按 5 日超额定权（超额+1 归一化）'
+    # 2026-12-11 除虫：`prior` 参数一直收着却**完全没用**（文档写着「50/50 阻尼混合」），
+    # 调用点 791 传进来的台账先验被静默丢弃 —— 典型的「空墓碑」：承诺在注释里，逻辑不存在。
+    if prior:
+        try:
+            pk = {k: float(v) for k, v in (prior or {}).items() if isinstance(v, (int, float)) or
+                  str(v).replace('.', '', 1).isdigit()}
+        except Exception:                                        # noqa: BLE001
+            pk = {}
+        pt = sum(pk.values())
+        if pt > 0:
+            keys = set(w) | set(pk)
+            w = {k: round(0.5 * w.get(k, 0.0) + 0.5 * (pk.get(k, 0.0) / pt), 3) for k in keys}
+            w = {k: v for k, v in w.items() if v > 0}
+            msg += '；已与台账诊断先验 50/50 混合'
+        else:
+            msg += '；台账先验为空，未混合'
     if zero:
         msg += '；%s 超额为负，权重归零' % '、'.join(zero)
     return w, msg

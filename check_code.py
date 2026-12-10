@@ -1973,6 +1973,36 @@ def k21_review_coverage(r):
         r.ok("K21", "成功池 %d 只均带 type+slope，复盘可引用实时判据" % total)
 
 
+def k22_silent_except(r):
+    """静默吞异常棘轮（2026-12-11 除虫）：633 个 except 里 188 个 catch 后直接 pass/continue。
+
+    这不是要求一次清完（多数是「抓取失败就跳过」的正常兜底），而是**防止继续恶化**：
+    12-04 政策台账「永远待结算」、12-02 pct 缺失，都是被静默 except 藏起来的。
+    基线写死在这里，新增超过 +5 就 FAIL —— 想让数字变大，先来改基线并说明理由。
+    """
+    import glob as _g
+    import re as _re
+    BASELINE = 189
+    silent = 0
+    for f in _g.glob(os.path.join(HERE, "*.py")):
+        src = open(f, encoding="utf-8", errors="ignore").read().split("\n")
+        for i, l in enumerate(src):
+            if "except" not in l:
+                continue
+            nxt = " ".join(x.strip() for x in src[i + 1:i + 3])
+            if _re.match(r"^(pass|continue|return None|return \[\]|return \{\})", nxt) and "noqa" not in l:
+                silent += 1
+    if silent > BASELINE + 5:
+        r.fail("K22", "静默吞异常 %d 处（基线 %d）—— 又在用 except: pass 藏问题；"
+                      "该分支要么加 stderr 打印，要么补 # noqa: BLE001 说明为何安全"
+               % (silent, BASELINE))
+    elif silent > BASELINE:
+        r.warn("K22", "静默吞异常 %d 处（基线 %d，+%d）—— 盯一下新增的是哪几处"
+               % (silent, BASELINE, silent - BASELINE))
+    else:
+        r.ok("K22", "静默吞异常 %d 处 ≤ 基线 %d（棘轮未松动）" % (silent, BASELINE))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--verbose', action='store_true')
@@ -2021,6 +2051,8 @@ def main():
         k18_prompt_numbers(r, a.verbose)
     if not only or only == 'K21':
         k21_review_coverage(r)
+    if not only or only == 'K22':
+        k22_silent_except(r)
     return r.dump()
 
 

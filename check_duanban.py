@@ -2936,35 +2936,6 @@ def pre_batch(entries, ctx):
             r["e"]["pre"]["tier"] = "强" if t >= hi else ("弱" if t <= lo else "中")
 
 
-def _is_junk(e, boards):
-    """杂毛硬门槛（不进池）：低价 / 无板块归属 / 板块没涨停且 5 日还在跌。
-
-    市值门槛（见 CAP_MIN/CAP_MAX，当前只有上限）在 filter_by_mcap 已经筛过，这里不重复。
-    为什么要硬剔除而不是减分：陈学长的原话是「杂毛不做」——这不是排序偏好，
-    是「这类票反包了也没人接力」的形态事实，减分后它仍可能挤到前排。
-    """
-    kl = e.get("kline") or []
-    try:
-        px = float(kl[-1][2]) if kl and isinstance(kl[-1], list) else 0
-    except Exception:
-        px = 0
-    sec = str(e.get("sector") or "")
-    if not sec or sec == "其他":
-        return "无板块归属"
-    b = boards.get(sec)
-    zt, p5 = None, None
-    if b:
-        try:
-            zt = int(b.get("ztCount") or 0)
-            p5 = float(b.get("pct5") or 0)
-        except (TypeError, ValueError):
-            zt, p5 = None, None
-    # R100z310 修正：初版「低价 **或** 板块没资金」一刀切，watching 里 18 只低价股被全剔。
-    # 陈学长说的杂毛是「低价 + 没人做」，两个条件同时成立才算——单看价格会误杀钢铁/银行这类低价蓝筹。
-    if 0 < px < 5 and zt == 0 and p5 is not None and p5 < 0:
-        return "低价 %.2f 元 + 板块无涨停且 5 日 %+.1f%%（杂毛）" % (px, p5)
-    return ""
-
 def build_module(pairs, D):
     """pairs: [{code,name,hybk,ztDate,stage_info,kl}] → 断板反包模块 dict。
     每只附近 60 根日K（前端渲染近 30 根并计算 MA5/10/20/30）与当日涨跌幅；
@@ -3115,7 +3086,8 @@ def build_module(pairs, D):
     # 原来这里有「低价 + 板块无涨停且 5 日下跌」的硬门槛（_is_junk），命中的票直接不进池、
     # 只在页面顶部列一句「⚠️ 杂毛剔除 7 只」——**票没了，理由也只有一句话**，用户要看就得自己找回来。
     # 现在不剔除了：该门槛判断的是「值不值得做」，那是读者的决定，不是流水线的决定。
-    # ⚠️ 不是删代码：`_is_junk` 与 `junkCut` 字段都保留（历史数据/G9 白名单仍引用），
+    # 2026-12-11 除虫：`_is_junk` 函数本体已删除（vulture 确认零调用；注释原先说「仍引用」
+    # 与事实不符 —— 只有 `junkCut` 字段还被历史数据/G9 白名单用到，字段保留）。
     #    只是不再调用、不再落任何条目标注——池子里该有的都在。
     _mday2 = market_last_day(D)
     _ctx = _pre_ctx(D, _mday2)

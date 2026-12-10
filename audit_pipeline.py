@@ -5233,7 +5233,6 @@ def g65_stop_anchor(r):
                            f"（+{_AS.SWING_TGT_PCT}%，与结算同源）")
         except Exception:                                     # noqa: BLE001
             pass
-        low = zt_low(code, None) if False else None
         # atrStops 未存 ztDate，用 basis 里的「涨停日（YYYY-MM-DD）最低价 X」回读
         m = re.search(r"涨停日（(\d{4}-\d{2}-\d{2})）最低价 ([\d.]+)", str(it.get("basis") or ""))
         if m:

@@ -143,31 +143,6 @@ def cut_text(s, n):
     return (t or s[:n].strip()) + '…'
 
 
-def fmt_ai_line(ap, label):
-    """AI 预测紧凑摘要：每板块「板块名方向(置信度)」，一行带过（微信不宜展开 6×8 明细）。
-    若板块带 counter / deduce（fin-strategy-engine 内嵌推演），追加「↘反证/推演」附注。
-    ap 缺失或 sectors 为空返回 None，调用方跳过该段。"""
-    if not ap or not ap.get('sectors'):
-        return None
-    items = []
-    notes = []
-    for s in ap['sectors'][:6]:
-        sec = (s.get('sector') or '').strip()
-        if not sec:
-            continue
-        d = (s.get('direction') or '').strip()
-        c = (s.get('confidence') or '').strip()
-        items.append(f"{sec}{d}({c})" if c else f"{sec}{d}")
-        if s.get('counter'):
-            notes.append("%s:%s" % (sec, cut_text(strip_dd_prefix(s['counter']), 30)))
-        elif s.get('deduce') and s['deduce'].get('main'):
-            notes.append("%s:%s" % (sec, cut_text(s['deduce']['main'], 30)))
-    if not items:
-        return None
-    base = f"🎯 {label}：{'｜'.join(items)}"
-    if notes:
-        base += '\n↘' + '；'.join(notes)
-    return base
 
 # fin-strategy-engine 的三候选推演已并入各模块内容（题材掘金/要闻/AI预测），
 # 微信推送不再单独成段，相关字段随原模块段一并送达。
