@@ -28,7 +28,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "intraday_minute.json")
-BURST_K = 3.0          # 爆量倍数（相对当日分钟成交量中位数）
+# 2026-12-11 除虫：常量 BURST_K 已无任何引用（vulture 确认），删除避免"以为阈值还在生效"
 EARLY = ("09:30", "10:00")
 TAIL = ("14:30", "15:00")
 

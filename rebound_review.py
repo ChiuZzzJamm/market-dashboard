@@ -107,7 +107,7 @@ def features(kl, code, rebound_date):
 # ---- 自动失败样本（用户 2026-11-26：失败我不更新，你自己更新并吸取教训）----
 FAIL_MAX_WASH = 5      # 断板后 5 个交易日仍未涨停反包 → 判超期
 BREAK_TOL = 0.985      # 收盘跌破断板前低 1.5% 且未收回 → 判破位
-MAIN_WORDS_FAIL = MAIN_WORDS
+# 2026-12-11 除虫：常量 MAIN_WORDS_FAIL 已无引用，删除
 
 
 def analyze(kl, code):

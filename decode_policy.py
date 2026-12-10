@@ -217,7 +217,7 @@ def policy_score(text):
     doc_name, doc_w, _ = decode_doc_type(text)
     binding, nums, years = decode_indicator(text)
     sectors = decode_sector(text)
-    time_factor, time_notes = decode_time_compression(text)
+    time_factor, _time_notes = decode_time_compression(text)
     signal_class = decode_signal_class(text, issuer_name)
 
     issuer_norm = issuer_tier / 5.0

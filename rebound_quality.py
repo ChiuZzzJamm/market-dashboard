@@ -23,10 +23,10 @@ import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MIN_API = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=%s"
+# 2026-12-11 除虫：常量 MIN_API 已无任何引用（vulture 确认），删除避免"以为阈值还在生效"
 
 VERT_SLOPE = 8.0      # %/小时：6.5% 在 30 分钟内走完 ≈ 13%/小时；8 是底线
-VERT_MIN = 30         # 拉升段最长分钟数
+# 2026-12-11 除虫：常量 VERT_MIN 已无任何引用（vulture 确认），删除避免"以为阈值还在生效"
 BURST_MIN = 2.5       # 拉升段每分钟量 / 拉升前每分钟量
 SHARE_MIN = 35        # 拉升段成交量占全天比例（%）
 BAND_MAX = 20         # 7~9% 徘徊分钟数上限

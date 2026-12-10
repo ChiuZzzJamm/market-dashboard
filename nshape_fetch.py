@@ -27,8 +27,8 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE, '.kline_hist')
 LIST_PATH = os.path.join(BASE, '.kline_hist_list.json')
 
-BEG = '20230101'          # 前置窗口：算 MA250 / 60 日均额 / 上市满一年
-END = '20261101'
+# 2026-12-11 除虫：常量 BEG 已无任何引用（vulture 确认），删除避免"以为阈值还在生效"
+# 2026-12-11 除虫：常量 END 已无引用，删除
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
 # 东财单节点会限流（2026-10-26 实测：连续约 1300 只后返回空串）。
 # 已实测：7./23./45.push2his 与主域 DNS 解析到**同一个 IP**，所谓「数字子域轮换」

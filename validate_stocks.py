@@ -160,7 +160,7 @@ def check_tiered(stocks, where, violations):
 # 多板块传导实际死亡；而 prompt 仍写「每组恰好 8 只」，导致 AI 每天先写 N×8 再被
 # 闸门打回返工。现改为：主组（第 0 组）必须 8 只四类配比完整，次生组 2~4 只只装
 # 小盘人气/断板反包（龙头/概念名额归主组），整条合计 8 + 2~12 只。
-MAIN_GROUP_N = 8               # 主组必须恰好 8 只
+# 2026-12-11 除虫：常量 MAIN_GROUP_N 已无引用，删除
 SUB_MIN_N, SUB_MAX_N = 2, 4    # 次生组只数区间
 MAX_IMPACT_GROUPS = 4          # 主组 1 + 次生组最多 3
 SUB_CATS = ('X', 'D')          # 次生组只允许 小盘人气 / 断板反包

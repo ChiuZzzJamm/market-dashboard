@@ -45,7 +45,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'
-REFERER = 'https://data.eastmoney.com/'
+# 2026-12-11 除虫：常量 REFERER 已无任何引用（vulture 确认），删除避免"以为阈值还在生效"
 
 # 榜单里展示几只
 TOP_N = 5          # 主板净买前 N（带席位明细）
