@@ -499,6 +499,10 @@ def m11_toc():
 # 「先看表头判断这份记忆新不新」是人和 AI 都会做的事 —— 表头过期比没有表头更坏，
 # 它会让人直接认定「这份是两天前的」而不去读正文。判据：表头 N ≥ 正文出现的最大 N。
 HDR_RE = re.compile(r"最近更新\s*R100z(\d+)")
+# 2026-12-11 用户截图指出：表头「版本号对、日期旧」时 M12 不报（只比 R 号）。
+# 补一条日期新鲜度：表头日期落后最新日志 > 7 天 → WARN（日志天天写，RULES 不常改，
+# 所以用 7 天缓冲，避免天天喊）。
+HDR_DATE_RE = re.compile(r"最近更新\s*R100z\d+\s*/\s*(\d{4}-\d{2}-\d{2})")
 def m12_head():
     """2026-12-10 用户指出：只扫 PROJECT-MEMORY 会漏掉**日志里先出现的更大编号**。
 
@@ -523,6 +527,19 @@ def m12_head():
              % (hv, mv, mv - hv))
     else:
         ok("M12 表头版本 R100z%d ≥ 正文最大 R100z%d，未落后" % (hv, mv))
+    _dm = HDR_DATE_RE.search(pm)
+    if _dm:
+        try:
+            _hd = datetime.strptime(_dm.group(1), "%Y-%m-%d").date()
+            _logs = sorted(glob.glob(os.path.join(MEM, "20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].md")))
+            if _logs:
+                _last = datetime.strptime(os.path.basename(_logs[-1])[:10], "%Y-%m-%d").date()
+                _lag = (TODAY - _hd).days
+                if _lag > 7:
+                    warn("M12 表头日期停在 %s（落后 %d 天；最新日志 %s）—— 版本号对但日期旧，"
+                         "读的人会以为记忆一周没更新" % (_hd, _lag, _last))
+        except Exception:                                        # noqa: BLE001
+            pass
 
 # ---------------- M13 禁「划线 / 标红」式废弃标记（R100z217，2026-10-25 用户要求）
 # 用户原话：「不要的记忆不要划线，不要标红，直接删除，不然占着字节」。

@@ -459,23 +459,9 @@ elif mode == 'brief':
     ]
     if picks:
         desp_parts.append(f"🌟 精选（{len(picks)} 只）：{stars_line}")
-    # R100z324：连板补涨映射——连板是资金已选出的方向，同题材里还没走的票才是有赔率的一端。
-    # 只列「已续板/盘中走强」且命中池内候选的连板，最多 3 行（推送是手机上看，长了两屏翻不完）。
-    # 名字与命中全部来自 update_brief.py 的 spillover，这里不做任何匹配计算。
-    sp = st.get('spillover') or {}
-    _sp_rows = [r for r in (sp.get('rows') or [])
-                if (r.get('matches') or []) and r.get('state') in ('reboard', 'strong')]
-    if _sp_rows:
-        _lines = []
-        for r in _sp_rows[:3]:
-            _ms = '、'.join(
-                '%s（%s%s）' % (m.get('name') or '', m.get('srcZh') or '',
-                               '·' + m.get('hit') if m.get('hit') else '')
-                for m in r['matches'][:3])
-            _lines.append('%s%s板·%s → %s' % (
-                r.get('name') or '', r.get('lbc') or '',
-                '/'.join((r.get('themes') or [])[:2]) or '题材未标注', _ms))
-        desp_parts.append('🔗 补涨映射：' + '；'.join(_lines))
+    # 2026-12-11：原 R100z324「连板补涨映射」段已删除——生产端（update_brief 的 spillover、
+    # theme_cands.py、.theme_plan.json）早已整块下线，这里 `st.get('spillover')` 恒为空，
+    # 是永远不会触发的死消费者（会让人误以为功能还在）。
     desp = '\n\n'.join(desp_parts)
 
 else:
