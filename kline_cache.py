@@ -508,8 +508,13 @@ def fetch_sector_single(code, timeout=10):
     import re
     for m in re.finditer(r'所属行业板块[\s\S]*?<td[^>]*>\s*([^<]+?)\s*</td>', txt):
         val = (m.group(1) or '').strip()
-        if val and val not in ('所属行业板块', '同行业个股', '点击查看'):
-            return val
+        if not val or val in ('所属行业板块', '同行业个股', '点击查看'):
+            continue
+        # R100z379：该表底部有「备注：此为申万行业分类」这类说明行，正则跨行会把说明文字
+        # 当成行业名（次新股无行业表时必踩），实测 601133/603285/603172 等 6 只被污染。
+        if '备注' in val or '分类' in val or '说明' in val or len(val) > 12:
+            continue
+        return val
     return ''
 
 
@@ -525,6 +530,10 @@ def collect_sectors(D, use_sina=True, node_deadline=180):
         if len(c) == 6 and c.isdigit():
             if c not in wanted:
                 wanted.append(c)
+            # R100z379：行业名必须是「行业名」，表头/说明文字一律丢弃（否则前端 pill 与
+            # 板块集中度统计里会出现「备注：此为申万行业分类」这种伪板块）
+            if '备注' in s or '分类' in s or '说明' in s or len(s) > 12:
+                return
             if s and s != c:
                 sec.setdefault(c, s)
 
