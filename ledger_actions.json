@@ -320,7 +320,49 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "1925a98157",
+   "module": "breakoutPool",
+   "modules": [
+    "breakoutPool"
+   ],
+   "dim": "板块",
+   "slice": "白酒",
+   "kind": "prefer",
+   "rule": "「横盘启动」的 板块 = 白酒 偏强（88% vs 整体 42%）",
+   "evidence": {
+    "delta": 0.46,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-11 19:53",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "984afa08b8",
+   "module": "duanban_watching",
+   "modules": [
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "建筑装饰",
+   "kind": "filter",
+   "rule": "「断板·观察池」的 板块 = 建筑装饰 偏弱（17% vs 整体 40%）",
+   "evidence": {
+    "delta": -0.231,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-11 19:53",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-11 10:26"
+ "updatedAt": "2026-12-11 19:58"
 }
