@@ -2873,6 +2873,8 @@ def pre_batch(entries, ctx):
         _d = r["e"].get("days_ago") or 0
         if _d:
             _q += 8.0 if _d <= 2 else (2.0 if _d <= 4 else -10.0)
+        # 砸后红绿因子不在这里加：build_module 执行时分时还没抓（minute 为空），
+        # 统一放到分时判读之后的后处理（见 _apply_fallrecover_factor）。
         _adj = round((max(0.0, min(100.0, _q)) - 50.0) * 0.2, 1)      # ±10 分
         total = round(min(100.0, THEME_W * theme + POP_W * pop + lbonus + _adj), 1)
         r["e"]["pre"] = {
@@ -2917,10 +2919,11 @@ def pre_batch(entries, ctx):
                      "why": m.get("why"),
                      "gate": ("block" if m["label"] in ("退潮", "冰点") else "open")},
             "total": total, "tier": "",   # tier 在下面按池内分位给
-            "why": "题材%s(%.0f)×55%% + 人气%.0f×45%%%s%s = %.0f（情绪%s 作闸门）"
+            "why": "题材%s(%.0f)×55%% + 人气%.0f×45%%%s%s%s = %.0f（情绪%s 作闸门）"
                    % (lab or "—", theme, pop,
                       (" + 连板%s%+.0f" % (r["llab"], lbonus)) if lbonus else "",
                       (" + 形态修正%+.0f" % _adj) if _adj else "",
+                      "",
                       total, m["label"]),
             "form": {"q": round(max(0.0, min(100.0, _q)), 0), "adj": _adj,
                      "minVolPct": _mv, "ma5gap": _g, "daysAgo": _d,
@@ -3130,6 +3133,21 @@ def build_module(pairs, D):
                              "pullVerdict", "riseVol", "fallVol")}
         # 极端弱市（跌家 ≥70%）里的「分时未承接」多为大盘拖累，不降级、不改 stage，
         # 只在条目上标注 relativeStrength，让读者知道这是市场性弱势而非个股崩坏。
+        # 2026-12-11 优化②：尾盘 14:50 之后红柱占比 <40% 且当日仍是涨的 → 「尾盘走弱」。
+        # 实证 12-11 金徽酒：白天站上 90%、尾盘红柱 38%、收 −3.32%。这类票不进次日候选。
+        # 已封板的不适用（limitUp 尾盘红柱天然低）。
+        if _m and not _m.get("limitUp"):
+            _tail = _m.get("tailRedPct")
+            _p0 = _e.get("pct")
+            if isinstance(_tail, (int, float)) and _tail < 40 \
+                    and isinstance(_p0, (int, float)) and _p0 > 0:
+                _e["tailWeak"] = True
+                _e.setdefault("minute", {})["tailRedPct"] = _tail
+                confirmed.remove(_e)
+                _e["stage"] = "尾盘走弱·转观察"
+                watching.append(_e)
+                _demoted.append((_e.get("name") or _e.get("code")) + "(尾盘红柱 %d%%)" % _tail)
+                continue
         if _ok is False and _stress and _m:
             _rel = (float(_m.get('abovePct') or 0) - _downShare * 100)
             _e["minute"] = dict(_e.get("minute") or {},
@@ -3152,7 +3170,19 @@ def build_module(pairs, D):
             _m = _mm.get(str(_e.get("code")))
             if _m:
                 _e["minute"] = {k: _m.get(k) for k in
-                                ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green")}
+                                ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green",
+                                 "fallRecover", "fallCost")}
+    # 2026-12-11 优化③：用「砸后红绿比」替换对「前一日站上%」的依赖。
+    # 本周证据：成功 7 只里国光电器前一日站上仅 29%、华翔 42%；而失败的神驰/恒为前一日站上 100%/97%。
+    # 分水岭在「砸盘之后有没有红量回来」——这里在分时判读之后统一调排序分（只调排序，不改资格）。
+    for _e in list(confirmed) + list(watching):
+        _fr = (_e.get("minute") or {}).get("fallRecover")
+        _pre = _e.get("pre") or {}
+        if isinstance(_fr, (int, float)) and isinstance(_pre.get("total"), (int, float)):
+            _dlt = 6.0 if _fr >= 2 else (3.0 if _fr >= 1.2 else -4.0)
+            _pre["total"] = round(max(0.0, min(100.0, _pre["total"] + _dlt)), 1)
+            _pre["why"] = str(_pre.get("why") or "") + " + 砸后红绿%.1f%+.1f" % (_fr, _dlt)
+            _e["pre"] = _pre
     if _demoted:
         print("[minute] 分时未承接 → 降观察池 %d 只：%s" % (len(_demoted), "、".join(_demoted[:6])),
               file=sys.stderr)
