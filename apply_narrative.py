@@ -95,6 +95,44 @@ def navigate(D, toks):
     return cur, toks[-1]
 
 
+
+# ── 写入侧归一（2026-12-11）─────────────────────────────────────────────────
+# 用户：「怎么一直在修修修？不是让你检查了所有代码和记忆吗？」
+# 复盘：那批「每轮都要修」的项里，有一半不是代码 bug，而是 **AI 写文案时偶发违规**：
+#   ① `deduce.counter` 写成「反证：…」→ 渲染成「反证：反证：…」（一天 19 处）
+#   ② `impact.horizon` 写「中线」→ 合法值只有 长线/短线（validate 每轮报一次）
+#   ③ `forecastBasis.*` 超过 30 字（审计 WARN 每轮报一次）
+# 这些不该靠人事后改，应在**唯一写入口**就地归一 —— 写进去就是合规的，审计自然不再报。
+_CN_PREFIX = ("反证是：", "反证是:", "反证是", "反证：", "反证:", "反证")
+_HORIZON_MAP = {"长线": "长线", "短期": "短线", "短线": "短线", "中线": "短线",
+                "中期": "短线", "波段": "短线", "中长线": "长线", "长期": "长线"}
+
+
+def _normalize_value(path, value):
+    low = path.lower()
+    if isinstance(value, str):
+        t = value.strip()
+        if low.endswith(".counter") or low.endswith("]counter"):
+            for pfx in _CN_PREFIX:
+                if t.startswith(pfx):
+                    t = t[len(pfx):].lstrip("：: ")
+                    break
+            value = t
+        elif low.endswith(".horizon"):
+            value = _HORIZON_MAP.get(t, t)
+        elif low.endswith(".globalnews") or low.endswith(".domesticnews") \
+                or low.endswith(".us") or low.endswith(".asia") or low.endswith(".ashare"):
+            if "forecastbasis" in low and len(t) > 30:
+                cut = t[:30]
+                for sep in ("，", "、", "；", "。", " "):
+                    k = cut.rfind(sep)
+                    if k >= 18:
+                        cut = cut[:k]
+                        break
+                value = cut
+    return value
+
+
 def apply_one(D, path, value, force=False):
     """应用单条补丁。返回 None 成功；raise ValueError 路径不合法。"""
     root = path.split(".", 1)[0].split("[", 1)[0]
@@ -103,6 +141,7 @@ def apply_one(D, path, value, force=False):
                          f"脚本生成），默认禁止 AI 写回；确需改写请带 --force")
     toks = parse_path(path)
     parent, last = navigate(D, toks)
+    value = _normalize_value(path, value)
     kind, val = last
     # 2026-12-01：AI 只写自己那几个字段时，**不许把别的任务写的字段顺手冲掉**。
     # 实证：08:30/周日写 aiPrediction.sectors[].usDriver，19:30 每晚重写 sectors 时按自己的

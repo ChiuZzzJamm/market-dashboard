@@ -6344,6 +6344,53 @@ def g82_ledger_loop(r):
                 f"阈值 {warn_w:.0%} 警戒 {fail_w:.0%} 失败线，动作文件与 data.js 一致")
 
 
+def g83_sector_sanity(r):
+    """板块名合法性（2026-12-11，源自 kline_cache 正则跨行污染事故）。
+
+    事故：`fetch_sector_single` 的正则跨行，把新浪个股页尾「备注：此为申万行业分类」
+    当成行业名写进 sectorMap，再派生到 atrStops / breakoutPool / stockConcepts 共 7 处，
+    板块集中度表还多出一个伪板块。**静态检查（vulture/pyflakes）永远发现不了这种**——
+    它是运行时数据被写脏，必须有一条**数据层**闸门兜住。
+    判据：板块名长度 ≤12、不含空白/换行、不含「备注/此为/分类/http/<」、不含冒号。
+    """
+    try:
+        D = load_data_json()
+    except Exception as e:                                       # noqa: BLE001
+        r.warn("G83", "读不到 data.js，跳过板块名体检：%s" % e)
+        return
+    BAD_WORDS = ("备注", "此为", "申万行业分类", "http", "<", ">", "：", ":")
+    names = []
+
+    def _add(v, where):
+        if isinstance(v, str) and v.strip():
+            names.append((where, v.strip()))
+
+    for b in ((D.get("ashare") or {}).get("allBoards") or []):
+        _add(b.get("name"), "ashare.allBoards")
+    for sec in ((D.get("aiPrediction") or {}).get("sectors") or []):
+        _add(sec.get("sector"), "aiPrediction.sectors")
+    for pool in ("confirmed", "watching", "success"):
+        for e in ((D.get("duanban") or {}).get(pool) or []):
+            _add(e.get("sector"), "duanban." + pool)
+    for pool in ("strict", "loose", "watching"):
+        for e in ((D.get("chenPool") or {}).get(pool) or []):
+            _add(e.get("sector"), "chenPool." + pool)
+    sm = D.get("sectorMap")
+    if isinstance(sm, dict):
+        for k, v in list(sm.items())[:2000]:
+            _add(v if isinstance(v, str) else (v or {}).get("sector") if isinstance(v, dict) else None,
+                 "sectorMap")
+    bad = []
+    for where, nm in names:
+        if len(nm) > 12 or any(w in nm for w in BAD_WORDS) or any(c.isspace() for c in nm):
+            bad.append("%s=%r" % (where, nm[:30]))
+    if bad:
+        r.fail("G83", "板块名被污染 %d 处：%s —— 检查抓取侧正则（是否跨行把页尾说明写成行业名）"
+               % (len(bad), "；".join(sorted(set(bad))[:5])))
+    else:
+        r.ok("G83", "板块名 %d 个全部合法（长度≤12、无说明文字/空白/冒号）" % len(names))
+
+
 def main():
     argv = sys.argv[1:]
     as_json = "--json" in argv
@@ -6430,6 +6477,7 @@ def main():
     g78_sent_one_source(r)
     g79_counter_score(r)
     g82_ledger_loop(r)
+    g83_sector_sanity(r)
 
     # R100z284：机器可读的结论行。
     #
