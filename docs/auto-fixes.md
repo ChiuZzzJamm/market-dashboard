@@ -11,3 +11,8 @@
 | 12-04 | 16:00 | 摘帽公告不再被判负面标题 | stock_news.py · b65bc91 |
 | 12-04 | 10:00 | star 模式无 picks 时仍推送 | push_notify.py · 928b7be |
 | 12-04 | 19:30 | direction 误填「利空」×3；来源白名单 ×2；summary 陈旧 | 文案侧（无代码） |
+
+## 2026-12-13 周日 22:00 部署步
+
+- G62 池归属：`ashare.macroNews[0].poolHits[0]`（603708 家家悦）档位 confirm → watch，与周末重排后的 duanban 观察池一致（数据级修正，未改要闻正文）。
+- G63 止损锚：重跑 `atr_stop.py` 刷新 `atrStops`（三联锻造 14.43 → 14.48，与涨停日最低价对齐）。
