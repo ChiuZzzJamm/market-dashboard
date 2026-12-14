@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 420,
+  "tx": 414,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-14",
- "checked": 420,
+ "checked": 414,
  "liftWindow": [
   2,
   5
@@ -17,19 +17,19 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯420/新浪0/东财0）420/420 只取到"
+   "cover": "行情名源（腾讯414/新浪0/东财0）414/414 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 420/420 只取到（东财420/巨潮0）"
+   "cover": "公告源 414/414 只取到（东财414/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 420/420 只取到"
+   "cover": "解禁源 414/414 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 420/420 只取到（仅供参考）"
+   "cover": "质押源 414/414 只取到（仅供参考）"
   }
  },
  "verdict": "full",
@@ -56,18 +56,6 @@
    ],
    "count": 1,
    "watch": [],
-   "severity": "orange",
-   "progress": []
-  },
-  "600406": {
-   "name": "国电南瑞",
-   "reasons": [
-    "解禁 2026-12-15（股权激励限售股份，占总股本 0.0%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 0.0%（截至 2025-12-19）"
-   ],
    "severity": "orange",
    "progress": []
   }
