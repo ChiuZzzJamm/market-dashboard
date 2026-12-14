@@ -4392,7 +4392,9 @@ def g48_forecast_contract(r):
       ② `forecastBasis` 五键（us / asia / ashare / globalNews / domesticNews）齐全且非空：
          少一路就等于少了一路依据，而这五路是用户点名要求的。
       ③ 五句不得互相复制——复制说明模型没真读数据（与 G17 复读句同一类病）。
-      ④ 每个板块的 `direction` 必须落在词表「走强/偏强/承压」内。
+      ④ 每个板块的 `direction` 必须落在词表「走强/偏强/中性/偏弱/承压」内
+         （2026-12-14 扩档：原来只有 走强/偏强/承压 三档，**结构上不存在「中性」** →
+         预测复盘里中性组永远 0~1 条，用户问「是不是 bug」）。
       ⑤ 句子过长（>30 字）只 WARN 不 FAIL：它影响可读性，不该阻断部署。
 
     口径生效日：2026-10-28。更早的历史 aiPrediction 没有 dirMode/forecastBasis，
@@ -4430,13 +4432,13 @@ def g48_forecast_contract(r):
             if len(v) > 30:
                 warn.append("forecastBasis.%s 有 %d 字（≤30 更易读）" % (k, len(v)))
 
-    words = ("走强", "偏强", "承压")
+    words = ("走强", "偏强", "中性", "偏弱", "承压")
     secs = (P.get("sectors") or [])
     for s in secs:
         nm = s.get("sector") or "?"
         d = str(s.get("direction") or "")
         if d not in words:
-            bad.append("%s：direction=%r 不在词表「走强/偏强/承压」内" % (nm, d))
+            bad.append("%s：direction=%r 不在词表「走强/偏强/中性/偏弱/承压」内" % (nm, d))
 
     if bad:
         r.fail("G48", "；".join(bad[:4]) + ("（共 %d 条）" % len(bad) if len(bad) > 4 else "")

@@ -4103,7 +4103,11 @@ function renderAiPrediction() {
   var _pmMap = {};
   ((p.poolMeta && p.poolMeta.sectors) || []).forEach(function (r) { if (r && r.sector) _pmMap[r.sector] = r; });
   _sortedSectors.forEach(function (s) {
-    var isUp = String(s.direction || '').indexOf('承压') === -1;
+    /* 2026-12-14：词表从「走强/偏强/承压」扩到 5 档（加 中性/偏弱）。
+       旧判据 `indexOf('承压')===-1` 会把「偏弱/中性」都染成涨色，中性没有独立视觉。 */
+    var _dv = String(s.direction || '');
+    var dirCls = /承压|偏弱|走弱|看跌|回落/.test(_dv) ? 'dir-down'
+               : (/中性|震荡|横盘|观望/.test(_dv) ? 'dir-flat' : 'dir-up');
     var conf = String(s.confidence || '');
     var confCls = conf.indexOf('高') >= 0 ? 'conf-high' : (conf.indexOf('中') >= 0 ? 'conf-mid' : 'conf-low');
     var _pm = _pmMap[s.sector] || null;
@@ -4112,7 +4116,7 @@ function renderAiPrediction() {
       // R100z248：徽章回到「预计」——direction 现在由五路依据合成（08:30 prompt 已改），
       // 是对**今日**的预判，不是昨日的回顾。旧数据（无 dirMode=forecast）不带前缀，
       // 避免把历史上那份资金映射说成预测。
-      '<span class="dir-badge ' + (isUp ? 'dir-up' : 'dir-down') + '">' + (isFc ? '预计' : '') + esc(s.direction) + '</span>' +
+      '<span class="dir-badge ' + dirCls + '">' + (isFc ? '预计' : '') + esc(s.direction) + '</span>' +
       '<span class="conf-badge ' + confCls + '">' + esc(confZh(s.confidence)) + '</span>' +
       (_pm ? '<span class="pool-tag" title="机械池该板块候选 ' + _pm.poolN + ' 只，本板块 8 只中 ' + _pm.hit + ' 只来自机械候选">机械 ' + _pm.hit + '/' + _pm.picked + '</span>' : '') +
       expBadge(s.exp) +

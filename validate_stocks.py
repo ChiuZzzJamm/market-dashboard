@@ -253,6 +253,28 @@ def _norm_direction(v):
     return '中性', False
 
 
+AI_DIR_WORDS = ('走强', '偏强', '中性', '偏弱', '承压')
+AI_DIR_ALIAS = {'走强': '走强', '强势': '走强', '看涨': '走强', '上涨': '走强', '拉升': '走强',
+                '偏强': '偏强', '走多': '偏强', '偏多': '偏强',
+                '中性': '中性', '震荡': '中性', '横盘': '中性', '整理': '中性', '观望': '中性',
+                '胶着': '中性', '分歧': '中性',
+                '偏弱': '偏弱', '偏空': '偏弱', '走弱': '偏弱', '回落': '偏弱', '下行': '偏弱',
+                '承压': '承压', '看跌': '承压', '下跌': '承压', '杀跌': '承压'}
+
+
+def _norm_ai_direction(v):
+    """把方向文本归一到五档。返回 (值, 是否映射)。"""
+    t = str(v or '').strip()
+    if t in AI_DIR_WORDS:
+        return t, False
+    if t in AI_DIR_ALIAS:
+        return AI_DIR_ALIAS[t], True
+    for k, out in AI_DIR_ALIAS.items():
+        if k and k in t:
+            return out, True
+    return '中性', False
+
+
 def check_ai_direction(D, dry_run=False):
     """aiPrediction.sectors[].direction 须为 看涨/看跌/中性（2026-12-14）。
 
@@ -260,16 +282,19 @@ def check_ai_direction(D, dry_run=False):
     AI 只写过「偏强/承压/走强/看涨/中性」5 种词，**中性仅 1 条**——
     因为它一直在二选一，从不给「震荡」。结果：预测复盘里中性组永远样本不足，
     而且「强行给方向」会把震荡日的蒙对也算成命中，抬高成绩。
-    这里校验三值；非法值（走强/偏强/承压…）自动归一并在 --write 时回写。
+    词表是**五档**：走强 / 偏强 / 中性 / 偏弱 / 承压（2026-12-14 扩档）。
+
+    原来只有三档（走强/偏强/承压）——**结构上不存在「中性」**，于是预测复盘的中性组永远 0~1 条
+    （用户问「中性那么久只有 1 条是不是 bug」）。扩档后 AI 才有位置表达「震荡」。
     """
     warns = []
     for i, sec in enumerate((D.get('aiPrediction') or {}).get('sectors') or []):
         if not isinstance(sec, dict):
             continue
         d = sec.get('direction')
-        if d in VALID_DIR:
+        if d in AI_DIR_WORDS:
             continue
-        nv, mapped = _norm_direction(d)
+        nv, mapped = _norm_ai_direction(d)
         msg = ("aiPrediction.sectors[%d](%s): direction=%r 不是三值枚举"
                % (i, str(sec.get('sector') or '')[:12], d))
         if dry_run:
