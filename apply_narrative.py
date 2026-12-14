@@ -118,6 +118,17 @@ def _normalize_value(path, value):
                     t = t[len(pfx):].lstrip("：: ")
                     break
             value = t
+        elif low.endswith(".direction"):
+            # 2026-12-14 用户：「中性那么久只有 1 条，是不是 bug？」
+            # 查证：282 条预测里 AI 只用过 5 种词（偏强121/承压84/走强71/看涨5/中性1），
+            # **从没写过震荡类** → 分档永远没有「中性」组，命中率也被「强行给方向」抬高。
+            # 这里把自由词归一到三值枚举，配合 validate 的合法值校验，逼出真正的中性判断。
+            _m = {"走强": "看涨", "偏强": "看涨", "偏多": "看涨", "看涨": "看涨", "看多": "看涨",
+                  "上涨": "看涨", "走弱": "看跌", "偏弱": "看跌", "偏空": "看跌", "承压": "看跌",
+                  "看跌": "看跌", "看空": "看跌", "下跌": "看跌",
+                  "中性": "中性", "震荡": "中性", "横盘": "中性", "观望": "中性", "整理": "中性",
+                  "胶着": "中性", "分歧": "中性"}
+            value = _m.get(t, t)
         elif low.endswith(".horizon"):
             value = _HORIZON_MAP.get(t, t)
         elif low.endswith(".globalnews") or low.endswith(".domesticnews") \

@@ -232,8 +232,11 @@ def check_impacts(nw, where, violations):
 # 这里按语义映射到三值；映射不出来的才回落「中性」，校验强度不减。
 DIR_ALIAS = {
     '利多': '看涨', '利好': '看涨', '偏多': '看涨', '上涨': '看涨', '看多': '看涨', '↑': '看涨',
+    '走强': '看涨', '偏强': '看涨', '强势': '看涨', '上升': '看涨', '拉涨': '看涨',
     '利空': '看跌', '偏空': '看跌', '下跌': '看跌', '看空': '看跌', '↓': '看跌',
-    '中性': '中性', '震荡': '中性', '平稳': '中性',
+    '走弱': '看跌', '偏弱': '看跌', '弱势': '看跌', '承压': '看跌', '回落': '看跌', '下行': '看跌',
+    '中性': '中性', '震荡': '中性', '平稳': '中性', '横盘': '中性', '整理': '中性',
+    '观望': '中性', '胶着': '中性', '分歧': '中性',
 }
 
 
@@ -248,6 +251,33 @@ def _norm_direction(v):
         if k and k in t:
             return out, True
     return '中性', False
+
+
+def check_ai_direction(D, dry_run=False):
+    """aiPrediction.sectors[].direction 须为 看涨/看跌/中性（2026-12-14）。
+
+    事故背景（用户问「中性那么久只有 1 条」）：47 个交易日 282 条预测里，
+    AI 只写过「偏强/承压/走强/看涨/中性」5 种词，**中性仅 1 条**——
+    因为它一直在二选一，从不给「震荡」。结果：预测复盘里中性组永远样本不足，
+    而且「强行给方向」会把震荡日的蒙对也算成命中，抬高成绩。
+    这里校验三值；非法值（走强/偏强/承压…）自动归一并在 --write 时回写。
+    """
+    warns = []
+    for i, sec in enumerate((D.get('aiPrediction') or {}).get('sectors') or []):
+        if not isinstance(sec, dict):
+            continue
+        d = sec.get('direction')
+        if d in VALID_DIR:
+            continue
+        nv, mapped = _norm_direction(d)
+        msg = ("aiPrediction.sectors[%d](%s): direction=%r 不是三值枚举"
+               % (i, str(sec.get('sector') or '')[:12], d))
+        if dry_run:
+            warns.append(msg + "（--no-fix 只报不补）")
+        else:
+            sec['direction'] = nv
+            warns.append(msg + " → 归一为 %s" % nv + ("（语义映射）" if mapped else ""))
+    return warns
 
 
 def fix_direction_inplace(D, dry_run=False):
@@ -1643,6 +1673,9 @@ def main():
     # 再无破坏性地按统一顺序重排（龙头→概念→小盘人气→断板反包）；均写回但不阻断部署。
     # R100z291：--no-fix 只读也必须**检查** direction（原先是整段跳过 → 空转，见函数注释）
     dir_warns = fix_direction_inplace(D, dry_run=no_fix)
+    # 2026-12-14：aiPrediction.sectors[].direction 三值归一必须在**写盘之前**跑，
+    # 否则归一结果只在内存里（写盘在下方 reorder_inplace，之后才跑 check 系列）。
+    ai_dir_warns = check_ai_direction(D, dry_run=no_fix)
     duanban_changed, duanban_warns = (fix_duanban_inplace(D) if not no_fix else (False, []))
     if (not no_fix) and ('--no-fix-order' not in sys.argv or duanban_changed):
         reorder_inplace(D)
@@ -1666,6 +1699,7 @@ def main():
     quality_warns = check_news_quality(D)
     fresh_warns = check_freshness(D)
     horizon_warns = check_horizon(D)
+    # ai_dir_warns 已在写盘前算好（见上，避免归一不落盘）
     # R100z10 新增闸门：deduce 结构硬校验 / verification 闭环软校验 / openOutlook 六维度软校验
     # R100z152g：check_deduce 内部按 scope 过滤白名单（ai 组/ us 组），这里如实传入即可
     deduce_hards, deduce_warns = check_deduce(D, scope=scope)
@@ -1733,6 +1767,7 @@ def main():
                           'quality_warnings': quality_warns,
                           'freshness_warnings': fresh_warns,
                           'horizon_warnings': horizon_warns,
+                          'ai_direction_warnings': ai_dir_warns,
                           'source_name_warnings': src_warns,
                           'lianban_warnings': lb_warns,
                           'top_boards_warnings': tb_warns,
@@ -1769,6 +1804,8 @@ def main():
         print("[WARN] 时间戳:", w)
     for w in horizon_warns:
         print("[WARN] horizon:", w)
+    for w in ai_dir_warns:
+        print("[WARN] 板块方向三值:", w)
     for w in duanban_warns:
         print("[WARN] duanban:", w)
     for w in src_warns:

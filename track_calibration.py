@@ -405,7 +405,27 @@ def save_log(log):
     write_json_atomic(LOG_FILE, log, label='[track_calibration.save_log]')
 
 
-def build_items(date, dets, conf_map, bench, sc_list, bench_main=None, bench_sec=None):
+_DIR_ENUM = {'看涨': 'up', '看跌': 'down', '中性': 'flat',
+             'up': 'up', 'down': 'down', 'flat': 'flat'}
+
+
+def dir_map_of(pred):
+    """板块 → 三值方向（2026-12-14）。优先用结构化 direction，而不是 AI 自由文本 predicted。
+
+    事故：47 个交易日 282 条里 predicted 只出现过 5 种词（偏强121/承压84/走强71/看涨5/中性1），
+    「中性」仅 1 条 → 预测复盘的中性组永远样本不足。根因是统计口径挂在自由文本上。
+    direction 是三值枚举（validate 已强制），用它作为主口径，文本仅兜底。
+    """
+    out = {}
+    for sec in ((pred or {}).get('aiPrediction') or {}).get('sectors') or []:
+        if isinstance(sec, dict) and sec.get('sector'):
+            v = _DIR_ENUM.get(str(sec.get('direction') or '').strip())
+            if v:
+                out[str(sec.get('sector'))] = v
+    return out
+
+
+def build_items(date, dets, conf_map, bench, sc_list, bench_main=None, bench_sec=None, dir_map=None):
     """把 verification.details 落成台账条目（R100z15：同时落超额口径与旧方向口径）。
     bench_main：主板等权代理基准（上证+深成当日涨幅均值），与 benchPct（四指数中位数）并列存，
     供 build_curve 产第二条更贴近主板口径的基准线（R100z117 回测方法论补强）。
@@ -423,7 +443,8 @@ def build_items(date, dets, conf_map, bench, sc_list, bench_main=None, bench_sec
         items.append({'date': date, 'sector': nm,
                       'sectorKey': sector_key(nm),
                       'predicted': d.get('predicted'),
-                      'dirClass': classify_dir(d.get('predicted')),
+                      # 优先结构化 direction（三值），文本 predicted 仅兜底
+                      'dirClass': (dir_map or {}).get(str(nm)) or classify_dir(d.get('predicted')),
                       'actualPct': act,
                       'benchPct': bench, 'benchSecPct': bench_sec, 'benchUsed': used,
                       'excessPct': ex, 'excessPctIdx': ex_idx,
@@ -708,7 +729,7 @@ def main():
                 _bm = (sum(_mt) / len(_mt)) if _mt else None
                 log['log'][pd['date']] = build_items(
                     pd['date'], pd['verification']['details'], conf_map, _bi,
-                    pd.get('stockCheck') or [], _bm, _bsec)
+                    pd.get('stockCheck') or [], _bm, _bsec, dir_map_of(pd))
                 # R100z13：开盘前瞻兑现打分一并入账（19:30 叙事步已打分的才并入，没打分的跳过）
                 ov = pd.get('openVerification')
                 if ov:
@@ -735,7 +756,7 @@ def main():
                    if n.get('code') in ('sh000001', 'sz399001') and n.get('pct') is not None]
             bench_main = (sum(_mt) / len(_mt)) if _mt else None
             items = build_items(pred['date'], dets, conf_map, bench,
-                                pred.get('stockCheck') or [], bench_main, bench_sec)
+                                pred.get('stockCheck') or [], bench_main, bench_sec, dir_map_of(pred))
             for it in items:
                 it['pos'] = pred.get('pos')
             log['log'][pred['date']] = items
