@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-14 19:59",
- "n": 385,
- "okN": 106,
+ "asOf": "2026-12-14 20:38",
+ "n": 387,
+ "okN": 108,
  "failN": 279,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
-  "minVolPct": 62.3,
-  "reboundVolPct": 151.2
+  "minVolPct": 62.2,
+  "reboundVolPct": 149.6
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -17,6 +17,44 @@
  "brokeRate": 5,
  "failBrokeRate": 7,
  "rows": [
+  {
+   "code": "603169",
+   "name": "兰石重装",
+   "date": "2026-12-14",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-08",
+   "breakDate": "2026-12-09",
+   "breakMult": 2.13,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 53,
+   "brokePreLow": false,
+   "preLow": 4.34,
+   "reboundVolPct": 57,
+   "reboundPct": 9.97
+  },
+  {
+   "code": "001212",
+   "name": "中旗新材",
+   "date": "2026-12-14",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-09",
+   "breakDate": "2026-12-10",
+   "breakMult": 2.53,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 60,
+   "brokePreLow": false,
+   "preLow": 20.68,
+   "reboundVolPct": 78,
+   "reboundPct": 10.02
+  },
   {
    "code": "600120",
    "name": "浙江东方",
