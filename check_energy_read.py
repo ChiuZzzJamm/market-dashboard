@@ -211,10 +211,17 @@ def _intraday_of(code):
     而 build_mins() 注入页面的正是当前值 —— 两边差一天，闸门必然报「爆量次数
     页面 1 / 数据 2」这类假不一致（001360、000636 实测连撞两天拦部署）。
     prev 只用于「同日多次写入的回滚对照」，不该拿来当对账基准。
+
+    2026-12-14 修正：渲染层有一条**合法的** prev 分支——`usePrev = m0.limitUp &&
+    m0.prev && m0.prevDate`（当天涨停时讲的是洗盘那一天 prev）。此前这里一律返回 m0，
+    于是 600156 这类「今日涨停」的票必然报「爆量次数 页面 4 / 数据 0」假不一致、每日拦部署。
+    现在数据侧镜像渲染层同一条分支：limitUp 且有 prev 时取 prev，其余取当前值。
     """
     try:
         j = json.load(open(os.path.join(HERE, "intraday_minute.json"), encoding="utf-8"))
         m0 = (j.get("stocks") or {}).get(str(code)) or {}
+        if m0.get("limitUp") and m0.get("prev") and m0.get("prevDate"):
+            return m0["prev"]
         return m0
     except Exception:                                            # noqa: BLE001
         return {}
