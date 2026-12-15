@@ -6292,6 +6292,22 @@
    "brokePreLow": false,
    "preLow": 7.61,
    "segLow": 8.4
+  },
+  {
+   "code": "603203",
+   "name": "",
+   "date": "2026-12-15",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记"
+  },
+  {
+   "code": "603316",
+   "name": "",
+   "date": "2026-12-15",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记"
   }
  ],
  "note": "成功样本由用户统一给；失败样本由 --harvest-fail 自动采。"

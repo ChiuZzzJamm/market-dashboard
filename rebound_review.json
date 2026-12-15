@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-15 19:57",
- "n": 407,
- "okN": 108,
+ "asOf": "2026-12-15 20:40",
+ "n": 409,
+ "okN": 110,
  "failN": 299,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
   "minVolPct": 62.2,
-  "reboundVolPct": 124.6
+  "reboundVolPct": 123.8
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -17,6 +17,44 @@
  "brokeRate": 5,
  "failBrokeRate": 7,
  "rows": [
+  {
+   "code": "603316",
+   "name": "诚邦股份",
+   "date": "2026-12-15",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-10",
+   "breakDate": "2026-12-11",
+   "breakMult": 1.23,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 66,
+   "brokePreLow": false,
+   "preLow": 8.5,
+   "reboundVolPct": 80,
+   "reboundPct": 10.04
+  },
+  {
+   "code": "603203",
+   "name": "快克智能",
+   "date": "2026-12-15",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-10",
+   "breakDate": "2026-12-11",
+   "breakMult": 3.23,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 58,
+   "brokePreLow": false,
+   "preLow": 30.68,
+   "reboundVolPct": 88,
+   "reboundPct": 10.01
+  },
   {
    "code": "603169",
    "name": "兰石重装",
