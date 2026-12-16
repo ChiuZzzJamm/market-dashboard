@@ -3179,6 +3179,32 @@ def build_module(pairs, D):
                 _e["minute"] = {k: _m.get(k) for k in
                                 ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green",
                                  "fallRecover", "fallCost")}
+    # 2026-12-16 用户问「福瑞达图形为什么在观察池」→ 查出**单向通道缺口**：
+    # 确认池的分时判读只降不升（未承接→降观察），而观察池里的「巨量待确认」（断板量 >3.5×）
+    # 即使次日判出**强承接**（福瑞达 12-16：尾盘+0.2%·距低点1.7%·红柱58%·hold=true·砸后1.07）
+    # 也只能一直留在观察池——没有「强承接 → 升确认」的回程。
+    # 补回程：巨量待确认 + 强承接 + 缩量（当日量 < 断板日）→ 升确认池，stage「巨量承接·转确认」。
+    _promoted = []
+    if _stress is not None:
+        for _e in list(watching):
+            if _e.get("stage") != "巨量待确认":
+                continue
+            _tag2 = str(_e.get("minuteTag") or "")
+            _m2 = _mm.get(str(_e.get("code"))) or {}
+            if not _tag2.startswith("强承接"):
+                continue
+            # 当日缩量：用行情的量比（若带了 volRatio）；没带就不额外卡，信任分时强承接
+            _vr = _e.get("volRatio")
+            if isinstance(_vr, (int, float)) and _vr > 1.0:
+                continue
+            watching.remove(_e)
+            _e["stage"] = "巨量承接·转确认"
+            _e["promotedFrom"] = "巨量待确认"
+            confirmed.append(_e)
+            _promoted.append(_e.get("name") or _e.get("code"))
+    if _promoted:
+        print("[minute] 巨量待确认 + 强承接 → 升确认池 %d 只：%s"
+              % (len(_promoted), "、".join(_promoted[:6])), file=sys.stderr)
     # 2026-12-11 优化③：用「砸后红绿比」替换对「前一日站上%」的依赖。
     # 本周证据：成功 7 只里国光电器前一日站上仅 29%、华翔 42%；而失败的神驰/恒为前一日站上 100%/97%。
     # 分水岭在「砸盘之后有没有红量回来」——这里在分时判读之后统一调排序分（只调排序，不改资格）。
