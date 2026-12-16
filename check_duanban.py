@@ -695,9 +695,12 @@ def fetch_board_map():
             name = (r.get("f14") or "").strip()
             code = (r.get("f12") or "").strip()
             pct = r.get("f3")
+            try:
+                pctv = float(pct) if pct not in (None, "") else None
+            except (TypeError, ValueError):
+                pctv = None
             if name and code:
-                m[name] = {"code": code,
-                           "pct": float(pct) if pct not in (None, "") else None}
+                m[name] = {"code": code, "pct": pctv}
         if len(rows) < 500:
             break
         pn += 1
