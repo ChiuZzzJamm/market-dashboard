@@ -362,7 +362,49 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "634e999b7a",
+   "module": "duanban_confirmed",
+   "modules": [
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "小金属",
+   "kind": "prefer",
+   "rule": "「断板·确认池」的 板块 = 小金属 偏强（67% vs 整体 35%）",
+   "evidence": {
+    "delta": 0.313,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-16 19:54",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "f42f7d90a2",
+   "module": "duanban_confirmed",
+   "modules": [
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "零售",
+   "kind": "filter",
+   "rule": "「断板·确认池」的 板块 = 零售 偏弱（6% vs 整体 35%）",
+   "evidence": {
+    "delta": -0.291,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-16 19:54",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-16 10:10"
+ "updatedAt": "2026-12-16 19:58"
 }
