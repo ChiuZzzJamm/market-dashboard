@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-16 19:58",
- "n": 446,
- "okN": 110,
+ "asOf": "2026-12-16 20:03",
+ "n": 447,
+ "okN": 111,
  "failN": 336,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
   "minVolPct": 62.2,
-  "reboundVolPct": 109.7
+  "reboundVolPct": 109.4
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -17,6 +17,25 @@
  "brokeRate": 5,
  "failBrokeRate": 7,
  "rows": [
+  {
+   "code": "000818",
+   "name": "航锦科技",
+   "date": "2026-12-16",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-14",
+   "breakDate": "2026-12-15",
+   "breakMult": 4.95,
+   "breakType": "倍量",
+   "washDays": 0,
+   "minVolPct": null,
+   "brokePreLow": false,
+   "preLow": 9,
+   "reboundVolPct": 75,
+   "reboundPct": 10.0
+  },
   {
    "code": "603316",
    "name": "诚邦股份",
