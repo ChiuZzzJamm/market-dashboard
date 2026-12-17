@@ -408,7 +408,13 @@ fi
 #   ② 443 连续失败两次就改走 22 端口试一次（两条路都断才是真断），试完把 remote 换回来；
 #   ③ 失败原因按探测分流：认证失败 / 连接被 reset / 其它，不再一律甩「公钥」。
 SUCCESS() {
-    echo "✅ 推送成功！GitHub Pages 将在 1-2 分钟内自动部署。"
+    # ---------- 刷新 jsDelivr 缓存（页面数据主源走 CDN，见 index.html 顶部注释）----------
+for _f in data.slim.js klines.js index.html; do
+    curl -sS --max-time 15 "https://purge.jsdelivr.net/gh/ChiuZzzJamm/market-dashboard@main/$_f" >/dev/null 2>&1 || true
+done
+echo "🔄 已请求刷新 jsDelivr 边缘缓存（data.slim.js / klines.js / index.html）"
+
+echo "✅ 推送成功！GitHub Pages 将在 1-2 分钟内自动部署。"
     echo "   公开访问地址: https://chiuzzzjamm.github.io/market-dashboard"
     exit 0
 }
