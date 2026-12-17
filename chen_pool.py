@@ -92,8 +92,9 @@
 ================================================================================
   买点：确认日**次日开盘**买入（确认式：等洗盘缩量走完再进，不追涨）。
         他 149：「我的目的就是今天要走，我想要的就是 3、4、5 厘米。」
-  卖点：+5% 当天兑现（TARGET_PCT），或持仓满 10 个交易日无条件走（HOLD_DAYS）。
-        他 006：「抓一只羊一般不超过两天。」（原法 +3.5% / 2 日，已按实测改为 +5% / 10 日）
+  卖点：+7% 当天兑现（TARGET_PCT，2026-12-17 由 5% 上调）；涨停封板按涨停价、炸板且盈利<7% 按 7% 计。
+        或持仓满 HOLD_DAYS（当前 5）个交易日无条件走。
+        他 006：「抓一只羊一般不超过两天。」（原法 +3.5% / 2 日 → 实测 +5% / 10 日 → 现 +7% / 5 日）
   止损：洗盘段（T+1..确认日）最低价。他 269：「破了第一天小阴的支撑位……就是止损的时候。」
 
   ⚠️ R100z233（2026-10-26）：上面三条是**他本人的原法**，实测已改为 +5% / 持 10 日 /
@@ -162,7 +163,7 @@ BIGDROP_MAX = -3.0       # S10 T+1 涨跌幅上限（%），≤ -3 才算大阴
 MAX_WASH_DAYS = 4        # S6 T 日距今最多 4 个交易日（洗盘 ≤3 日）
 LOW_TOL = 0.98           # S7 破位容忍 2%
 MA5_TOL = 0.97           # S8 站稳容忍 3%
-TARGET_PCT = 5.0         # 卖点 +5%（为什么从 3.5% 改到 5%：见下方口径说明的对照表）
+TARGET_PCT = 7.0         # 卖点 +7%（2026-12-17 用户：反包按 7% 止盈；涨停封板则按涨停价算，见 settle_one）
 STOP_PCT_FALLBACK = -3.0  # 止损兜底（无 T 日最低价时）
 # R100z365（2026-11-20 23:37 交易员复核）：10 日 → **5 日**。
 # 台账同一样本按持有期复算（+5% 止盈、结构止损）：
@@ -780,6 +781,31 @@ def settle_one(e, kl):
                 "exitPrice": round(buy, 2), "buyPrice": round(buy, 2), "retPct": 0.0,
                 "note": "开盘价 %.2f 已跌破止损位 %.2f，按纪律不进场" % (buy, stop)}
     tgt = buy * (1 + tgt_pct / 100)
+    # 涨停幅度用**精确值**（主板 10 / 创业科创 20 / ST 5）。不能用 CD.limit_ratio：
+    # 那是「判定阈值」(9.8/19.8)，拿它乘出来的价不是涨停价（40.72×1.098=44.71 ≠ 44.79）。
+    _c0 = str(e.get("code") or "")
+    _nm0 = str(e.get("name") or "")
+    _lim_ratio = 20.0 if _c0.startswith(("30", "68")) else (5.0 if "ST" in _nm0.upper() else 10.0)
+
+    def _lim_of(j):
+        """第 j 天的涨停价（由前收算）。"""
+        if j < 1:
+            return 0.0
+        pc = float(kl[j - 1].get("close") or 0)
+        return round(pc * (1 + _lim_ratio / 100.0), 2) if pc > 0 else 0.0
+
+    # 2026-12-17 用户：「如果当天涨停不炸板那就按涨停算，如果炸板且炸板后盈利低于 7% 按 7% 算」。
+    # 买入日（idx+1，T+1 不能卖）也要看：当日封板 → 这笔单子已经赚到涨停，按涨停价记（不是 7%）。
+    if len(kl) > idx + 1:
+        _lim1 = _lim_of(idx + 1)
+        _c1 = float(kl[idx + 1].get("close") or 0)
+        _h1 = float(kl[idx + 1].get("high") or 0)
+        if _lim1 > 0 and abs(_c1 - _lim1) < 0.006 and _h1 >= _lim1 - 0.006:
+            _r1 = (_lim1 - buy) / buy * 100
+            return {"status": "settled", "result": ("win" if _r1 > 0 else "loss"), "exitDay": days[idx + 1],
+                    "buyDay": days[idx + 1], "exitPrice": round(_lim1, 2), "buyPrice": round(buy, 2),
+                    "retPct": round((_lim1 - buy) / buy * 100, 2),
+                    "note": "买入日涨停封板（不炸板）→ 按涨停价 %.2f 结算" % _lim1}
     # R100z299：买入日 = idx+1，最早能卖的是 idx+2（T+1 交割）。原从 idx+1 起判，
     # 「当天开盘买、当天盘中触 +5% 卖」是卖不出去的；止损同理——买入当天收盘破位也只能次日再走。
     # 窗口同步后移一天，保证「持 holdDays 个交易日」的语义不变（原先实际只持了 holdDays-1 天）。
@@ -796,6 +822,22 @@ def settle_one(e, kl):
                     "retPct": round((cl - buy) / buy * 100, 2),
                     "note": "收盘跌破止损位"
                             + ("（同日也触过 +%.1f%%，保守算亏）" % tgt_pct if hit_tgt else "")}
+        _limj = _lim_of(j)
+        _sealed = _limj > 0 and cl >= _limj - 0.006 and hi >= _limj - 0.006
+        _touched = _limj > 0 and hi >= _limj - 0.006
+        if _sealed:
+            _rs = (_limj - buy) / buy * 100
+            # 涨停价若低于买价（高开买贵了）→ 是亏不是赢：result 跟着 ret 走
+            return {"status": "settled", "result": ("win" if _rs > 0 else "loss"), "exitDay": days[j],
+                    "buyDay": days[idx + 1], "exitPrice": round(_limj, 2), "buyPrice": round(buy, 2),
+                    "retPct": round(_rs, 2),
+                    "note": "涨停封板（不炸板）→ 按涨停价 %.2f 结算" % _limj}
+        if _touched and (cl - buy) / buy * 100 < tgt_pct:
+            # 炸板且炸板后盈利低于止盈线 → 按止盈线计（挂单能走掉的那一档）
+            return {"status": "settled", "result": "win", "exitDay": days[j],
+                    "buyDay": days[idx + 1], "exitPrice": round(tgt, 2), "buyPrice": round(buy, 2),
+                    "retPct": round(tgt_pct, 2),
+                    "note": "盘中触涨停后炸板，回落盈利低于 %.1f%% → 按止盈线结算" % tgt_pct}
         if hit_tgt:
             return {"status": "settled", "result": "win", "exitDay": days[j],
                     "buyDay": days[idx + 1],
@@ -1545,13 +1587,15 @@ def build_track(ledger, just_settled=0, compare=None, today=None):
         "legacyN": (compare or {}).get("legacyN", 0),
         "settleRule": ("买价=确认日（数据日）次一交易日开盘；最早卖点=买入日次一交易日（T+1 交割）；"
                        "窗口 %d 个交易日；"
-                       "止盈按盘中触 +%.1f%% 算（可挂单），止损按收盘跌破止损位算（盘中不算），"
+                       "止盈：盘中触 +%.1f%% 算（可挂单）；涨停封板不炸板按涨停价算；"
+                       "炸板且炸板后盈利低于 %.1f%% 按 %.1f%% 算；止损按收盘跌破止损位算（盘中不算），"
                        "开盘即破止损视为不进场（不进胜负分母），都不触按窗口末收盘计。"
                        # R100z331：读者会问「止损位到底是哪条线」——原来这里只说「止损位」，
                        # 而页面弹窗显示的、台账冻结的、ATR 引擎算的曾是三个不同的数。
                        "止损位＝涨停日（T 日）最低价，断板反包与陈学长两池同锚：它是这波启动的"
                        "下沿，收盘跌破才算形态失败；取不到该 K 线时退回 ATR 自适应位并单独标注。"
-                       "两个池用同一口径，胜率才可比。" % (HOLD_DAYS, TARGET_PCT)),
+                       "两个池用同一口径，胜率才可比。"
+                       % (HOLD_DAYS, TARGET_PCT, TARGET_PCT, TARGET_PCT)),
     }
 
 

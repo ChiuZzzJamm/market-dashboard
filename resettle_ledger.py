@@ -78,6 +78,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--dry', action='store_true')
+    # 2026-12-17：口径升级（止盈 5%→7% + 涨停封板按涨停/炸板按 7%）要能把历史样本一起重算。
+    # 条目里冻结着旧 tgtPct，不动它 = 只有新样本按 7%，历史还是 5%（统计口径混两套）。
+    ap.add_argument('--tgt', type=float, default=None, help='统一改写 tgtPct（如 7）后再结算')
+    ap.add_argument('--stop-cap', type=float, default=None,
+                    help='止损距离上限%%（如 5）：stop=max(stop, buy*(1-cap))；只做敏感性试算，不加 --write 不落盘')
     a = ap.parse_args()
     if not (a.write or a.dry):
         ap.error('要么 --dry 要么 --write')
@@ -100,6 +105,15 @@ def main():
             miss.append(code)
             continue
         klc[code] = kl
+        if a.tgt is not None:
+            e['tgtPct'] = a.tgt
+        if a.stop_cap is not None:
+            _b = CP.buy_of(e, kl)
+            _st = float(e.get('stopPrice') or 0)
+            if _b and _st > 0:
+                _cap = round(_b['buy'] * (1 - a.stop_cap / 100.0), 2)
+                if _cap > _st:
+                    e['stopPrice'] = _cap
         old = dict(e.get('result') or {})
         new = CP.settle_one(e, kl)
         if new is None:
