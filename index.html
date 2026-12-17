@@ -6102,6 +6102,14 @@ function renderLedgerDiag(dg) {
   return h;
 }
 
+function plToggle(btn) {
+  var m = document.getElementById('pl-more');
+  if (!m) return;
+  var opening = m.style.display === 'none';
+  m.style.display = opening ? 'block' : 'none';
+  var n = btn.getAttribute('data-n') || '';
+  btn.textContent = opening ? '收起' : ('展开其余 ' + n + ' 条 ›');
+}
 function renderPolicyLedger() {
   var box = document.getElementById('policy-ledger');
   if (!box) return;
@@ -6117,7 +6125,7 @@ function renderPolicyLedger() {
       var head = '政策信号台账<span class="rb-stat" style="margin-left:10px">'
         + (settled.length ? ('已结算 ' + settled.length + ' 条 · 命中 ' + ok + ' 条（'
                             + Math.round(ok / settled.length * 100) + '%）') : '待次日结算') + '</span>';
-      var rows = items.slice(0, 12).map(function (x) {
+      function _plRow(x) {
         var st = x.settle;
         var _px = st && st.proxy ? '（' + st.proxy + '代理）' : '（' + (st ? st.date.slice(5) : '') + '·' + (st ? st.n : 0) + ' 板块）';
         var tag = st ? ('<b class="' + (st.hit ? 'up' : 'down') + '"' + (st.proxy ? ' title="' + esc(st.note || '') + '"' : '') + '>'
@@ -6128,8 +6136,14 @@ function renderPolicyLedger() {
           + '<div class="pl-b"><b>' + esc(x.tier || '—') + ' ' + esc(x.score == null ? '' : x.score) + '</b>'
           + '<span class="en-md">' + esc(x.cls || '') + '</span><div class="pl-t">' + esc(x.title || '') + '</div></div>'
           + '<div class="pl-s">' + tag + '</div></div>';
-      }).join('');
-      box.innerHTML = '<h2 class="td-h2">' + head + '</h2>' + rows
+      }
+      // 2026-12-17：默认只展示最新 5 条，其余隐藏；点「展开」再显示（内容不删）
+      var LIMIT = 5;
+      var topRows = items.slice(0, LIMIT).map(_plRow).join('');
+      var restN = Math.max(0, items.length - LIMIT);
+      var moreHtml = restN ? ('<div id="pl-more" style="display:none">' + items.slice(LIMIT).map(_plRow).join('') + '</div>'
+        + '<button type="button" class="cc-link" data-n="' + restN + '" onclick="plToggle(this)" style="margin-top:8px">展开其余 ' + restN + ' 条 ›</button>') : '';
+      box.innerHTML = '<h2 class="td-h2">' + head + '</h2>' + topRows + moreHtml
         + '<div class="en-md" style="margin-top:6px">结算口径：信号发布后下一个交易日的「点名板块平均涨幅」，>0 记命中；'
         + '点名板块不在当日行业表时按<b>上证指数代理</b>结算并标注，不与板块口径混算。'
         + '政策价值不在写得多漂亮，在资金第二天认不认。</div>';
