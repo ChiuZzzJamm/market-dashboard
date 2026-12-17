@@ -302,6 +302,14 @@ fi
 echo "🎯 补齐板块买点（entry_zone.py --write）..."
 "$PY" entry_zone.py --write || true
 
+# ---------- 2026-12-17：所有数据步写完后再生成一次瘦身数据 ----------
+# 事故：split 只在脚本开头跑过一次，而后续 enrich_policy / stock_concept / trend_state / news_theme /
+# ledger_doctor 等都会改 data.js —— 结果推送的 data.slim.js / data.pages.js 落后于 data.js。
+# 这里在审计前重跑一次（幂等、纯派生、不改 data.js），保证页面拿到的就是终态数据。
+echo "📦 重生成瘦身数据（数据步全部完成后）..."
+"$PY" split_web_data.py || { echo "❌ split_web_data.py 失败"; exit 1; }
+"$NODE" --check data.slim.js && "$NODE" --check data.pages.js
+
 # ---------- R100z53：审计闸门下沉（一次性覆盖五条自动化）----------
 # 背景（子代理对账 P0-1）：此前只有 19:30 / 周末两条 automation 的 prompt 里手写了
 # 「deploy 前先跑 audit_pipeline」，07:00 / 08:30 / 10:00 三条没有 → 那三条改完代码可以直接 push，
