@@ -114,10 +114,14 @@ import re, pathlib, time
 p = pathlib.Path("index.html")
 t = p.read_text(encoding="utf-8")
 ts = time.strftime("%Y%m%d%H%M")
-t2 = re.sub(r'(data\.js\?v=)\d+', r'\g<1>' + ts, t)
+t2 = re.sub(r'((?:data\.slim\.js|data\.js|klines\.js)\?v=)\d+', r'\g<1>' + ts, t)
 p.write_text(t2, encoding="utf-8")
 print("version stamp updated to", ts)
 PY
+
+# ---------- 生成网页瘦身数据（data.slim.js + klines.js）----------
+echo "📦 生成瘦身数据 data.slim.js + 异步 klines.js ..."
+"$PY" split_web_data.py || { echo "❌ split_web_data.py 失败"; exit 1; }
 
 # ---------- 校验 data.js 语法 ----------
 echo "🔍 校验 data.js 语法..."

@@ -9,7 +9,28 @@
 <title>每日市场看板 · A股 / 美股</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-<script src="data.js?v=202612171957"></script>
+<!-- 2026-12-17 用户「看板打不开」：data.js 14.5MB（gzip 4.25MB）首屏等不起。
+     首屏只加载瘦身版 data.slim.js（gzip 1.28MB），K 线 klines.js（gzip 2.97MB）延后异步加载并回填
+     window.DASHBOARD_DATA.stkKlines —— 弹窗读 K 线是调用时取值（stkGlobalKline），回填即生效。 -->
+<script src="data.slim.js?v=202612172115"></script>
+<script>
+(function () {
+  function loadK() {
+    var s = document.createElement('script');
+    s.src = 'klines.js?v=202612172115';
+    s.async = true;
+    s.onload = function () {
+      try {
+        var D = window.DASHBOARD_DATA || {};
+        if (!D.stkKlines) D.stkKlines = window.__STK_KLINES__ || {};
+      } catch (e) {}
+    };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') setTimeout(loadK, 60);
+  else window.addEventListener('load', function () { setTimeout(loadK, 250); });
+})();
+</script>
 <style>
   /* ===== 雾霾蓝主题（ins 风） ===== */
   :root {
