@@ -164,6 +164,7 @@ MAX_WASH_DAYS = 4        # S6 T 日距今最多 4 个交易日（洗盘 ≤3 日
 LOW_TOL = 0.98           # S7 破位容忍 2%
 MA5_TOL = 0.97           # S8 站稳容忍 3%
 TARGET_PCT = 7.0         # 卖点 +7%（2026-12-17 用户：反包按 7% 止盈；涨停封板则按涨停价算，见 settle_one）
+TRADE_COST_PCT = 0.20    # 双边交易成本估算：佣金~0.05% + 卖出印花税0.05% + 过户费 + 滑点~0.1%（净收益口径用）
 STOP_PCT_FALLBACK = -3.0  # 止损兜底（无 T 日最低价时）
 # R100z365（2026-11-20 23:37 交易员复核）：10 日 → **5 日**。
 # 台账同一样本按持有期复算（+5% 止盈、结构止损）：
@@ -749,8 +750,11 @@ def settle_one(e, kl):
     ⚠️ 最早卖点 = **买入日的下一个交易日**（R100z299）：原循环从 `idx+1`（买入当天）开始判止盈，
     等于「早盘买入、当天盘中冲高卖出」——A 股 T+1 交割下这笔卖单不存在。实测 2026-11-03
     就是这么把陈学长放宽池算成 14 笔 92.9%、均 +4.25%（几乎全是「当天摸到 +5%」）。
-      · 止盈：**盘中最高** ≥ +tgtPct% → 赢（可挂单，按 +tgtPct% 计）
+      · 止盈：**盘中最高** ≥ +tgtPct% → 赢（可挂单，按 +tgtPct% 计）；可卖日涨停封板按涨停价、
+        炸板且收盘盈利不足止盈线按止盈线计
       · 止损：**收盘**跌破止损价 → 亏（按当日收盘价计）
+      · 买入日开盘即涨停（开盘价不可成交）→ notExecuted，不进胜负分母
+      · ⚠️ 买入日**封板**不是卖点：T+1 不可卖，继续持有到 idx+2 起再判（2026-12-17b 修正）
         ⚠️ 为什么止损看收盘、止盈看盘中：这是实盘可执行的不对称——
         止盈能挂单，止损只有收盘才确认破位（两个池的形态判定也都是收盘口径，
         盘中最低价破位就出局等于用噪音选股，会把两边胜率一起压低）。
@@ -794,18 +798,20 @@ def settle_one(e, kl):
         pc = float(kl[j - 1].get("close") or 0)
         return round(pc * (1 + _lim_ratio / 100.0), 2) if pc > 0 else 0.0
 
+    # 2026-12-17b（T+1 修正）：买入日开盘即涨停 → 这个开盘价**不可成交**（竞价涨停/一字板买不到），
+    # 按纪律记 notExecuted（不进胜负分母），不能虚构一笔「按涨停价买入」的成交。
+    _lim1 = _lim_of(idx + 1)
+    if _lim1 > 0 and buy >= _lim1 - 0.006:
+        return {"status": "settled", "result": "notExecuted", "skipReason": "limitOpen",
+                "exitDay": days[idx + 1],
+                "buyDay": days[idx + 1], "exitPrice": round(buy, 2), "buyPrice": round(buy, 2),
+                "retPct": 0.0,
+                "note": "买入日开盘即涨停（%.2f），开盘价不可成交 → 按纪律不进场" % buy}
     # 2026-12-17 用户：「如果当天涨停不炸板那就按涨停算，如果炸板且炸板后盈利低于 7% 按 7% 算」。
-    # 买入日（idx+1，T+1 不能卖）也要看：当日封板 → 这笔单子已经赚到涨停，按涨停价记（不是 7%）。
-    if len(kl) > idx + 1:
-        _lim1 = _lim_of(idx + 1)
-        _c1 = float(kl[idx + 1].get("close") or 0)
-        _h1 = float(kl[idx + 1].get("high") or 0)
-        if _lim1 > 0 and abs(_c1 - _lim1) < 0.006 and _h1 >= _lim1 - 0.006:
-            _r1 = (_lim1 - buy) / buy * 100
-            return {"status": "settled", "result": ("win" if _r1 > 0 else "loss"), "exitDay": days[idx + 1],
-                    "buyDay": days[idx + 1], "exitPrice": round(_lim1, 2), "buyPrice": round(buy, 2),
-                    "retPct": round((_lim1 - buy) / buy * 100, 2),
-                    "note": "买入日涨停封板（不炸板）→ 按涨停价 %.2f 结算" % _lim1}
+    # ⚠️ 只适用于**可卖日**（idx+2 起，T+1 交割）。买入日（idx+1）封板不能当天卖：
+    #   早先这里把买入日封板直接按涨停价结算（exitDay==buyDay），等于 T+0 卖出 + 白送一个涨停，
+    #   46 笔虚增 +358 个点、把整张表从负均值抬成正均值。现在买入日封板只表示继续持有，
+    #   真正卖出从下一个交易日起按下面循环的同一套规则判。
     # R100z299：买入日 = idx+1，最早能卖的是 idx+2（T+1 交割）。原从 idx+1 起判，
     # 「当天开盘买、当天盘中触 +5% 卖」是卖不出去的；止损同理——买入当天收盘破位也只能次日再走。
     # 窗口同步后移一天，保证「持 holdDays 个交易日」的语义不变（原先实际只持了 holdDays-1 天）。
@@ -880,7 +886,8 @@ def pool_stats(entries):
     if not done:
         return {"n": 0, "win": 0, "loss": 0, "expired": 0, "skip": skip,
                 "noStop": nostop, "legacyN": len(legacy), "winRate": None,
-                "avgRet": None, "avgWin": None, "avgLoss": None, "odds": None}
+                "avgRet": None, "avgRetNet": None, "avgWin": None, "avgLoss": None,
+                "odds": None, "profitFactor": None}
     rets = [float((e["result"] or {}).get("retPct") or 0) for e in done]
     win = sum(1 for e in done if (e["result"] or {}).get("result") == "win")
     loss = sum(1 for e in done if (e["result"] or {}).get("result") == "loss")
@@ -890,14 +897,18 @@ def pool_stats(entries):
     avg_win = round(sum(wl) / len(wl), 2) if wl else None
     avg_loss = round(sum(ll) / len(ll), 2) if ll else None
     odds = round(abs(avg_win / avg_loss), 2) if (avg_win and avg_loss) else None
+    gross_win = sum(r for r in rets if r > 0)
+    gross_loss = abs(sum(r for r in rets if r < 0))
     return {
         "n": len(done), "win": win, "loss": loss, "expired": exp, "skip": skip,
         "noStop": nostop, "legacyN": len(legacy),
         "winRate": round(win / len(done) * 100, 1),
         "avgRet": round(sum(rets) / len(rets), 2),
+        "avgRetNet": round(sum(rets) / len(rets) - TRADE_COST_PCT, 2),
         "avgWin": avg_win,
         "avgLoss": avg_loss,
         "odds": odds,
+        "profitFactor": round(gross_win / gross_loss, 2) if gross_loss > 0 else None,
     }
 
 
@@ -1221,13 +1232,14 @@ def _skip_row(e, r, kl_cache):
            "poolZh": POOL_ZH.get(str(e.get("pool") or ""), str(e.get("pool") or "") or "—"),
            "buyDay": buy_day, "openPx": open_px, "stopPx": stop_px,
            "legacy": (e.get("ruleFrom") or "legacy") != RULE_FROZEN_AT,
+           "skipReason": str(r.get("skipReason") or ("stop" if stop_px and open_px else "")),
            "gapPct": None, "afterPct": None, "afterDay": "", "afterN": 0,
            "note": str(r.get("note") or "")}
     try:
-        if open_px and stop_px:
+        if open_px and stop_px and out["skipReason"] != "limitOpen":
             out["gapPct"] = round((float(open_px) / float(stop_px) - 1) * 100, 2)
-    except (TypeError, ValueError):
-        pass
+    except (TypeError, ValueError) as exc:
+        print("[warn] skip_row gapPct %s: %s" % (code, exc), file=sys.stderr)
     kl = (kl_cache or {}).get(code) or []
     idx = next((i for i, b in enumerate(kl)
                 if str((b or {}).get("day") or "")[:10] == buy_day), -1)
@@ -1421,40 +1433,48 @@ def perf_of(rows):
     for r in cur:
         bybuy.setdefault(str(r["buyDay"]), []).append(r)
     days = sorted({str(r["buyDay"]) for r in cur} | {str(r["exitDay"]) for r in cur})
-    cash, pos, curve = 100.0, [], []
-    for d in days:
-        still = []
-        for ed, amt, ret in pos:
-            if ed <= d:
-                cash += amt * (1 + ret / 100.0)
-            else:
-                still.append((ed, amt, ret))
-        pos = still
-        picks = bybuy.get(d) or []
-        if picks and cash > 1:
-            per = cash / len(picks)
-            seen = set()
-            for r in picks:
-                # 同一只票同日只买一次（台账里同码多池会各记一条）
-                code = str(r.get("code") or "")
-                if code and code in seen:
-                    continue
-                seen.add(code)
-                pos.append((str(r["exitDay"]), per, float(r["retPct"] or 0)))
-            cash = 0.0
-        curve.append({"day": d, "equity": round(cash + sum(a for _, a, _ in pos), 2)})
-    tail = sum(a * (1 + ret / 100.0) for _, a, ret in pos)
-    final = cash + tail
+
+    def _run(cost_pct):
+        cash, pos, curve = 100.0, [], []
+        for d in days:
+            still = []
+            for ed, amt, ret in pos:
+                if ed <= d:
+                    cash += amt * (1 + (ret - cost_pct) / 100.0)
+                else:
+                    still.append((ed, amt, ret))
+            pos = still
+            picks = bybuy.get(d) or []
+            if picks and cash > 1:
+                per = cash / len(picks)
+                seen = set()
+                for r in picks:
+                    # 同一只票同日只买一次（台账里同码多池会各记一条）
+                    code = str(r.get("code") or "")
+                    if code and code in seen:
+                        continue
+                    seen.add(code)
+                    pos.append((str(r["exitDay"]), per, float(r["retPct"] or 0)))
+                cash = 0.0
+            curve.append({"day": d, "equity": round(cash + sum(a for _, a, _ in pos), 2)})
+        tail = sum(a * (1 + (ret - cost_pct) / 100.0) for _, a, ret in pos)
+        return round(cash + tail - 100.0, 2), curve[-12:]
+
+    gross_cum, _ = _run(0.0)
+    net_cum, curve = _run(TRADE_COST_PCT)
     rets = [float(r["retPct"] or 0) for r in cur]
     return {
         "n": len(cur), "startDay": days[0], "endDay": days[-1],
         "buyDays": len(bybuy), "totalDays": len(days),
         "avgPct": round(sum(rets) / len(rets), 2),
-        "cumPct": round(final - 100.0, 2),
+        "avgPctNet": round(sum(rets) / len(rets) - TRADE_COST_PCT, 2),
+        "cumPct": gross_cum,
+        "netCumPct": net_cum,
+        "costPct": TRADE_COST_PCT,
         "bestPct": round(max(rets), 2), "worstPct": round(min(rets), 2),
         "winRate": round(100.0 * sum(1 for x in rets if x > 0) / len(rets), 1),
-        "curve": curve[-12:],
-        "model": "满仓等权滚动（每天把可用资金平分给当天新票，卖出回笼；不扣手续费）",
+        "curve": curve,
+        "model": "满仓等权滚动（每天把可用资金平分给当天新票，卖出回笼；曲线/累计为已扣双边成本 %.2f%% 的净口径）" % TRADE_COST_PCT,
     }
 
 
@@ -1585,7 +1605,7 @@ def build_track(ledger, just_settled=0, compare=None, today=None):
                      if (e.get("result") or {}).get("status") != "settled"),
         "justSettled": just_settled,
         "legacyN": (compare or {}).get("legacyN", 0),
-        "settleRule": ("买价=确认日（数据日）次一交易日开盘；最早卖点=买入日次一交易日（T+1 交割）；"
+        "settleRule": ("买价=确认日（数据日）次一交易日开盘（开盘即涨停不可成交→不计样本）；最早卖点=买入日次一交易日（T+1 交割）；"
                        "窗口 %d 个交易日；"
                        "止盈：盘中触 +%.1f%% 算（可挂单）；涨停封板不炸板按涨停价算；"
                        "炸板且炸板后盈利低于 %.1f%% 按 %.1f%% 算；止损按收盘跌破止损位算（盘中不算），"

@@ -35,7 +35,7 @@ import check_duanban as CD                                      # noqa: E402
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_JS = os.path.join(ROOT, 'data.js')
 LEDGER = os.path.join(ROOT, 'chen_ledger.json')
-VER = 'R100z299'
+VER = 'R100z299+t1fix'
 
 
 def load_datajs_k():

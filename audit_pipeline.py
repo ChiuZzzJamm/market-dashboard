@@ -251,6 +251,13 @@ EMPTY_WHITELIST = [
      "即空数组（实测 11-17：both=0 / chenOnly=1 / duanbanOnly=2 / done=1，那天确实没有双池票）。"
      "前端**不渲染**这三组（只有 G66 拿 `today.done` 与池内 pct≥9.8 对账），"
      "所以空数组不会在页面上印出空块；三个非 done 组由 G66 的同一份 today 结构保证同步生成"),
+    (r"chenPool\.success$",
+     "pool_success 只在当日有 ≥+7% 已兑现标的时写入 success；空数组＝当天没有兑现的（常态）。"
+     "前端 chenPoolBlock / done() 都按长度判断渲染，空值不显示"),
+    (r"ashare\.counterScore\.(byKind|items)$",
+     "counter_check 当日无触发样本（n=0, small=true）时 byKind/items 为空数组，note 已写明；"
+     "前端 counterScoreHtml 按 n/small 判空并显示说明，不渲染空表"),
+
 ]
 
 DATA_KEYS_REQUIRED = [
@@ -5543,6 +5550,16 @@ def g68_pending_detail(r):
             ap = x.get("afterPct")
             if ap is not None and not isinstance(ap, (int, float)):
                 sbad.append("%s afterPct 非数非 null" % x.get("code"))
+            if x.get("skipReason") == "limitOpen":
+                # 2026-12-17：还有一类「没进场」是买入日开盘即涨停、开盘价不可成交
+                #（T+1 修正后从伪成交里拆出来的）；这类不看 stopPx，只要求 openPx 是正数。
+                try:
+                    op = float(x["openPx"])
+                    if op <= 0:
+                        sbad.append("%s 涨停开盘价非正数" % x.get("code"))
+                except (KeyError, TypeError, ValueError):
+                    sbad.append("%s 涨停开盘价缺失" % x.get("code"))
+                continue
             try:
                 op, st = float(x["openPx"]), float(x["stopPx"])
                 if op <= 0 or st <= 0:

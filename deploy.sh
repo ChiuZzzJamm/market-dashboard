@@ -114,18 +114,21 @@ import re, pathlib, time
 p = pathlib.Path("index.html")
 t = p.read_text(encoding="utf-8")
 ts = time.strftime("%Y%m%d%H%M")
-t2 = re.sub(r'((?:data\.slim\.js|data\.js|klines\.js|news\.js)\?v=)\d+', r'\g<1>' + ts, t)
+t2 = re.sub(r'((?:data\.slim\.js|data\.pages\.js|data\.js|klines\.js|news\.js)\?v=)\d+', r'\g<1>' + ts, t)
+t2 = re.sub(r"(window\.__ASSET_V__=')\d+(')", r'\g<1>' + ts + r'\g<2>', t2)
 p.write_text(t2, encoding="utf-8")
 print("version stamp updated to", ts)
 PY
 
-# ---------- 生成网页瘦身数据（data.slim.js + klines.js）----------
-echo "📦 生成瘦身数据 data.slim.js + 异步 klines.js ..."
+# ---------- 生成网页瘦身数据（data.slim.js + data.pages.js + 分片）----------
+echo "📦 生成瘦身数据 data.slim.js + data.pages.js + K线/消息分片 ..."
 "$PY" split_web_data.py || { echo "❌ split_web_data.py 失败"; exit 1; }
 
 # ---------- 校验 data.js 语法 ----------
 echo "🔍 校验 data.js 语法..."
 "$NODE" --check data.js
+"$NODE" --check data.slim.js
+"$NODE" --check data.pages.js
 
 # ---------- R100z205：index.html 内联 JS 语法闸门（**阻断**）----------
 # 背景（2026-10-25）：此前只校验 data.js。而白屏有两种坏法——data.js 语法坏（已拦）、
@@ -409,10 +412,10 @@ fi
 #   ③ 失败原因按探测分流：认证失败 / 连接被 reset / 其它，不再一律甩「公钥」。
 SUCCESS() {
     # ---------- 刷新 jsDelivr 缓存（页面数据主源走 CDN，见 index.html 顶部注释）----------
-for _f in data.slim.js klines.js news.js index.html; do
+for _f in data.slim.js data.pages.js intraday_web.json index.html; do
     curl -sS --max-time 15 "https://purge.jsdelivr.net/gh/ChiuZzzJamm/market-dashboard@main/$_f" >/dev/null 2>&1 || true
 done
-echo "🔄 已请求刷新 jsDelivr 边缘缓存（data.slim.js / klines.js / index.html）"
+echo "🔄 已请求刷新 jsDelivr 边缘缓存（data.slim.js / data.pages.js / intraday_web.json / index.html）"
 
 echo "✅ 推送成功！GitHub Pages 将在 1-2 分钟内自动部署。"
     echo "   公开访问地址: https://chiuzzzjamm.github.io/market-dashboard"
