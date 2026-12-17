@@ -9,6 +9,9 @@
 本脚本产出：
   data.slim.js  = window.DASHBOARD_DATA = {...}（去掉 stkKlines）
   klines.js     = window.__STK_KLINES__ = {...}（前端异步加载后回填 D.stkKlines）
+  news.js       = window.__STOCK_NEWS__ = {...}（同上回填 D.stockNews —— 只在个股弹窗读，不在首屏）
+
+2026-12-17 二次：stockNews 2.73MB（gzip 0.80MB）也从首屏挪走 —— slim 从 gzip 1.28MB 降到 ~0.48MB。
 """
 import json
 import os
@@ -21,6 +24,7 @@ def main():
     body = raw.split("=", 1)[1].rstrip().rstrip(";")
     D = json.loads(body)
     kl = D.pop("stkKlines", {}) or {}
+    nw = D.pop("stockNews", {}) or {}
     slim = ("window.DASHBOARD_DATA = "
             + json.dumps(D, ensure_ascii=False, separators=(",", ":")) + ";\n")
     klines = ("window.__STK_KLINES__ = "
@@ -29,8 +33,13 @@ def main():
         f.write(slim)
     with open(os.path.join(HERE, "klines.js"), "w", encoding="utf-8") as f:
         f.write(klines)
-    print("[split] data.slim.js %.2fMB / klines.js %.2fMB (%d 只)"
-          % (len(slim.encode()) / 1e6, len(klines.encode()) / 1e6, len(kl)))
+    news = ("window.__STOCK_NEWS__ = "
+            + json.dumps(nw, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    with open(os.path.join(HERE, "news.js"), "w", encoding="utf-8") as f:
+        f.write(news)
+    print("[split] data.slim.js %.2fMB / klines.js %.2fMB (%d 只) / news.js %.2fMB (%d 只)"
+          % (len(slim.encode()) / 1e6, len(klines.encode()) / 1e6, len(kl),
+             len(news.encode()) / 1e6, len(nw)))
 
 
 if __name__ == "__main__":

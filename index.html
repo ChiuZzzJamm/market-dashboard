@@ -9,34 +9,36 @@
 <title>每日市场看板 · A股 / 美股</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-<!-- 2026-12-17 用户「看板打不开」：data.js 14.5MB（gzip 4.25MB）首屏等不起；且实测 GitHub Pages
-     跨境只有 3~6KB/s、jsDelivr 约 570KB/s（快 ~100 倍）。所以主源走 jsDelivr，失败自动回落本地同源。
-     瘦身：首屏只加载 data.slim.js（去掉 stkKlines，gzip 1.28MB）；K 线 klines.js（gzip 2.97MB）延后异步回填
-     window.DASHBOARD_DATA.stkKlines —— 弹窗 K 线是调用时取 stkGlobalKline，回填即生效。 -->
-<script src="https://cdn.jsdelivr.net/gh/ChiuZzzJamm/market-dashboard@main/data.slim.js"></script>
-<script>
-if (!window.DASHBOARD_DATA) {
-  document.write('<script src="data.slim.js?v=202612172126"><\/script>');
-}
-</script>
+<!-- 2026-12-17 二次修复：第一次把数据源切去 jsDelivr 反而更糟——用户那 5 分钟白屏实测是
+     jsDelivr 的请求挂起（不报错也不完成），document.write 兜底永远等不到 onerror。
+     事实：用户能拿到本页 HTML（548KB）→ GitHub Pages 同源可达；所以改为**同源加载**，不再依赖任何外站。
+     首屏只加载瘦身 data.slim.js（gzip 0.52MB —— 原 data.js gzip 4.25MB）；
+     个股弹窗才用到的两份数据延后异步回填：news.js（消息库 0.76MB）→ klines.js（K线 3.0MB，放最后）。 -->
+<script src="data.slim.js?v=202612172138"></script>
 <script>
 (function () {
-  function loadK(src, fallback) {
+  function loadScript(src, onload) {
     var s = document.createElement('script');
     s.src = src;
     s.async = true;
-    s.onload = function () {
-      try {
-        var D = window.DASHBOARD_DATA || {};
-        if (!D.stkKlines) D.stkKlines = window.__STK_KLINES__ || {};
-      } catch (e) {}
-    };
-    s.onerror = function () { if (fallback) loadK(fallback, null); };
+    s.onload = onload || null;
     document.head.appendChild(s);
   }
   function kick() {
-    loadK('https://cdn.jsdelivr.net/gh/ChiuZzzJamm/market-dashboard@main/klines.js',
-          'klines.js?v=202612172126');
+    loadScript('news.js?v=202612172138', function () {
+      try {
+        var D = window.DASHBOARD_DATA || {};
+        if (!D.stockNews) D.stockNews = window.__STOCK_NEWS__ || {};
+        // 卡片上的利好/利空徽章（stkSentiment）会读 stockNews；首屏渲染时它还没到 → 回填后重渲染一次。
+        if (typeof render === 'function' && typeof currentMarket !== 'undefined') render(currentMarket);
+      } catch (e) {}
+      loadScript('klines.js?v=202612172138', function () {
+        try {
+          var D2 = window.DASHBOARD_DATA || {};
+          if (!D2.stkKlines) D2.stkKlines = window.__STK_KLINES__ || {};
+        } catch (e) {}
+      });
+    });
   }
   if (document.readyState === 'complete') setTimeout(kick, 60);
   else window.addEventListener('load', function () { setTimeout(kick, 250); });

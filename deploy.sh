@@ -114,7 +114,7 @@ import re, pathlib, time
 p = pathlib.Path("index.html")
 t = p.read_text(encoding="utf-8")
 ts = time.strftime("%Y%m%d%H%M")
-t2 = re.sub(r'((?:data\.slim\.js|data\.js|klines\.js)\?v=)\d+', r'\g<1>' + ts, t)
+t2 = re.sub(r'((?:data\.slim\.js|data\.js|klines\.js|news\.js)\?v=)\d+', r'\g<1>' + ts, t)
 p.write_text(t2, encoding="utf-8")
 print("version stamp updated to", ts)
 PY
@@ -409,7 +409,7 @@ fi
 #   ③ 失败原因按探测分流：认证失败 / 连接被 reset / 其它，不再一律甩「公钥」。
 SUCCESS() {
     # ---------- 刷新 jsDelivr 缓存（页面数据主源走 CDN，见 index.html 顶部注释）----------
-for _f in data.slim.js klines.js index.html; do
+for _f in data.slim.js klines.js news.js index.html; do
     curl -sS --max-time 15 "https://purge.jsdelivr.net/gh/ChiuZzzJamm/market-dashboard@main/$_f" >/dev/null 2>&1 || true
 done
 echo "🔄 已请求刷新 jsDelivr 边缘缓存（data.slim.js / klines.js / index.html）"
