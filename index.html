@@ -8,13 +8,33 @@
 <meta http-equiv="Expires" content="0">
 <title>每日市场看板 · A股 / 美股</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>">
-<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<!-- 2026-12-17：echarts 原来同步走 cdn.jsdelivr.net；该域名在部分国内网络会挂起（不报错不返回），
+     同步脚本一挂就把整页解析卡死（白屏 5 分钟）。改成异步 + 国内可达 CDN 依次回退；图表只在弹窗用，晚到无妨。 -->
+<script>
+(function () {
+  var urls = [
+    'https://cdn.bootcdn.net/ajax/libs/echarts/5.5.0/echarts.min.js',
+    'https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js',
+    'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js'
+  ];
+  function tryLoad(i) {
+    if (i >= urls.length) return;
+    var s = document.createElement('script');
+    s.src = urls[i];
+    s.async = true;
+    s.onload = function () {};
+    s.onerror = function () { tryLoad(i + 1); };
+    document.head.appendChild(s);
+  }
+  tryLoad(0);
+})();
+</script>
 <!-- 2026-12-17 二次修复：第一次把数据源切去 jsDelivr 反而更糟——用户那 5 分钟白屏实测是
      jsDelivr 的请求挂起（不报错也不完成），document.write 兜底永远等不到 onerror。
      事实：用户能拿到本页 HTML（548KB）→ GitHub Pages 同源可达；所以改为**同源加载**，不再依赖任何外站。
      首屏只加载瘦身 data.slim.js（gzip 0.52MB —— 原 data.js gzip 4.25MB）；
      个股弹窗才用到的两份数据延后异步回填：news.js（消息库 0.76MB）→ klines.js（K线 3.0MB，放最后）。 -->
-<script src="data.slim.js?v=202612172138"></script>
+<script src="data.slim.js?v=202612172146"></script>
 <script>
 (function () {
   function loadScript(src, onload) {
@@ -25,14 +45,14 @@
     document.head.appendChild(s);
   }
   function kick() {
-    loadScript('news.js?v=202612172138', function () {
+    loadScript('news.js?v=202612172146', function () {
       try {
         var D = window.DASHBOARD_DATA || {};
         if (!D.stockNews) D.stockNews = window.__STOCK_NEWS__ || {};
         // 卡片上的利好/利空徽章（stkSentiment）会读 stockNews；首屏渲染时它还没到 → 回填后重渲染一次。
         if (typeof render === 'function' && typeof currentMarket !== 'undefined') render(currentMarket);
       } catch (e) {}
-      loadScript('klines.js?v=202612172138', function () {
+      loadScript('klines.js?v=202612172146', function () {
         try {
           var D2 = window.DASHBOARD_DATA || {};
           if (!D2.stkKlines) D2.stkKlines = window.__STK_KLINES__ || {};
