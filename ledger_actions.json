@@ -404,7 +404,29 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "d2a91056c3",
+   "module": "all",
+   "modules": [
+    "duanban_confirmed",
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "服装家纺",
+   "kind": "prefer",
+   "rule": "板块 = 服装家纺 在 2 个池里都偏强（切片 64%~75% vs 整体 39%）→ 建议优先",
+   "evidence": {
+    "delta": 0.305,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-17 20:00",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-17 10:09"
+ "updatedAt": "2026-12-17 20:00"
 }
