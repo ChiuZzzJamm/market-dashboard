@@ -2476,6 +2476,10 @@ def _finalize_extras(entries, D, market_day=None):
     for e in entries:
         e['notices'] = _nt.get(str(e.get('code'))) or []
     pre_batch(entries, _pre_ctx(D, market_day or market_last_day(D)))
+    # 板块当日涨幅必须在 build_story（tag_entries）之前补齐：否则底稿先按 bpt=None
+    # 写出「当日无板块指数披露」，fill_quote_cols 随后才填 boardPctToday，story 与字段自相矛盾。
+    for e in entries:
+        fill_quote_cols(e)
     out = []
     for e in tag_entries(entries, D):
         fill_quote_cols(e)
