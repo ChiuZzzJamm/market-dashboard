@@ -1,11 +1,11 @@
 {
  "asOf": "2026-12-18",
  "weights": {
-  "duanban_watching": 0.117,
-  "breakoutPool": 0.232,
-  "harmonic": 0.346,
-  "duanban": 0.066,
-  "ai": 0.239
+  "breakoutPool": 0.248,
+  "ai": 0.235,
+  "duanban_watching": 0.103,
+  "harmonic": 0.359,
+  "duanban": 0.055
  },
- "why": "低于警戒线的模块按缺口降权（下限 50%），单次位移 0.010 ≤ 上限 0.10"
+ "why": "低于警戒线的模块按缺口降权（下限 50%），单次位移 0.012 ≤ 上限 0.10"
 }

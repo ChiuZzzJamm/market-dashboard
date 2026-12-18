@@ -152385,59 +152385,3735 @@
      "_done": true
     }
    }
+  ],
+  "2026-12-18": [
+   {
+    "code": "000021",
+    "name": "深科技",
+    "sector": "电子信息",
+    "stop": 23.57,
+    "stopSrc": "harmonic",
+    "lastClose": 25.09,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000423",
+    "name": "东阿阿胶",
+    "sector": "生物制药",
+    "stop": 43.56,
+    "stopSrc": "harmonic",
+    "lastClose": 53.43,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000603",
+    "name": "盛达资源",
+    "sector": "有色金属",
+    "stop": 20.69,
+    "stopSrc": "harmonic",
+    "lastClose": 28.01,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000668",
+    "name": "荣丰控股",
+    "sector": "房地产",
+    "stop": 10.6,
+    "stopSrc": "harmonic",
+    "lastClose": 15.54,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000812",
+    "name": "陕西金叶",
+    "sector": "包装印刷",
+    "stop": 3.05,
+    "stopSrc": "harmonic",
+    "lastClose": 3.9,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-23",
+     "hitLow": 3.03,
+     "daysToHit": 38,
+     "after5Pct": -15.9,
+     "rebound5Pct": 8.25,
+     "maxDD5Pct": -22.31,
+     "p5Pct": -4.62,
+     "_done": true
+    }
+   },
+   {
+    "code": "000823",
+    "name": "超声电子",
+    "sector": "元件",
+    "stop": 13.81,
+    "stopSrc": "harmonic",
+    "lastClose": 20.1,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000886",
+    "name": "海南高速",
+    "sector": "公路铁路运输",
+    "stop": 3.45,
+    "stopSrc": "harmonic",
+    "lastClose": 4.08,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": -1.23,
+     "_done": true
+    }
+   },
+   {
+    "code": "000993",
+    "name": "闽东电力",
+    "sector": "电力",
+    "stop": 8.85,
+    "stopSrc": "harmonic",
+    "lastClose": 12.87,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001382",
+    "name": "新亚电缆",
+    "sector": "电网设备",
+    "stop": 11.81,
+    "stopSrc": "harmonic",
+    "lastClose": 15.4,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002001",
+    "name": "新 和 成",
+    "sector": "生物制药",
+    "stop": 23.33,
+    "stopSrc": "harmonic",
+    "lastClose": 25.79,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002015",
+    "name": "协鑫能科",
+    "sector": "化纤行业",
+    "stop": 8.55,
+    "stopSrc": "harmonic",
+    "lastClose": 9.37,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002119",
+    "name": "康强电子",
+    "sector": "电子器件",
+    "stop": 18.63,
+    "stopSrc": "harmonic",
+    "lastClose": 21.92,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002213",
+    "name": "大为股份",
+    "sector": "汽车制造",
+    "stop": 17.94,
+    "stopSrc": "harmonic",
+    "lastClose": 22.18,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002281",
+    "name": "光迅科技",
+    "sector": "电子信息",
+    "stop": 88.01,
+    "stopSrc": "harmonic",
+    "lastClose": 102.18,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002320",
+    "name": "海峡股份",
+    "sector": "港口航运",
+    "stop": 4.71,
+    "stopSrc": "harmonic",
+    "lastClose": 5.69,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002739",
+    "name": "儒意电影",
+    "sector": "传媒娱乐",
+    "stop": 9.08,
+    "stopSrc": "harmonic",
+    "lastClose": 9.55,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600048",
+    "name": "保利发展",
+    "sector": "房地产",
+    "stop": 4.71,
+    "stopSrc": "harmonic",
+    "lastClose": 5.41,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": 0.92,
+     "_done": true
+    }
+   },
+   {
+    "code": "600114",
+    "name": "东睦股份",
+    "sector": "通用设备",
+    "stop": 18.43,
+    "stopSrc": "harmonic",
+    "lastClose": 22.77,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600371",
+    "name": "万向德农",
+    "sector": "农林牧渔",
+    "stop": 9.9,
+    "stopSrc": "harmonic",
+    "lastClose": 11.41,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600406",
+    "name": "国电南瑞",
+    "sector": "电网设备",
+    "stop": 21.36,
+    "stopSrc": "harmonic",
+    "lastClose": 25.09,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600795",
+    "name": "国电电力",
+    "sector": "电力行业",
+    "stop": 5.07,
+    "stopSrc": "harmonic",
+    "lastClose": 5.34,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-22",
+     "hitLow": 5.01,
+     "daysToHit": 11,
+     "after5Pct": 0.75,
+     "rebound5Pct": 7.39,
+     "maxDD5Pct": -8.24,
+     "p5Pct": 1.31,
+     "_done": true
+    }
+   },
+   {
+    "code": "600809",
+    "name": "山西汾酒",
+    "sector": "酿酒行业",
+    "stop": 138.08,
+    "stopSrc": "harmonic",
+    "lastClose": 149.0,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600886",
+    "name": "国投电力",
+    "sector": "电力行业",
+    "stop": 15.18,
+    "stopSrc": "harmonic",
+    "lastClose": 15.81,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": -1.01,
+     "_done": true
+    }
+   },
+   {
+    "code": "600998",
+    "name": "九州通",
+    "sector": "商业百货",
+    "stop": 4.82,
+    "stopSrc": "harmonic",
+    "lastClose": 5.06,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-23",
+     "hitLow": 4.8,
+     "daysToHit": 11,
+     "after5Pct": 3.16,
+     "rebound5Pct": 8.75,
+     "maxDD5Pct": -5.14,
+     "p5Pct": -0.79,
+     "_done": true
+    }
+   },
+   {
+    "code": "601006",
+    "name": "大秦铁路",
+    "sector": "交通运输",
+    "stop": 4.6,
+    "stopSrc": "harmonic",
+    "lastClose": 4.73,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": 0.0,
+     "_done": true
+    }
+   },
+   {
+    "code": "603036",
+    "name": "如通股份",
+    "sector": "冶金矿采化工设备",
+    "stop": 10.97,
+    "stopSrc": "harmonic",
+    "lastClose": 13.47,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603108",
+    "name": "润达医疗",
+    "sector": "医药商业",
+    "stop": 6.9,
+    "stopSrc": "harmonic",
+    "lastClose": 7.32,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603127",
+    "name": "昭衍新药",
+    "sector": "医疗服务",
+    "stop": 34.53,
+    "stopSrc": "harmonic",
+    "lastClose": 37.73,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603220",
+    "name": "中贝通信",
+    "sector": "通信配套服务",
+    "stop": 14.03,
+    "stopSrc": "harmonic",
+    "lastClose": 15.11,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603266",
+    "name": "天龙股份",
+    "sector": "汽车零部件",
+    "stop": 12.17,
+    "stopSrc": "harmonic",
+    "lastClose": 16.26,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603296",
+    "name": "华勤技术",
+    "sector": "",
+    "stop": 61.33,
+    "stopSrc": "harmonic",
+    "lastClose": 68.85,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603890",
+    "name": "春秋电子",
+    "sector": "消费电子",
+    "stop": 9.32,
+    "stopSrc": "harmonic",
+    "lastClose": 12.36,
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000895",
+    "name": "双汇发展",
+    "sector": "食品加工制造",
+    "stop": 26.02,
+    "stopSrc": "ai-exit",
+    "lastClose": 26.82,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000975",
+    "name": "山金国际",
+    "sector": "贵金属",
+    "stop": 25.66,
+    "stopSrc": "ai-exit",
+    "lastClose": 26.45,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "001232",
+    "name": "嘉立创",
+    "sector": "元件",
+    "stop": 174.74,
+    "stopSrc": "ai-exit",
+    "lastClose": 192.7,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "001337",
+    "name": "四川黄金",
+    "sector": "贵金属",
+    "stop": 35.79,
+    "stopSrc": "ai-exit",
+    "lastClose": 36.9,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002045",
+    "name": "国光电器",
+    "sector": "消费电子",
+    "stop": 11.87,
+    "stopSrc": "ai-exit",
+    "lastClose": 12.24,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002077",
+    "name": "大港股份",
+    "sector": "半导体",
+    "stop": 12.95,
+    "stopSrc": "ai-exit",
+    "lastClose": 14.22,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002079",
+    "name": "苏州固锝",
+    "sector": "半导体",
+    "stop": 7.0,
+    "stopSrc": "ai-exit",
+    "lastClose": 7.22,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002129",
+    "name": "TCL中环",
+    "sector": "光伏设备",
+    "stop": 7.68,
+    "stopSrc": "ai-exit",
+    "lastClose": 7.92,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002138",
+    "name": "顺络电子",
+    "sector": "消费电子",
+    "stop": 35.62,
+    "stopSrc": "ai-exit",
+    "lastClose": 36.72,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002155",
+    "name": "湖南黄金",
+    "sector": "贵金属",
+    "stop": 17.87,
+    "stopSrc": "ai-exit",
+    "lastClose": 18.42,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002216",
+    "name": "三全食品",
+    "sector": "食品加工制造",
+    "stop": 12.42,
+    "stopSrc": "ai-exit",
+    "lastClose": 12.8,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002218",
+    "name": "拓日新能",
+    "sector": "光伏设备",
+    "stop": 2.95,
+    "stopSrc": "ai-exit",
+    "lastClose": 3.04,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": 0.0,
+     "_done": true
+    }
+   },
+   {
+    "code": "002237",
+    "name": "恒邦股份",
+    "sector": "贵金属",
+    "stop": 10.34,
+    "stopSrc": "ai-exit",
+    "lastClose": 10.66,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-11",
+     "hitLow": 10.2,
+     "daysToHit": 3,
+     "after5Pct": -1.13,
+     "rebound5Pct": 3.33,
+     "maxDD5Pct": -4.32,
+     "p5Pct": -1.31,
+     "_done": true
+    }
+   },
+   {
+    "code": "002241",
+    "name": "歌尔股份",
+    "sector": "消费电子",
+    "stop": 21.85,
+    "stopSrc": "ai-exit",
+    "lastClose": 22.53,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-19",
+     "hitLow": 21.85,
+     "daysToHit": 12,
+     "after5Pct": -4.08,
+     "rebound5Pct": -1.1,
+     "maxDD5Pct": -8.66,
+     "p5Pct": 14.03,
+     "_done": true
+    }
+   },
+   {
+    "code": "002371",
+    "name": "北方华创",
+    "sector": "半导体",
+    "stop": 531.05,
+    "stopSrc": "ai-exit",
+    "lastClose": 547.47,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002384",
+    "name": "东山精密",
+    "sector": "消费电子",
+    "stop": 79.38,
+    "stopSrc": "ai-exit",
+    "lastClose": 81.84,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 77.83,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -4.9,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002436",
+    "name": "兴森科技",
+    "sector": "元件",
+    "stop": 29.29,
+    "stopSrc": "ai-exit",
+    "lastClose": 30.2,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 29.15,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -3.48,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002459",
+    "name": "晶澳科技",
+    "sector": "光伏设备",
+    "stop": 4.89,
+    "stopSrc": "ai-exit",
+    "lastClose": 5.04,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002463",
+    "name": "沪电股份",
+    "sector": "元件",
+    "stop": 80.15,
+    "stopSrc": "ai-exit",
+    "lastClose": 82.63,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002475",
+    "name": "立讯精密",
+    "sector": "消费电子",
+    "stop": 47.42,
+    "stopSrc": "ai-exit",
+    "lastClose": 48.89,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002557",
+    "name": "洽洽食品",
+    "sector": "食品加工制造",
+    "stop": 21.43,
+    "stopSrc": "ai-exit",
+    "lastClose": 22.09,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002623",
+    "name": "亚玛顿",
+    "sector": "光伏设备",
+    "stop": 18.2,
+    "stopSrc": "ai-exit",
+    "lastClose": 20.47,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002888",
+    "name": "惠威科技",
+    "sector": "消费电子",
+    "stop": 16.7,
+    "stopSrc": "ai-exit",
+    "lastClose": 17.22,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 16.36,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -4.99,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002913",
+    "name": "奥士康",
+    "sector": "元件",
+    "stop": 66.35,
+    "stopSrc": "ai-exit",
+    "lastClose": 68.4,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 65.9,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -3.65,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002916",
+    "name": "深南电路",
+    "sector": "元件",
+    "stop": 212.04,
+    "stopSrc": "ai-exit",
+    "lastClose": 218.6,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002938",
+    "name": "鹏鼎控股",
+    "sector": "元件",
+    "stop": 45.11,
+    "stopSrc": "ai-exit",
+    "lastClose": 46.5,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600151",
+    "name": "航天机电",
+    "sector": "光伏设备",
+    "stop": 6.8,
+    "stopSrc": "ai-exit",
+    "lastClose": 7.01,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600171",
+    "name": "上海贝岭",
+    "sector": "半导体",
+    "stop": 22.86,
+    "stopSrc": "ai-exit",
+    "lastClose": 23.61,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 22.08,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -6.48,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600438",
+    "name": "通威股份",
+    "sector": "光伏设备",
+    "stop": 11.52,
+    "stopSrc": "ai-exit",
+    "lastClose": 11.88,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600460",
+    "name": "士兰微",
+    "sector": "半导体",
+    "stop": 22.39,
+    "stopSrc": "ai-exit",
+    "lastClose": 23.08,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600489",
+    "name": "中金黄金",
+    "sector": "贵金属",
+    "stop": 19.01,
+    "stopSrc": "ai-exit",
+    "lastClose": 19.6,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600547",
+    "name": "山东黄金",
+    "sector": "贵金属",
+    "stop": 24.63,
+    "stopSrc": "ai-exit",
+    "lastClose": 25.39,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600641",
+    "name": "先导基电",
+    "sector": "半导体",
+    "stop": 29.06,
+    "stopSrc": "ai-exit",
+    "lastClose": 31.88,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600887",
+    "name": "伊利股份",
+    "sector": "食品加工制造",
+    "stop": 32.38,
+    "stopSrc": "ai-exit",
+    "lastClose": 33.38,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600988",
+    "name": "赤峰黄金",
+    "sector": "贵金属",
+    "stop": 38.14,
+    "stopSrc": "ai-exit",
+    "lastClose": 39.32,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "601012",
+    "name": "隆基绿能",
+    "sector": "光伏设备",
+    "stop": 10.28,
+    "stopSrc": "ai-exit",
+    "lastClose": 10.6,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "601899",
+    "name": "紫金矿业",
+    "sector": "贵金属",
+    "stop": 24.49,
+    "stopSrc": "ai-exit",
+    "lastClose": 25.25,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603027",
+    "name": "千禾味业",
+    "sector": "食品加工制造",
+    "stop": 6.94,
+    "stopSrc": "ai-exit",
+    "lastClose": 7.34,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-02",
+     "hitLow": 6.89,
+     "daysToHit": 28,
+     "after5Pct": -3.68,
+     "rebound5Pct": 2.61,
+     "maxDD5Pct": -6.13,
+     "p5Pct": 0.14,
+     "_done": true
+    }
+   },
+   {
+    "code": "603185",
+    "name": "弘元绿能",
+    "sector": "光伏设备",
+    "stop": 10.95,
+    "stopSrc": "ai-exit",
+    "lastClose": 12.68,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603228",
+    "name": "景旺电子",
+    "sector": "元件",
+    "stop": 57.27,
+    "stopSrc": "ai-exit",
+    "lastClose": 59.04,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603288",
+    "name": "海天味业",
+    "sector": "食品加工制造",
+    "stop": 34.32,
+    "stopSrc": "ai-exit",
+    "lastClose": 35.38,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603316",
+    "name": "诚邦股份",
+    "sector": "半导体",
+    "stop": 10.57,
+    "stopSrc": "ai-exit",
+    "lastClose": 13.1,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603328",
+    "name": "依顿电子",
+    "sector": "元件",
+    "stop": 9.85,
+    "stopSrc": "ai-exit",
+    "lastClose": 10.15,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603501",
+    "name": "豪威集团",
+    "sector": "半导体",
+    "stop": 79.96,
+    "stopSrc": "ai-exit",
+    "lastClose": 82.43,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 79.31,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -3.79,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603595",
+    "name": "东尼电子",
+    "sector": "消费电子",
+    "stop": 26.61,
+    "stopSrc": "ai-exit",
+    "lastClose": 30.5,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603696",
+    "name": "安记食品",
+    "sector": "食品加工制造",
+    "stop": 11.7,
+    "stopSrc": "ai-exit",
+    "lastClose": 12.16,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603755",
+    "name": "日辰股份",
+    "sector": "食品加工制造",
+    "stop": 22.67,
+    "stopSrc": "ai-exit",
+    "lastClose": 24.63,
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000030",
+    "name": "富奥股份",
+    "sector": "汽车零部件",
+    "stop": 4.01,
+    "stopSrc": "T日低点",
+    "lastClose": 3.71,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-11",
+     "hitLow": 4.01,
+     "daysToHit": 1,
+     "after5Pct": 0.0,
+     "rebound5Pct": -7.48,
+     "maxDD5Pct": -1.08,
+     "p5Pct": 3.5,
+     "_done": true
+    }
+   },
+   {
+    "code": "000032",
+    "name": "深桑达Ａ",
+    "sector": "电子信息",
+    "stop": 10.88,
+    "stopSrc": "default-3.0%",
+    "lastClose": 11.22,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-01",
+     "hitLow": 10.73,
+     "daysToHit": 1,
+     "after5Pct": -1.34,
+     "rebound5Pct": 3.17,
+     "maxDD5Pct": -6.77,
+     "p5Pct": -3.65,
+     "_done": true
+    }
+   },
+   {
+    "code": "000068",
+    "name": "华控赛格",
+    "sector": "环境治理",
+    "stop": 2.65,
+    "stopSrc": "T日低点",
+    "lastClose": 2.91,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-19",
+     "hitLow": 2.62,
+     "daysToHit": 15,
+     "after5Pct": -11.0,
+     "rebound5Pct": -1.15,
+     "maxDD5Pct": -17.53,
+     "p5Pct": -1.37,
+     "_done": true
+    }
+   },
+   {
+    "code": "000070",
+    "name": "特发信息",
+    "sector": "电子信息",
+    "stop": 11.59,
+    "stopSrc": "default-3.0%",
+    "lastClose": 11.95,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000430",
+    "name": "张家界",
+    "sector": "旅游及酒店",
+    "stop": 5.6,
+    "stopSrc": "T日低点",
+    "lastClose": 5.62,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000521",
+    "name": "长虹美菱",
+    "sector": "白色家电",
+    "stop": 4.97,
+    "stopSrc": "default-3.0%",
+    "lastClose": 5.12,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000525",
+    "name": "红太阳",
+    "sector": "农化制品",
+    "stop": 5.32,
+    "stopSrc": "T日低点",
+    "lastClose": 5.01,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000530",
+    "name": "冰山冷热",
+    "sector": "通用设备",
+    "stop": 12.37,
+    "stopSrc": "T日低点",
+    "lastClose": 10.36,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000533",
+    "name": "顺钠股份",
+    "sector": "电网设备",
+    "stop": 9.32,
+    "stopSrc": "T日低点",
+    "lastClose": 10.1,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-12",
+     "hitLow": 9.26,
+     "daysToHit": 3,
+     "after5Pct": -5.05,
+     "rebound5Pct": 3.56,
+     "maxDD5Pct": -13.37,
+     "p5Pct": -2.77,
+     "_done": true
+    }
+   },
+   {
+    "code": "000559",
+    "name": "万向钱潮",
+    "sector": "汽车零部件",
+    "stop": 10.75,
+    "stopSrc": "T日低点",
+    "lastClose": 12.25,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000593",
+    "name": "德龙汇能",
+    "sector": "燃气",
+    "stop": 18.6,
+    "stopSrc": "T日低点",
+    "lastClose": 19.72,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000676",
+    "name": "智度股份",
+    "sector": "文化传媒",
+    "stop": 6.13,
+    "stopSrc": "T日低点",
+    "lastClose": 6.75,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-22",
+     "hitLow": 6.07,
+     "daysToHit": 9,
+     "after5Pct": -10.96,
+     "rebound5Pct": -0.99,
+     "maxDD5Pct": -13.04,
+     "p5Pct": -4.15,
+     "_done": true
+    }
+   },
+   {
+    "code": "000678",
+    "name": "襄阳轴承",
+    "sector": "汽车零部件",
+    "stop": 16.33,
+    "stopSrc": "T日低点",
+    "lastClose": 18.68,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-07",
+     "hitLow": 15.64,
+     "daysToHit": 10,
+     "after5Pct": -7.66,
+     "rebound5Pct": 10.29,
+     "maxDD5Pct": -16.27,
+     "p5Pct": 14.03,
+     "_done": true
+    }
+   },
+   {
+    "code": "000759",
+    "name": "中百集团",
+    "sector": "零售",
+    "stop": 5.48,
+    "stopSrc": "T日低点",
+    "lastClose": 5.27,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000766",
+    "name": "通化金马",
+    "sector": "生物制药",
+    "stop": 11.24,
+    "stopSrc": "default-3.0%",
+    "lastClose": 11.59,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000818",
+    "name": "航锦科技",
+    "sector": "化学原料",
+    "stop": 11.35,
+    "stopSrc": "T日低点",
+    "lastClose": 12.67,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000831",
+    "name": "中国稀土",
+    "sector": "有色金属",
+    "stop": 41.95,
+    "stopSrc": "default-3.0%",
+    "lastClose": 43.25,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "000859",
+    "name": "国风新材",
+    "sector": "塑料制品",
+    "stop": 7.54,
+    "stopSrc": "default-3.0%",
+    "lastClose": 7.77,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-16",
+     "hitLow": 7.51,
+     "daysToHit": 5,
+     "after5Pct": -3.73,
+     "rebound5Pct": -0.4,
+     "maxDD5Pct": -12.87,
+     "p5Pct": -2.83,
+     "_done": true
+    }
+   },
+   {
+    "code": "000890",
+    "name": "法尔胜",
+    "sector": "环保设备",
+    "stop": 5.6,
+    "stopSrc": "T日低点",
+    "lastClose": 5.21,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000962",
+    "name": "东方钽业",
+    "sector": "有色金属",
+    "stop": 33.66,
+    "stopSrc": "default-3.0%",
+    "lastClose": 34.7,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000978",
+    "name": "桂林旅游",
+    "sector": "旅游及酒店",
+    "stop": 7.05,
+    "stopSrc": "T日低点",
+    "lastClose": 6.36,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "000988",
+    "name": "华工科技",
+    "sector": "仪器仪表",
+    "stop": 65.1,
+    "stopSrc": "default-3.0%",
+    "lastClose": 67.11,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001201",
+    "name": "东瑞股份",
+    "sector": "养殖业",
+    "stop": 20.71,
+    "stopSrc": "T日低点",
+    "lastClose": 20.94,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001208",
+    "name": "华菱线缆",
+    "sector": "电网设备",
+    "stop": 11.57,
+    "stopSrc": "T日低点",
+    "lastClose": 12.96,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001219",
+    "name": "青岛食品",
+    "sector": "食品加工制造",
+    "stop": 15.52,
+    "stopSrc": "T日低点",
+    "lastClose": 15.4,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001229",
+    "name": "魅视科技",
+    "sector": "计算机设备",
+    "stop": 28.42,
+    "stopSrc": "T日低点",
+    "lastClose": 32.14,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001230",
+    "name": "劲旅环境",
+    "sector": "环境治理",
+    "stop": 15.56,
+    "stopSrc": "T日低点",
+    "lastClose": 14.71,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-17",
+     "hitLow": 14.45,
+     "daysToHit": 1,
+     "after5Pct": -11.15,
+     "rebound5Pct": -9.55,
+     "maxDD5Pct": -15.02,
+     "p5Pct": -9.59,
+     "_done": true
+    }
+   },
+   {
+    "code": "001233",
+    "name": "海安集团",
+    "sector": "轮胎",
+    "stop": 44.02,
+    "stopSrc": "default-3.0%",
+    "lastClose": 45.38,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001259",
+    "name": "利仁科技",
+    "sector": "小家电",
+    "stop": 40.19,
+    "stopSrc": "T日低点",
+    "lastClose": 36.18,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001338",
+    "name": "永顺泰",
+    "sector": "农产品加工",
+    "stop": 8.11,
+    "stopSrc": "T日低点",
+    "lastClose": 8.77,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "001896",
+    "name": "豫能控股",
+    "sector": "电力",
+    "stop": 8.6,
+    "stopSrc": "T日低点",
+    "lastClose": 8.6,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002009",
+    "name": "天奇股份",
+    "sector": "专用设备",
+    "stop": 15.65,
+    "stopSrc": "T日低点",
+    "lastClose": 16.9,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002010",
+    "name": "传化智联",
+    "sector": "物流",
+    "stop": 4.42,
+    "stopSrc": "T日低点",
+    "lastClose": 4.58,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-15",
+     "hitLow": 4.42,
+     "daysToHit": 11,
+     "after5Pct": -3.71,
+     "rebound5Pct": -0.23,
+     "maxDD5Pct": -3.93,
+     "p5Pct": 0.44,
+     "_done": true
+    }
+   },
+   {
+    "code": "002058",
+    "name": "紫竹高科",
+    "sector": "电池",
+    "stop": 19.4,
+    "stopSrc": "T日低点",
+    "lastClose": 21.65,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002059",
+    "name": "云南旅游",
+    "sector": "旅游及酒店",
+    "stop": 3.68,
+    "stopSrc": "T日低点",
+    "lastClose": 3.54,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 3.52,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -0.56,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "002086",
+    "name": "东方海洋",
+    "sector": "农产品加工",
+    "stop": 6.09,
+    "stopSrc": "T日低点",
+    "lastClose": 6.2,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002099",
+    "name": "海翔药业",
+    "sector": "化学制药",
+    "stop": 5.94,
+    "stopSrc": "T日低点",
+    "lastClose": 5.85,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002133",
+    "name": "广宇集团",
+    "sector": "房地产",
+    "stop": 2.74,
+    "stopSrc": "T日低点",
+    "lastClose": 2.63,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002156",
+    "name": "通富微电",
+    "sector": "半导体",
+    "stop": 41.03,
+    "stopSrc": "default-3.0%",
+    "lastClose": 42.3,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002162",
+    "name": "悦心健康",
+    "sector": "家居用品",
+    "stop": 3.8,
+    "stopSrc": "T日低点",
+    "lastClose": 3.79,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002191",
+    "name": "劲嘉股份",
+    "sector": "包装印刷",
+    "stop": 3.03,
+    "stopSrc": "T日低点",
+    "lastClose": 3.28,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-23",
+     "hitLow": 2.97,
+     "daysToHit": 5,
+     "after5Pct": -5.49,
+     "rebound5Pct": 4.38,
+     "maxDD5Pct": -9.45,
+     "p5Pct": -5.49,
+     "_done": true
+    }
+   },
+   {
+    "code": "002197",
+    "name": "证通电子",
+    "sector": "IT服务",
+    "stop": 7.82,
+    "stopSrc": "T日低点",
+    "lastClose": 8.93,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002212",
+    "name": "天融信",
+    "sector": "软件开发",
+    "stop": 6.23,
+    "stopSrc": "T日低点",
+    "lastClose": 6.86,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002235",
+    "name": "安妮股份",
+    "sector": "造纸",
+    "stop": 6.02,
+    "stopSrc": "T日低点",
+    "lastClose": 6.52,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002268",
+    "name": "电科网安",
+    "sector": "计算机设备",
+    "stop": 23.01,
+    "stopSrc": "T日低点",
+    "lastClose": 27.57,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002372",
+    "name": "伟星新材",
+    "sector": "建筑建材",
+    "stop": 8.43,
+    "stopSrc": "default-3.0%",
+    "lastClose": 8.69,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002432",
+    "name": "九安医疗",
+    "sector": "医疗器械",
+    "stop": 60.51,
+    "stopSrc": "T日低点",
+    "lastClose": 63.5,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002467",
+    "name": "二六三",
+    "sector": "通信服务",
+    "stop": 7.5,
+    "stopSrc": "default-3.0%",
+    "lastClose": 7.73,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002480",
+    "name": "新筑股份",
+    "sector": "电力",
+    "stop": 5.16,
+    "stopSrc": "T日低点",
+    "lastClose": 5.77,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002484",
+    "name": "江海股份",
+    "sector": "电子器件",
+    "stop": 30.34,
+    "stopSrc": "default-3.0%",
+    "lastClose": 31.28,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002576",
+    "name": "通达动力",
+    "sector": "电机",
+    "stop": 13.17,
+    "stopSrc": "T日低点",
+    "lastClose": 13.95,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002599",
+    "name": "盛通股份",
+    "sector": "包装印刷",
+    "stop": 5.1,
+    "stopSrc": "T日低点",
+    "lastClose": 5.9,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002611",
+    "name": "东方精工",
+    "sector": "机械行业",
+    "stop": 12.97,
+    "stopSrc": "default-3.0%",
+    "lastClose": 13.37,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-25",
+     "hitLow": 12.31,
+     "daysToHit": 1,
+     "after5Pct": 2.09,
+     "rebound5Pct": 10.89,
+     "maxDD5Pct": -11.59,
+     "p5Pct": 3.07,
+     "_done": true
+    }
+   },
+   {
+    "code": "002641",
+    "name": "公元股份",
+    "sector": "建筑材料",
+    "stop": 3.14,
+    "stopSrc": "T日低点",
+    "lastClose": 3.34,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-20",
+     "hitLow": 3.04,
+     "daysToHit": 15,
+     "after5Pct": -6.89,
+     "rebound5Pct": 2.3,
+     "maxDD5Pct": -11.08,
+     "p5Pct": 13.17,
+     "_done": true
+    }
+   },
+   {
+    "code": "002674",
+    "name": "兴业科技",
+    "sector": "纺织制造",
+    "stop": 15.83,
+    "stopSrc": "T日低点",
+    "lastClose": 16.83,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002692",
+    "name": "远程股份",
+    "sector": "电网设备",
+    "stop": 3.75,
+    "stopSrc": "T日低点",
+    "lastClose": 3.93,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-30",
+     "hitLow": 3.73,
+     "daysToHit": 1,
+     "after5Pct": 0.51,
+     "rebound5Pct": 5.9,
+     "maxDD5Pct": -8.91,
+     "p5Pct": 1.78,
+     "_done": true
+    }
+   },
+   {
+    "code": "002837",
+    "name": "英维克",
+    "sector": "机械设备",
+    "stop": 33.18,
+    "stopSrc": "default-3.0%",
+    "lastClose": 34.21,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002838",
+    "name": "道恩股份",
+    "sector": "塑料制品",
+    "stop": 20.41,
+    "stopSrc": "T日低点",
+    "lastClose": 23.32,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002881",
+    "name": "美格智能",
+    "sector": "通信设备",
+    "stop": 39.6,
+    "stopSrc": "T日低点",
+    "lastClose": 40.13,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002935",
+    "name": "天奥电子",
+    "sector": "军工电子",
+    "stop": 13.58,
+    "stopSrc": "T日低点",
+    "lastClose": 14.8,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002968",
+    "name": "新大正",
+    "sector": "房地产",
+    "stop": 8.24,
+    "stopSrc": "T日低点",
+    "lastClose": 8.57,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002969",
+    "name": "嘉美包装",
+    "sector": "包装印刷",
+    "stop": 8.1,
+    "stopSrc": "T日低点",
+    "lastClose": 8.57,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002975",
+    "name": "博杰股份",
+    "sector": "其它专用机械",
+    "stop": 70.59,
+    "stopSrc": "default-3.0%",
+    "lastClose": 72.77,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002979",
+    "name": "雷赛智能",
+    "sector": "自动化设备",
+    "stop": 52.99,
+    "stopSrc": "T日低点",
+    "lastClose": 55.38,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "002992",
+    "name": "宝明科技",
+    "sector": "光学光电子",
+    "stop": 26.58,
+    "stopSrc": "T日低点",
+    "lastClose": 29.83,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "003021",
+    "name": "兆威机电",
+    "sector": "电机",
+    "stop": 103.29,
+    "stopSrc": "T日低点",
+    "lastClose": 101.84,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "003030",
+    "name": "祖名股份",
+    "sector": "农产品加工",
+    "stop": 23.81,
+    "stopSrc": "T日低点",
+    "lastClose": 25.71,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "003032",
+    "name": "传智教育",
+    "sector": "教育",
+    "stop": 9.67,
+    "stopSrc": "T日低点",
+    "lastClose": 9.5,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "003039",
+    "name": "顺控发展",
+    "sector": "环境治理",
+    "stop": 12.18,
+    "stopSrc": "T日低点",
+    "lastClose": 12.54,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600103",
+    "name": "青山纸业",
+    "sector": "造纸",
+    "stop": 3.11,
+    "stopSrc": "T日低点",
+    "lastClose": 3.72,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600126",
+    "name": "杭钢股份",
+    "sector": "钢铁",
+    "stop": 6.51,
+    "stopSrc": "T日低点",
+    "lastClose": 6.07,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600127",
+    "name": "金健米业",
+    "sector": "农产品加工",
+    "stop": 8.78,
+    "stopSrc": "T日低点",
+    "lastClose": 8.73,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600149",
+    "name": "廊坊发展",
+    "sector": "电力",
+    "stop": 3.85,
+    "stopSrc": "T日低点",
+    "lastClose": 4.16,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600173",
+    "name": "卧龙新能",
+    "sector": "电力",
+    "stop": 4.94,
+    "stopSrc": "T日低点",
+    "lastClose": 4.88,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-02",
+     "hitLow": 4.73,
+     "daysToHit": 1,
+     "after5Pct": 1.64,
+     "rebound5Pct": 4.86,
+     "maxDD5Pct": -4.3,
+     "p5Pct": 2.05,
+     "_done": true
+    }
+   },
+   {
+    "code": "600176",
+    "name": "中国巨石",
+    "sector": "玻璃行业",
+    "stop": 27.44,
+    "stopSrc": "default-3.0%",
+    "lastClose": 28.29,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600185",
+    "name": "珠免集团",
+    "sector": "零售",
+    "stop": 4.48,
+    "stopSrc": "T日低点",
+    "lastClose": 4.68,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-15",
+     "hitLow": 4.36,
+     "daysToHit": 16,
+     "after5Pct": -9.4,
+     "rebound5Pct": -2.75,
+     "maxDD5Pct": -9.4,
+     "p5Pct": 3.85,
+     "_done": true
+    }
+   },
+   {
+    "code": "600201",
+    "name": "生物股份",
+    "sector": "农化制品",
+    "stop": 13.02,
+    "stopSrc": "T日低点",
+    "lastClose": 13.95,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600223",
+    "name": "福瑞达",
+    "sector": "美容护理",
+    "stop": 5.51,
+    "stopSrc": "T日低点",
+    "lastClose": 5.81,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600330",
+    "name": "天通股份",
+    "sector": "电子信息",
+    "stop": 14.23,
+    "stopSrc": "default-3.0%",
+    "lastClose": 14.67,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600356",
+    "name": "恒丰纸业",
+    "sector": "造纸",
+    "stop": 11.11,
+    "stopSrc": "T日低点",
+    "lastClose": 11.26,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600375",
+    "name": "汉马科技",
+    "sector": "汽车整车",
+    "stop": 2.85,
+    "stopSrc": "T日低点",
+    "lastClose": 3.29,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600376",
+    "name": "首开股份",
+    "sector": "房地产",
+    "stop": 3.27,
+    "stopSrc": "T日低点",
+    "lastClose": 3.72,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600381",
+    "name": "青海春天",
+    "sector": "食品加工制造",
+    "stop": 5.1,
+    "stopSrc": "T日低点",
+    "lastClose": 5.71,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600403",
+    "name": "大有能源",
+    "sector": "煤炭开采加工",
+    "stop": 5.36,
+    "stopSrc": "T日低点",
+    "lastClose": 5.66,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600444",
+    "name": "国机通用",
+    "sector": "专用设备",
+    "stop": 12.56,
+    "stopSrc": "T日低点",
+    "lastClose": 14.09,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600467",
+    "name": "好当家",
+    "sector": "养殖业",
+    "stop": 3.49,
+    "stopSrc": "T日低点",
+    "lastClose": 3.22,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600468",
+    "name": "百利电气",
+    "sector": "电网设备",
+    "stop": 5.14,
+    "stopSrc": "T日低点",
+    "lastClose": 5.83,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-10-30",
+     "hitLow": 5.13,
+     "daysToHit": 19,
+     "after5Pct": -7.55,
+     "rebound5Pct": 5.07,
+     "maxDD5Pct": -12.69,
+     "p5Pct": 1.37,
+     "_done": true
+    }
+   },
+   {
+    "code": "600475",
+    "name": "华光环能",
+    "sector": "电力",
+    "stop": 10.56,
+    "stopSrc": "T日低点",
+    "lastClose": 11.21,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600487",
+    "name": "亨通光电",
+    "sector": "通信设备",
+    "stop": 37.22,
+    "stopSrc": "default-3.0%",
+    "lastClose": 38.37,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600571",
+    "name": "信雅达",
+    "sector": "软件开发",
+    "stop": 10.84,
+    "stopSrc": "T日低点",
+    "lastClose": 10.13,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600576",
+    "name": "祥源文旅",
+    "sector": "旅游及酒店",
+    "stop": 5.06,
+    "stopSrc": "T日低点",
+    "lastClose": 5.01,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600584",
+    "name": "长电科技",
+    "sector": "半导体",
+    "stop": 53.13,
+    "stopSrc": "default-3.0%",
+    "lastClose": 54.77,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600592",
+    "name": "龙溪股份",
+    "sector": "通用设备",
+    "stop": 15.1,
+    "stopSrc": "T日低点",
+    "lastClose": 16.45,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-17",
+     "hitLow": 14.7,
+     "daysToHit": 3,
+     "after5Pct": -16.11,
+     "rebound5Pct": -6.12,
+     "maxDD5Pct": -25.11,
+     "p5Pct": -16.29,
+     "_done": true
+    }
+   },
+   {
+    "code": "600654",
+    "name": "中安科",
+    "sector": "软件开发",
+    "stop": 2.59,
+    "stopSrc": "T日低点",
+    "lastClose": 2.77,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600682",
+    "name": "南京新百",
+    "sector": "综合",
+    "stop": 4.96,
+    "stopSrc": "T日低点",
+    "lastClose": 5.15,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600702",
+    "name": "舍得酒业",
+    "sector": "白酒",
+    "stop": 31.4,
+    "stopSrc": "T日低点",
+    "lastClose": 33.19,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "600706",
+    "name": "曲江文旅",
+    "sector": "旅游及酒店",
+    "stop": 6.6,
+    "stopSrc": "T日低点",
+    "lastClose": 6.66,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600712",
+    "name": "南宁百货",
+    "sector": "零售",
+    "stop": 4.76,
+    "stopSrc": "T日低点",
+    "lastClose": 5.1,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600776",
+    "name": "东方通信",
+    "sector": "通信设备",
+    "stop": 11.09,
+    "stopSrc": "T日低点",
+    "lastClose": 12.44,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600785",
+    "name": "新华百货",
+    "sector": "零售",
+    "stop": 9.9,
+    "stopSrc": "T日低点",
+    "lastClose": 11.58,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-20",
+     "hitLow": 9.46,
+     "daysToHit": 14,
+     "after5Pct": -8.81,
+     "rebound5Pct": 11.63,
+     "maxDD5Pct": -20.73,
+     "p5Pct": 0.43,
+     "_done": true
+    }
+   },
+   {
+    "code": "600793",
+    "name": "宜宾纸业",
+    "sector": "造纸",
+    "stop": 13.34,
+    "stopSrc": "T日低点",
+    "lastClose": 15.67,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600797",
+    "name": "浙大网新",
+    "sector": "IT服务",
+    "stop": 8.94,
+    "stopSrc": "T日低点",
+    "lastClose": 8.59,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600821",
+    "name": "金开新能",
+    "sector": "电力",
+    "stop": 5.0,
+    "stopSrc": "T日低点",
+    "lastClose": 5.28,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600850",
+    "name": "电科数字",
+    "sector": "IT服务",
+    "stop": 14.28,
+    "stopSrc": "T日低点",
+    "lastClose": 15.22,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600854",
+    "name": "春兰股份",
+    "sector": "白色家电",
+    "stop": 4.11,
+    "stopSrc": "T日低点",
+    "lastClose": 4.29,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600877",
+    "name": "电科芯片",
+    "sector": "半导体",
+    "stop": 13.32,
+    "stopSrc": "T日低点",
+    "lastClose": 14.16,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "600903",
+    "name": "贵州燃气",
+    "sector": "燃气",
+    "stop": 5.48,
+    "stopSrc": "T日低点",
+    "lastClose": 6.4,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "601086",
+    "name": "国芳集团",
+    "sector": "零售",
+    "stop": 10.2,
+    "stopSrc": "T日低点",
+    "lastClose": 10.92,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "601777",
+    "name": "千里科技",
+    "sector": "汽车整车",
+    "stop": 7.46,
+    "stopSrc": "T日低点",
+    "lastClose": 7.24,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "601908",
+    "name": "京运通",
+    "sector": "电力",
+    "stop": 2.46,
+    "stopSrc": "T日低点",
+    "lastClose": 2.69,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-23",
+     "hitLow": 2.4,
+     "daysToHit": 15,
+     "after5Pct": 1.86,
+     "rebound5Pct": 14.17,
+     "maxDD5Pct": -12.27,
+     "p5Pct": 6.32,
+     "_done": true
+    }
+   },
+   {
+    "code": "603005",
+    "name": "晶方科技",
+    "sector": "电子器件",
+    "stop": 20.14,
+    "stopSrc": "default-3.0%",
+    "lastClose": 20.76,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": 3.13,
+     "_done": true
+    }
+   },
+   {
+    "code": "603009",
+    "name": "北特科技",
+    "sector": "汽车零部件",
+    "stop": 73.96,
+    "stopSrc": "T日低点",
+    "lastClose": 71.87,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603040",
+    "name": "新坐标",
+    "sector": "汽车零部件",
+    "stop": 48.93,
+    "stopSrc": "T日低点",
+    "lastClose": 49.66,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603051",
+    "name": "鹿山新材",
+    "sector": "化学制品",
+    "stop": 29.99,
+    "stopSrc": "T日低点",
+    "lastClose": 32.17,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603091",
+    "name": "众鑫股份",
+    "sector": "家居用品",
+    "stop": 39.0,
+    "stopSrc": "T日低点",
+    "lastClose": 48.2,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603098",
+    "name": "森特股份",
+    "sector": "建筑装饰",
+    "stop": 10.56,
+    "stopSrc": "T日低点",
+    "lastClose": 12.51,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603103",
+    "name": "横店影视",
+    "sector": "影视院线",
+    "stop": 16.49,
+    "stopSrc": "T日低点",
+    "lastClose": 18.45,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603112",
+    "name": "华翔股份",
+    "sector": "小家电",
+    "stop": 19.18,
+    "stopSrc": "T日低点",
+    "lastClose": 22.87,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603119",
+    "name": "浙江荣泰",
+    "sector": "汽车零部件",
+    "stop": 57.05,
+    "stopSrc": "T日低点",
+    "lastClose": 65.29,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603135",
+    "name": "中重科技",
+    "sector": "专用设备",
+    "stop": 7.97,
+    "stopSrc": "T日低点",
+    "lastClose": 8.84,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603158",
+    "name": "腾龙股份",
+    "sector": "汽车零部件",
+    "stop": 8.41,
+    "stopSrc": "T日低点",
+    "lastClose": 8.77,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603166",
+    "name": "福达股份",
+    "sector": "汽车零部件",
+    "stop": 11.7,
+    "stopSrc": "T日低点",
+    "lastClose": 13.1,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603191",
+    "name": "望变电气",
+    "sector": "电网设备",
+    "stop": 11.79,
+    "stopSrc": "T日低点",
+    "lastClose": 12.19,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603196",
+    "name": "璞源材料",
+    "sector": "电池",
+    "stop": 13.79,
+    "stopSrc": "T日低点",
+    "lastClose": 14.82,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603200",
+    "name": "上海洗霸",
+    "sector": "环境治理",
+    "stop": 42.75,
+    "stopSrc": "T日低点",
+    "lastClose": 43.86,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603203",
+    "name": "快克智能",
+    "sector": "自动化设备",
+    "stop": 36.6,
+    "stopSrc": "T日低点",
+    "lastClose": 39.0,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603283",
+    "name": "赛腾股份",
+    "sector": "其它专用机械",
+    "stop": 38.39,
+    "stopSrc": "default-3.0%",
+    "lastClose": 39.58,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603306",
+    "name": "华懋科技",
+    "sector": "汽车制造",
+    "stop": 42.15,
+    "stopSrc": "default-3.0%",
+    "lastClose": 43.45,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603335",
+    "name": "迪生力",
+    "sector": "汽车零部件",
+    "stop": 4.79,
+    "stopSrc": "T日低点",
+    "lastClose": 5.46,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603357",
+    "name": "设计总院",
+    "sector": "建筑装饰",
+    "stop": 5.43,
+    "stopSrc": "T日低点",
+    "lastClose": 6.07,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": false,
+     "p5Pct": null,
+     "_done": true
+    }
+   },
+   {
+    "code": "603399",
+    "name": "永杉锂业",
+    "sector": "能源金属",
+    "stop": 9.69,
+    "stopSrc": "T日低点",
+    "lastClose": 10.98,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603400",
+    "name": "华之杰",
+    "sector": "通用设备",
+    "stop": 34.61,
+    "stopSrc": "T日低点",
+    "lastClose": 41.73,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603448",
+    "name": "天博智能",
+    "sector": "汽车零部件",
+    "stop": 45.53,
+    "stopSrc": "T日低点",
+    "lastClose": 49.38,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603516",
+    "name": "淳中科技",
+    "sector": "计算机设备",
+    "stop": 45.2,
+    "stopSrc": "default-3.0%",
+    "lastClose": 46.6,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603637",
+    "name": "镇海股份",
+    "sector": "建筑装饰",
+    "stop": 9.88,
+    "stopSrc": "T日低点",
+    "lastClose": 10.19,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603667",
+    "name": "五洲新春",
+    "sector": "通用设备",
+    "stop": 58.26,
+    "stopSrc": "T日低点",
+    "lastClose": 62.17,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603728",
+    "name": "鸣志电器",
+    "sector": "电机",
+    "stop": 61.65,
+    "stopSrc": "T日低点",
+    "lastClose": 62.64,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603758",
+    "name": "秦安股份",
+    "sector": "汽车零部件",
+    "stop": 8.78,
+    "stopSrc": "T日低点",
+    "lastClose": 9.29,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-11-18",
+     "hitLow": 8.59,
+     "daysToHit": 9,
+     "after5Pct": -16.15,
+     "rebound5Pct": -9.31,
+     "maxDD5Pct": -19.81,
+     "p5Pct": 4.31,
+     "_done": true
+    }
+   },
+   {
+    "code": "603915",
+    "name": "国茂股份",
+    "sector": "通用设备",
+    "stop": 16.95,
+    "stopSrc": "T日低点",
+    "lastClose": 17.41,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603926",
+    "name": "铁流股份",
+    "sector": "汽车零部件",
+    "stop": 22.51,
+    "stopSrc": "T日低点",
+    "lastClose": 24.73,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603933",
+    "name": "睿能科技",
+    "sector": "自动化设备",
+    "stop": 16.24,
+    "stopSrc": "T日低点",
+    "lastClose": 17.94,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603986",
+    "name": "兆易创新",
+    "sector": "半导体",
+    "stop": 218.37,
+    "stopSrc": "default-3.0%",
+    "lastClose": 225.12,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603991",
+    "name": "领先股份",
+    "sector": "半导体",
+    "stop": 108.0,
+    "stopSrc": "T日低点",
+    "lastClose": 126.0,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "603997",
+    "name": "继峰股份",
+    "sector": "汽车制造",
+    "stop": 10.36,
+    "stopSrc": "default-3.0%",
+    "lastClose": 10.68,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605068",
+    "name": "明新旭腾",
+    "sector": "汽车零部件",
+    "stop": 17.3,
+    "stopSrc": "T日低点",
+    "lastClose": 17.88,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605099",
+    "name": "共创草坪",
+    "sector": "家居用品",
+    "stop": 30.97,
+    "stopSrc": "T日低点",
+    "lastClose": 31.33,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605258",
+    "name": "协和电子",
+    "sector": "元件",
+    "stop": 34.6,
+    "stopSrc": "T日低点",
+    "lastClose": 42.33,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605358",
+    "name": "立昂微",
+    "sector": "集成电路",
+    "stop": 27.86,
+    "stopSrc": "default-3.0%",
+    "lastClose": 28.72,
+    "from": "breakoutPool",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605378",
+    "name": "野马电池",
+    "sector": "电池",
+    "stop": 15.16,
+    "stopSrc": "T日低点",
+    "lastClose": 16.74,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605488",
+    "name": "福莱新材",
+    "sector": "塑料制品",
+    "stop": 49.63,
+    "stopSrc": "T日低点",
+    "lastClose": 49.96,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605555",
+    "name": "德昌股份",
+    "sector": "小家电",
+    "stop": 10.78,
+    "stopSrc": "T日低点",
+    "lastClose": 11.77,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "touched": null,
+     "pending": true,
+     "_done": true
+    }
+   },
+   {
+    "code": "605577",
+    "name": "龙版传媒",
+    "sector": "文化传媒",
+    "stop": 17.05,
+    "stopSrc": "T日低点",
+    "lastClose": 16.22,
+    "from": "duanban",
+    "res": {
+     "noKline": false,
+     "pending": false,
+     "touched": true,
+     "hitDay": "2026-12-18",
+     "hitLow": 15.67,
+     "daysToHit": 1,
+     "after5Pct": null,
+     "rebound5Pct": null,
+     "maxDD5Pct": -3.39,
+     "p5Pct": null,
+     "_done": true
+    }
+   }
   ]
  },
  "stats": {
-  "total": 3578,
-  "touched": 1278,
-  "touchRate": 0.357,
-  "avgP5Pct": -0.45,
-  "avgAfter5Pct": -4.45,
+  "total": 3662,
+  "touched": 1312,
+  "touchRate": 0.358,
+  "avgP5Pct": -0.42,
+  "avgAfter5Pct": -4.48,
   "avgRebound5Pct": 2.56,
-  "hitThenUp": 168,
+  "hitThenUp": 174,
   "hitThenUpRate": 0.219,
   "bySrc": {
    "harmonic": {
-    "n": 340,
-    "p5": 0.85
+    "n": 347,
+    "p5": 0.81
    },
    "ai-exit": {
-    "n": 2197,
-    "p5": -0.05
+    "n": 2244,
+    "p5": 0.02
    },
    "T日低点": {
-    "n": 815,
-    "p5": -1.13
+    "n": 839,
+    "p5": -1.08
    },
    "default-3.0%": {
-    "n": 226,
+    "n": 232,
     "p5": -0.2
    }
   },
   "bySrcTouch": {
    "harmonic": {
-    "n": 340,
-    "touched": 34,
-    "rate": 0.1
+    "n": 347,
+    "touched": 37,
+    "rate": 0.107
    },
    "ai-exit": {
-    "n": 2197,
-    "touched": 419,
+    "n": 2244,
+    "touched": 428,
     "rate": 0.191
    },
    "T日低点": {
-    "n": 815,
-    "touched": 648,
+    "n": 839,
+    "touched": 667,
     "rate": 0.795
    },
    "default-3.0%": {
-    "n": 226,
-    "touched": 177,
-    "rate": 0.783
+    "n": 232,
+    "touched": 180,
+    "rate": 0.776
    }
   },
-  "pending": 6157,
+  "pending": 6304,
   "noKline": 33
  },
- "updatedAt": "2026-12-17 19:53:23"
+ "updatedAt": "2026-12-18 19:46:12"
 }
