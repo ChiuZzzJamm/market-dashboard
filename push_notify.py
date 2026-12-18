@@ -28,20 +28,18 @@ def fmt_pct(x):
     except (TypeError, ValueError): return str(x)
 
 def fmt_panorama_items(market, max_items=4):
-    """把 panorama 一个市场的 items 格式化为紧凑字符串"""
+    """把 panorama 一个市场的 items 格式化为紧凑字符串。
+
+    2026-12-18 用户：早晚两次推送的日韩只要说板块，不需要说板块内个股涨幅。
+    页面 panorama 仍保留 ref 供核对；推送这里只取「板块名+涨跌幅」。
+    """
     if not market or not market.get('items'):
         return ''
     parts = []
     for it in market['items'][:max_items]:
         name = it.get('name', '')
         pct = fmt_pct(it.get('pct', 0))
-        ref = it.get('ref', '')
-        # 去掉 ref 末尾的"（2龙头均值）""（单一龙头）"等口径后缀，保留龙头列表
-        ref = re.sub(r'[（(][^（）()]*[）)]', '', ref).strip('、 ')
-        if ref:
-            parts.append(f"{name}{pct}（{ref}）")
-        else:
-            parts.append(f"{name}{pct}")
+        parts.append(f"{name}{pct}")
     return ' '.join(parts)
 
 def build_panorama_line(panorama):
