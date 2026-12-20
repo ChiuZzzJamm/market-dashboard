@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 371,
+  "tx": 358,
   "sina": 0,
   "em": 0
  },
- "date": "2026-12-18",
- "checked": 371,
+ "date": "2026-12-21",
+ "checked": 358,
  "liftWindow": [
   2,
   5
@@ -17,48 +17,24 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯371/新浪0/东财0）371/371 只取到"
+   "cover": "行情名源（腾讯358/新浪0/东财0）358/358 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 371/371 只取到（东财371/巨潮0）"
+   "cover": "公告源 358/358 只取到（东财358/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 371/371 只取到"
+   "cover": "解禁源 358/358 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 371/371 只取到（仅供参考）"
+   "cover": "质押源 358/358 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
  "blacklist": {
-  "603050": {
-   "name": "科林电气",
-   "reasons": [
-    "2026-12-19 减持进行中"
-   ],
-   "count": 1,
-   "watch": [],
-   "severity": "red",
-   "progress": [
-    "减持进行中"
-   ]
-  },
-  "000796": {
-   "name": "凯撒旅业",
-   "reasons": [
-    "解禁 2026-12-22（其他类型，占总股本 17.0%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 18.3%（截至 2026-07-31）"
-   ],
-   "severity": "orange",
-   "progress": []
-  },
   "603119": {
    "name": "浙江荣泰",
    "reasons": [
@@ -78,7 +54,7 @@
    ],
    "count": 1,
    "watch": [
-    "参考·质押 3.1%（截至 2026-07-31）"
+    "参考·质押 3.1%（截至 2026-08-07）"
    ],
    "severity": "orange",
    "progress": [
