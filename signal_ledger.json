@@ -71341,7 +71341,2085 @@
      "inZone": null
     }
    ]
+  },
+  "2026-12-21": {
+   "ai": [
+    {
+     "code": "000063",
+     "name": "中兴通讯",
+     "sector": "通信设备",
+     "close": 27.67,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600487",
+     "name": "亨通光电",
+     "sector": "通信设备",
+     "close": 38.37,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002281",
+     "name": "光迅科技",
+     "sector": "通信设备",
+     "close": 102.18,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002396",
+     "name": "星网锐捷",
+     "sector": "通信设备",
+     "close": 24.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002792",
+     "name": "通宇通讯",
+     "sector": "通信设备",
+     "close": 21.77,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600776",
+     "name": "东方通信",
+     "sector": "通信设备",
+     "close": 12.44,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002881",
+     "name": "美格智能",
+     "sector": "通信设备",
+     "close": 40.13,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002467",
+     "name": "二六三",
+     "sector": "通信设备",
+     "close": 7.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601985",
+     "name": "中国核电",
+     "sector": "电力",
+     "close": 9.62,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "003816",
+     "name": "中国广核",
+     "sector": "电力",
+     "close": 4.67,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601778",
+     "name": "晶科科技",
+     "sector": "电力",
+     "close": 2.8,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603105",
+     "name": "芯能科技",
+     "sector": "电力",
+     "close": 9.05,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605580",
+     "name": "恒盛能源",
+     "sector": "电力",
+     "close": 14.28,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600396",
+     "name": "华电辽能",
+     "sector": "电力",
+     "close": 9.81,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600475",
+     "name": "华光环能",
+     "sector": "电力",
+     "close": 11.21,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601908",
+     "name": "京运通",
+     "sector": "电力",
+     "close": 2.69,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002371",
+     "name": "北方华创",
+     "sector": "半导体",
+     "close": 556.58,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600584",
+     "name": "长电科技",
+     "sector": "半导体",
+     "close": 54.77,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603690",
+     "name": "至纯科技",
+     "sector": "半导体",
+     "close": 21.25,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600520",
+     "name": "三佳科技",
+     "sector": "半导体",
+     "close": 21.44,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600877",
+     "name": "电科芯片",
+     "sector": "半导体",
+     "close": 14.16,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600641",
+     "name": "先导基电",
+     "sector": "半导体",
+     "close": 32.15,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603991",
+     "name": "领先股份",
+     "sector": "半导体",
+     "close": 126.0,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002077",
+     "name": "大港股份",
+     "sector": "半导体",
+     "close": 14.63,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600938",
+     "name": "中国海油",
+     "sector": "油气开采及服务",
+     "close": 29.79,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601857",
+     "name": "中国石油",
+     "sector": "油气开采及服务",
+     "close": 12.33,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601808",
+     "name": "中海油服",
+     "sector": "油气开采及服务",
+     "close": 12.63,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600968",
+     "name": "海油发展",
+     "sector": "油气开采及服务",
+     "close": 4.53,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603727",
+     "name": "博迈科",
+     "sector": "油气开采及服务",
+     "close": 18.59,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603619",
+     "name": "中曼石油",
+     "sector": "油气开采及服务",
+     "close": 16.98,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002828",
+     "name": "贝肯能源",
+     "sector": "油气开采及服务",
+     "close": 8.25,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002554",
+     "name": "惠博普",
+     "sector": "油气开采及服务",
+     "close": 2.28,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600547",
+     "name": "山东黄金",
+     "sector": "贵金属",
+     "close": 25.05,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600489",
+     "name": "中金黄金",
+     "sector": "贵金属",
+     "close": 19.44,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002155",
+     "name": "湖南黄金",
+     "sector": "贵金属",
+     "close": 18.22,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600988",
+     "name": "赤峰黄金",
+     "sector": "贵金属",
+     "close": 39.11,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001337",
+     "name": "四川黄金",
+     "sector": "贵金属",
+     "close": 36.19,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601020",
+     "name": "华钰矿业",
+     "sector": "贵金属",
+     "close": 11.96,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002716",
+     "name": "湖南白银",
+     "sector": "贵金属",
+     "close": 6.94,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603132",
+     "name": "金徽股份",
+     "sector": "贵金属",
+     "close": 16.36,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600048",
+     "name": "保利发展",
+     "sector": "房地产",
+     "close": 5.41,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000002",
+     "name": "万科A",
+     "sector": "房地产",
+     "close": 2.98,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002244",
+     "name": "滨江集团",
+     "sector": "房地产",
+     "close": 8.71,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600325",
+     "name": "华发股份",
+     "sector": "房地产",
+     "close": 1.54,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000573",
+     "name": "粤宏远A",
+     "sector": "房地产",
+     "close": 5.07,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600266",
+     "name": "城建发展",
+     "sector": "房地产",
+     "close": 3.62,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002968",
+     "name": "新大正",
+     "sector": "房地产",
+     "close": 8.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600376",
+     "name": "首开股份",
+     "sector": "房地产",
+     "close": 3.72,
+     "px": null,
+     "inZone": null
+    }
+   ],
+   "breakoutPool": [
+    {
+     "code": "600487",
+     "name": "亨通光电",
+     "sector": "通信设备",
+     "close": 38.37,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002371",
+     "name": "北方华创",
+     "sector": "半导体",
+     "close": 556.58,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600584",
+     "name": "长电科技",
+     "sector": "半导体",
+     "close": 54.77,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002077",
+     "name": "大港股份",
+     "sector": "半导体",
+     "close": 14.63,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603132",
+     "name": "金徽股份",
+     "sector": "贵金属",
+     "close": 16.36,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000021",
+     "name": "深科技",
+     "sector": "电子信息",
+     "close": 25.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002611",
+     "name": "东方精工",
+     "sector": "机械行业",
+     "close": 13.37,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000837",
+     "name": "秦川机床",
+     "sector": "机械行业",
+     "close": 10.41,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601727",
+     "name": "上海电气",
+     "sector": "发电设备",
+     "close": 6.16,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002372",
+     "name": "伟星新材",
+     "sector": "建筑建材",
+     "close": 8.69,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603986",
+     "name": "兆易创新",
+     "sector": "半导体",
+     "close": 225.12,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000766",
+     "name": "通化金马",
+     "sector": "生物制药",
+     "close": 11.59,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000831",
+     "name": "中国稀土",
+     "sector": "有色金属",
+     "close": 43.25,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002837",
+     "name": "英维克",
+     "sector": "机械设备",
+     "close": 34.21,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000786",
+     "name": "北新建材",
+     "sector": "建筑建材",
+     "close": 16.07,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600699",
+     "name": "均胜电子",
+     "sector": "汽车制造",
+     "close": 19.15,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000988",
+     "name": "华工科技",
+     "sector": "仪器仪表",
+     "close": 67.11,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605358",
+     "name": "立昂微",
+     "sector": "集成电路",
+     "close": 28.72,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603516",
+     "name": "淳中科技",
+     "sector": "计算机设备",
+     "close": 46.6,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001223",
+     "name": "欧克科技",
+     "sector": "未分类",
+     "close": 37.66,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002531",
+     "name": "天顺风能",
+     "sector": "发电设备",
+     "close": 5.51,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001233",
+     "name": "海安集团",
+     "sector": "轮胎",
+     "close": 45.38,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603283",
+     "name": "赛腾股份",
+     "sector": "其它专用机械",
+     "close": 39.58,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600330",
+     "name": "天通股份",
+     "sector": "电子信息",
+     "close": 14.67,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000962",
+     "name": "东方钽业",
+     "sector": "有色金属",
+     "close": 34.7,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000788",
+     "name": "北大医药",
+     "sector": "生物制药",
+     "close": 5.6,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000977",
+     "name": "浪潮信息",
+     "sector": "电子信息",
+     "close": 46.75,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002484",
+     "name": "江海股份",
+     "sector": "电子器件",
+     "close": 31.28,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000070",
+     "name": "特发信息",
+     "sector": "电子信息",
+     "close": 11.95,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002480",
+     "name": "新筑股份",
+     "sector": "电力",
+     "close": 5.77,
+     "px": null,
+     "inZone": null
+    }
+   ],
+   "harmonic": [
+    {
+     "code": "002281",
+     "name": "光迅科技",
+     "sector": "通信设备",
+     "close": 102.18,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002881",
+     "name": "美格智能",
+     "sector": "通信设备",
+     "close": 40.13,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002520",
+     "name": "日发精机",
+     "sector": "机械行业",
+     "close": 7.08,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000823",
+     "name": "超声电子",
+     "sector": "元件",
+     "close": 20.1,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603220",
+     "name": "中贝通信",
+     "sector": "通信配套服务",
+     "close": 15.11,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000981",
+     "name": "山子高科",
+     "sector": "房地产",
+     "close": 1.99,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000021",
+     "name": "深科技",
+     "sector": "电子信息",
+     "close": 25.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001382",
+     "name": "新亚电缆",
+     "sector": "电网设备",
+     "close": 15.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603266",
+     "name": "天龙股份",
+     "sector": "汽车零部件",
+     "close": 16.26,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600114",
+     "name": "东睦股份",
+     "sector": "通用设备",
+     "close": 22.77,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000668",
+     "name": "荣丰控股",
+     "sector": "房地产",
+     "close": 15.54,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603000",
+     "name": "人民网",
+     "sector": "电子信息",
+     "close": 15.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603036",
+     "name": "如通股份",
+     "sector": "冶金矿采化工设备",
+     "close": 13.47,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600371",
+     "name": "万向德农",
+     "sector": "农林牧渔",
+     "close": 11.41,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603163",
+     "name": "圣晖集成",
+     "sector": "建筑装饰",
+     "close": 64.79,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000812",
+     "name": "陕西金叶",
+     "sector": "包装印刷",
+     "close": 3.9,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601006",
+     "name": "大秦铁路",
+     "sector": "交通运输",
+     "close": 4.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600406",
+     "name": "国电南瑞",
+     "sector": "电网设备",
+     "close": 25.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600795",
+     "name": "国电电力",
+     "sector": "电力行业",
+     "close": 5.34,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000993",
+     "name": "闽东电力",
+     "sector": "电力",
+     "close": 12.87,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002005",
+     "name": "德豪润达",
+     "sector": "小家电",
+     "close": 2.01,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000603",
+     "name": "盛达资源",
+     "sector": "有色金属",
+     "close": 28.01,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601975",
+     "name": "招商南油",
+     "sector": "未分类",
+     "close": 3.44,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002338",
+     "name": "奥普光电",
+     "sector": "仪器仪表",
+     "close": 39.5,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002213",
+     "name": "大为股份",
+     "sector": "汽车制造",
+     "close": 22.18,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603399",
+     "name": "永杉锂业",
+     "sector": "能源金属",
+     "close": 10.98,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000001",
+     "name": "平安银行",
+     "sector": "金融行业",
+     "close": 11.7,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001339",
+     "name": "智微智能",
+     "sector": "未分类",
+     "close": 58.9,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601916",
+     "name": "浙商银行",
+     "sector": "未分类",
+     "close": 2.97,
+     "px": null,
+     "inZone": null
+    }
+   ],
+   "duanban_confirmed": [
+    {
+     "code": "603316",
+     "name": "诚邦股份",
+     "sector": "半导体",
+     "close": 14.41,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002248",
+     "name": "华东数控",
+     "sector": "通用设备",
+     "close": 10.37,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000572",
+     "name": "海马汽车",
+     "sector": "汽车整车",
+     "close": 3.5,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002031",
+     "name": "巨轮智能",
+     "sector": "专用设备",
+     "close": 5.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603400",
+     "name": "华之杰",
+     "sector": "通用设备",
+     "close": 41.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "003030",
+     "name": "祖名股份",
+     "sector": "农产品加工",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600468",
+     "name": "百利电气",
+     "sector": "电网设备",
+     "close": 5.83,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002467",
+     "name": "二六三",
+     "sector": "通信服务",
+     "close": 7.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001229",
+     "name": "魅视科技",
+     "sector": "计算机设备",
+     "close": 32.14,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600444",
+     "name": "国机通用",
+     "sector": "专用设备",
+     "close": 14.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603335",
+     "name": "迪生力",
+     "sector": "汽车零部件",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600776",
+     "name": "东方通信",
+     "sector": "通信设备",
+     "close": 12.44,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603169",
+     "name": "兰石重装",
+     "sector": "专用设备",
+     "close": 6.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002935",
+     "name": "天奥电子",
+     "sector": "军工电子",
+     "close": 14.8,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002968",
+     "name": "新大正",
+     "sector": "房地产",
+     "close": 8.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000678",
+     "name": "襄阳轴承",
+     "sector": "汽车零部件",
+     "close": 18.68,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600785",
+     "name": "新华百货",
+     "sector": "零售",
+     "close": 11.58,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600376",
+     "name": "首开股份",
+     "sector": "房地产",
+     "close": 3.72,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001382",
+     "name": "新亚电缆",
+     "sector": "电网设备",
+     "close": 15.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002881",
+     "name": "美格智能",
+     "sector": "通信设备",
+     "close": 40.13,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603728",
+     "name": "鸣志电器",
+     "sector": "电机",
+     "close": 62.64,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600877",
+     "name": "电科芯片",
+     "sector": "半导体",
+     "close": 14.16,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002969",
+     "name": "嘉美包装",
+     "sector": "包装印刷",
+     "close": 8.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002009",
+     "name": "天奇股份",
+     "sector": "专用设备",
+     "close": 16.9,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600103",
+     "name": "青山纸业",
+     "sector": "造纸",
+     "close": 3.72,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600793",
+     "name": "宜宾纸业",
+     "sector": "造纸",
+     "close": 15.67,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600592",
+     "name": "龙溪股份",
+     "sector": "通用设备",
+     "close": 16.45,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603399",
+     "name": "永杉锂业",
+     "sector": "能源金属",
+     "close": 10.98,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603196",
+     "name": "璞源材料",
+     "sector": "电池",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000818",
+     "name": "航锦科技",
+     "sector": "化学原料",
+     "close": 12.67,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002133",
+     "name": "广宇集团",
+     "sector": "房地产",
+     "close": 2.63,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000068",
+     "name": "华控赛格",
+     "sector": "环境治理",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000676",
+     "name": "智度股份",
+     "sector": "文化传媒",
+     "close": 6.75,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000890",
+     "name": "法尔胜",
+     "sector": "环保设备",
+     "close": 5.21,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603200",
+     "name": "上海洗霸",
+     "sector": "环境治理",
+     "close": 43.86,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002576",
+     "name": "通达动力",
+     "sector": "电机",
+     "close": 13.95,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600854",
+     "name": "春兰股份",
+     "sector": "白色家电",
+     "close": 4.29,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002077",
+     "name": "大港股份",
+     "sector": "半导体",
+     "close": 14.63,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600171",
+     "name": "上海贝岭",
+     "sector": "半导体",
+     "close": 25.01,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000593",
+     "name": "德龙汇能",
+     "sector": "燃气",
+     "close": 19.72,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600903",
+     "name": "贵州燃气",
+     "sector": "燃气",
+     "close": 6.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002058",
+     "name": "紫竹高科",
+     "sector": "电池",
+     "close": 21.65,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002674",
+     "name": "兴业科技",
+     "sector": "纺织制造",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603637",
+     "name": "镇海股份",
+     "sector": "建筑装饰",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603158",
+     "name": "腾龙股份",
+     "sector": "汽车零部件",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603448",
+     "name": "天博智能",
+     "sector": "汽车零部件",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002992",
+     "name": "宝明科技",
+     "sector": "光学光电子",
+     "close": 29.83,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002010",
+     "name": "传化智联",
+     "sector": "物流",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000533",
+     "name": "顺钠股份",
+     "sector": "电网设备",
+     "close": 10.1,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600726",
+     "name": "华电能源",
+     "sector": "电力",
+     "close": 4.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603667",
+     "name": "五洲新春",
+     "sector": "通用设备",
+     "close": 62.17,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605011",
+     "name": "杭州热电",
+     "sector": "电力",
+     "close": 18.68,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600475",
+     "name": "华光环能",
+     "sector": "电力",
+     "close": 11.21,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001896",
+     "name": "豫能控股",
+     "sector": "电力",
+     "close": 8.6,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001230",
+     "name": "劲旅环境",
+     "sector": "环境治理",
+     "close": 14.71,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603266",
+     "name": "天龙股份",
+     "sector": "汽车零部件",
+     "close": 16.26,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002888",
+     "name": "惠威科技",
+     "sector": "消费电子",
+     "close": 16.61,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603758",
+     "name": "秦安股份",
+     "sector": "汽车零部件",
+     "close": 9.29,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605555",
+     "name": "德昌股份",
+     "sector": "小家电",
+     "close": 11.77,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000559",
+     "name": "万向钱潮",
+     "sector": "汽车零部件",
+     "close": 11.62,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002599",
+     "name": "盛通股份",
+     "sector": "包装印刷",
+     "close": 5.9,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605378",
+     "name": "野马电池",
+     "sector": "电池",
+     "close": 16.74,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000530",
+     "name": "冰山冷热",
+     "sector": "通用设备",
+     "close": 10.36,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603103",
+     "name": "横店影视",
+     "sector": "影视院线",
+     "close": 18.45,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600127",
+     "name": "金健米业",
+     "sector": "农产品加工",
+     "close": 8.73,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002623",
+     "name": "亚玛顿",
+     "sector": "光伏设备",
+     "close": 20.72,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000978",
+     "name": "桂林旅游",
+     "sector": "旅游及酒店",
+     "close": 6.36,
+     "px": null,
+     "inZone": null
+    }
+   ],
+   "duanban_watching": [
+    {
+     "code": "002642",
+     "name": "荣联科技",
+     "sector": "IT服务",
+     "close": 11.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002197",
+     "name": "证通电子",
+     "sector": "IT服务",
+     "close": 8.93,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002017",
+     "name": "东信和平",
+     "sector": "通信设备",
+     "close": 18.46,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603009",
+     "name": "北特科技",
+     "sector": "汽车零部件",
+     "close": 71.87,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000721",
+     "name": "西安饮食",
+     "sector": "旅游及酒店",
+     "close": 10.43,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000586",
+     "name": "汇源通信",
+     "sector": "通信设备",
+     "close": 12.39,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002979",
+     "name": "雷赛智能",
+     "sector": "自动化设备",
+     "close": 55.38,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002163",
+     "name": "海南发展",
+     "sector": "建筑装饰",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000881",
+     "name": "中广核技",
+     "sector": "化学制品",
+     "close": 6.88,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002609",
+     "name": "捷顺科技",
+     "sector": "IT服务",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001317",
+     "name": "三羊马",
+     "sector": "物流",
+     "close": 44.96,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603163",
+     "name": "圣晖集成",
+     "sector": "建筑装饰",
+     "close": 64.79,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002693",
+     "name": "双成药业",
+     "sector": "化学制药",
+     "close": 8.09,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002258",
+     "name": "利尔化学",
+     "sector": "农化制品",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603203",
+     "name": "快克智能",
+     "sector": "自动化设备",
+     "close": 39.0,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603915",
+     "name": "国茂股份",
+     "sector": "通用设备",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605188",
+     "name": "国光连锁",
+     "sector": "零售",
+     "close": 11.07,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002682",
+     "name": "龙洲股份",
+     "sector": "物流",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603040",
+     "name": "新坐标",
+     "sector": "汽车零部件",
+     "close": 49.66,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000566",
+     "name": "海南海药",
+     "sector": "化学制药",
+     "close": 3.78,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600658",
+     "name": "电子城",
+     "sector": "房地产",
+     "close": 4.31,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603933",
+     "name": "睿能科技",
+     "sector": "自动化设备",
+     "close": 17.94,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002565",
+     "name": "顺灏股份",
+     "sector": "包装印刷",
+     "close": 9.31,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603109",
+     "name": "神驰机电",
+     "sector": "通用设备",
+     "close": 17.92,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600201",
+     "name": "生物股份",
+     "sector": "农化制品",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002086",
+     "name": "东方海洋",
+     "sector": "农产品加工",
+     "close": 6.2,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600381",
+     "name": "青海春天",
+     "sector": "食品加工制造",
+     "close": 5.71,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002660",
+     "name": "茂硕电源",
+     "sector": "消费电子",
+     "close": 8.02,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002119",
+     "name": "康强电子",
+     "sector": "半导体",
+     "close": 21.92,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002617",
+     "name": "露笑科技",
+     "sector": "电力",
+     "close": 5.7,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603098",
+     "name": "森特股份",
+     "sector": "建筑装饰",
+     "close": 12.51,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603069",
+     "name": "海汽集团",
+     "sector": "公路铁路运输",
+     "close": 11.78,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600821",
+     "name": "金开新能",
+     "sector": "电力",
+     "close": 5.28,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600126",
+     "name": "杭钢股份",
+     "sector": "钢铁",
+     "close": 6.07,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001208",
+     "name": "华菱线缆",
+     "sector": "电网设备",
+     "close": 12.96,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600719",
+     "name": "大连热电",
+     "sector": "电力",
+     "close": 8.2,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600576",
+     "name": "祥源文旅",
+     "sector": "旅游及酒店",
+     "close": 5.01,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002364",
+     "name": "中恒电气",
+     "sector": "其他电源设备",
+     "close": 27.99,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600641",
+     "name": "先导基电",
+     "sector": "半导体",
+     "close": 32.15,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603690",
+     "name": "至纯科技",
+     "sector": "半导体",
+     "close": 21.25,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600396",
+     "name": "华电辽能",
+     "sector": "电力",
+     "close": 9.81,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605068",
+     "name": "明新旭腾",
+     "sector": "汽车零部件",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "605099",
+     "name": "共创草坪",
+     "sector": "家居用品",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603191",
+     "name": "望变电气",
+     "sector": "电网设备",
+     "close": 12.19,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002696",
+     "name": "百洋股份",
+     "sector": "养殖业",
+     "close": 7.27,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600375",
+     "name": "汉马科技",
+     "sector": "汽车整车",
+     "close": 3.29,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603595",
+     "name": "东尼电子",
+     "sector": "消费电子",
+     "close": 30.62,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600868",
+     "name": "梅雁吉祥",
+     "sector": "电力",
+     "close": 2.6,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002255",
+     "name": "海陆重工",
+     "sector": "其他电源设备",
+     "close": 7.08,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002320",
+     "name": "海峡股份",
+     "sector": "港口航运",
+     "close": 5.69,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000993",
+     "name": "闽东电力",
+     "sector": "电力",
+     "close": 12.87,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603668",
+     "name": "天马科技",
+     "sector": "养殖业",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001212",
+     "name": "中旗新材",
+     "sector": "建筑材料",
+     "close": 31.25,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600403",
+     "name": "大有能源",
+     "sector": "煤炭开采加工",
+     "close": 5.66,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001232",
+     "name": "嘉立创",
+     "sector": "元件",
+     "close": 187.71,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000546",
+     "name": "金圆股份",
+     "sector": "环境治理",
+     "close": 4.19,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002235",
+     "name": "安妮股份",
+     "sector": "造纸",
+     "close": 6.52,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000635",
+     "name": "英力特",
+     "sector": "化学原料",
+     "close": 7.24,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001201",
+     "name": "东瑞股份",
+     "sector": "养殖业",
+     "close": 20.94,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603307",
+     "name": "扬州金泉",
+     "sector": "服装家纺",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "000955",
+     "name": "欣龙控股",
+     "sector": "纺织制造",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002838",
+     "name": "道恩股份",
+     "sector": "塑料制品",
+     "close": 23.32,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001259",
+     "name": "利仁科技",
+     "sector": "小家电",
+     "close": 36.18,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600223",
+     "name": "福瑞达",
+     "sector": "美容护理",
+     "close": 5.81,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002692",
+     "name": "远程股份",
+     "sector": "电网设备",
+     "close": 3.93,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002641",
+     "name": "公元股份",
+     "sector": "建筑材料",
+     "close": null,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600173",
+     "name": "卧龙新能",
+     "sector": "电力",
+     "close": 4.88,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "003039",
+     "name": "顺控发展",
+     "sector": "环境治理",
+     "close": 12.54,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002005",
+     "name": "德豪润达",
+     "sector": "小家电",
+     "close": 2.01,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "601908",
+     "name": "京运通",
+     "sector": "电力",
+     "close": 2.69,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002480",
+     "name": "新筑股份",
+     "sector": "电力",
+     "close": 5.77,
+     "px": null,
+     "inZone": null
+    }
+   ],
+   "chen_loose": [
+    {
+     "code": "600719",
+     "name": "大连热电",
+     "sector": "电力",
+     "close": 8.2,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "001382",
+     "name": "新亚电缆",
+     "sector": "电网设备",
+     "close": 15.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600850",
+     "name": "电科数字",
+     "sector": "IT服务",
+     "close": 15.22,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002969",
+     "name": "嘉美包装",
+     "sector": "包装印刷",
+     "close": 8.57,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600877",
+     "name": "电科芯片",
+     "sector": "半导体",
+     "close": 14.16,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002888",
+     "name": "惠威科技",
+     "sector": "消费电子",
+     "close": 16.61,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603266",
+     "name": "天龙股份",
+     "sector": "汽车零部",
+     "close": 16.26,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603098",
+     "name": "森特股份",
+     "sector": "建筑装饰",
+     "close": 12.51,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603933",
+     "name": "睿能科技",
+     "sector": "自动化设",
+     "close": 17.94,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002212",
+     "name": "天融信",
+     "sector": "软件开发",
+     "close": 6.86,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "600903",
+     "name": "贵州燃气",
+     "sector": "燃气",
+     "close": 6.4,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "002058",
+     "name": "紫竹高科",
+     "sector": "电池",
+     "close": 21.65,
+     "px": null,
+     "inZone": null
+    },
+    {
+     "code": "603119",
+     "name": "浙江荣泰",
+     "sector": "汽车零部",
+     "close": 65.29,
+     "px": null,
+     "inZone": null
+    }
+   ]
   }
  },
- "updatedAt": "2026-12-18 16:30:54"
+ "updatedAt": "2026-12-21 16:33:04"
 }

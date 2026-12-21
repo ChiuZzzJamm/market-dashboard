@@ -503,7 +503,9 @@ def run(write=False, quiet=False):
                    ("minN", "warnWR", "failWR", "sliceMinN", "sliceDelta", "verifyDays")},
         "modules": modules,
         "alerts": alerts,
-        "actions": sorted(store["actions"], key=lambda a: a.get("createdAt") or "", reverse=True)[:20],
+        # R100z398：data.js 与 ledger_actions.json 必须同条数（G82 硬判两处一致）——
+        # 2026-12-21 台账动作累计到 23 条，此处截断 top20 导致 20≠23 每天必 FAIL 拦部署。
+        "actions": sorted(store["actions"], key=lambda a: a.get("createdAt") or "", reverse=True),
         "weights": weights,
         "counts": {"proposed": sum(1 for a in store["actions"] if a.get("status") == "proposed"),
                    "applied": sum(1 for a in store["actions"] if a.get("status") == "applied"),

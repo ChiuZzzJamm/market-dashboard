@@ -426,7 +426,71 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "b0c261c0ad",
+   "module": "duanban_watching",
+   "modules": [
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "其他电子",
+   "kind": "filter",
+   "rule": "「断板·观察池」的 板块 = 其他电子 偏弱（13% vs 整体 41%）",
+   "evidence": {
+    "delta": -0.276,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-21 19:49",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "c2d6a1e63e",
+   "module": "all",
+   "modules": [
+    "ai",
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "零售",
+   "kind": "filter",
+   "rule": "板块 = 零售 在 2 个池里都偏弱（切片 0%~4% vs 整体 38%）→ 建议剔除",
+   "evidence": {
+    "delta": -0.365,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-21 19:49",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "8bb3f19aae",
+   "module": "duanban_confirmed",
+   "modules": [
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "贵金属",
+   "kind": "filter",
+   "rule": "「断板·确认池」的 板块 = 贵金属 偏弱（7% vs 整体 35%）",
+   "evidence": {
+    "delta": -0.285,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-21 19:49",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-21 10:08"
+ "updatedAt": "2026-12-21 19:57"
 }
