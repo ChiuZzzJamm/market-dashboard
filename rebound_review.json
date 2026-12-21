@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-21 19:56",
- "n": 506,
- "okN": 116,
+ "asOf": "2026-12-21 20:02",
+ "n": 508,
+ "okN": 118,
  "failN": 390,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
-  "minVolPct": 62.3,
-  "reboundVolPct": 104.0
+  "minVolPct": 62.4,
+  "reboundVolPct": 103.2
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -17,6 +17,44 @@
  "brokeRate": 4,
  "failBrokeRate": 6,
  "rows": [
+  {
+   "code": "603926",
+   "name": "铁流股份",
+   "date": "2026-12-21",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-16",
+   "breakDate": "2026-12-17",
+   "breakMult": 1.32,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 68,
+   "brokePreLow": false,
+   "preLow": 20.18,
+   "reboundVolPct": 59,
+   "reboundPct": 9.99
+  },
+  {
+   "code": "002212",
+   "name": "天融信",
+   "date": "2026-12-21",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-16",
+   "breakDate": "2026-12-17",
+   "breakMult": 2.71,
+   "breakType": "倍量",
+   "washDays": 1,
+   "minVolPct": 65,
+   "brokePreLow": false,
+   "preLow": 6.03,
+   "reboundVolPct": 55,
+   "reboundPct": 10.06
+  },
   {
    "code": "603316",
    "name": "诚邦股份",
