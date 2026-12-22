@@ -476,7 +476,7 @@ def _compute_fail_pool(prev_pools, today_codes, cur_info, today, bars_map=None):
             else:
                 reason = '形态失效（最新 K 线使 XABCD 摆动结构不再成立，不再符合谐波几何）'
         elif cur.get('dead'):
-            reason = '跌破止损位（' + str(info.get('stop')) + '），形态破位失效'
+            reason = '收盘跌破止损位（' + str(info.get('stop')) + '），形态破位失效'
         else:
             dist = cur.get('distToPrzPct')
             reason = '价格远离反转区（距 PRZ ' + (str(dist) + '%' if dist is not None else '') + '，D 结构走完失效）'

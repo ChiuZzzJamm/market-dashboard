@@ -196,7 +196,7 @@ def analyze(board):
                      close=round(float(kl[-1][2]), 2),
                      basis=(f'板块指数昨收 {float(kl[-1][2]):.2f}、'
                             f'{ATR_N} 日 ATR {ap:.2f}%：回踩 {s:.2f}% 视为有承接（再深就不是回踩），'
-                            f'涨过 {c:.2f}% 视为追高（不追），跌破 {v:.2f}% 视为逻辑失效'))
+                            f'涨过 {c:.2f}% 视为追高（不追），收盘跌破 {v:.2f}% 视为逻辑失效'))
     return fund, entry
 
 

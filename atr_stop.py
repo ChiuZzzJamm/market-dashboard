@@ -302,7 +302,7 @@ def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=N
     if form_stop and float(form_stop) > 0 and float(form_stop) < close:
         stop = float(form_stop)
         wid_f = (close - stop) / close
-        basis_parts.append('止损锚＝涨停日（%s）最低价 %.2f——反包启动位下沿，跌破即这波失败'
+        basis_parts.append('止损锚＝涨停日（%s）最低价 %.2f——反包启动位下沿，收盘跌破即这波失败'
                            % (form_date or '', stop))
         if wid_f > WID_MAX:
             basis_parts.append('宽度 %.1f%% 超 ATR 默认上限 %.0f%%：按风险预算反算小仓位，'

@@ -3134,6 +3134,7 @@ def build_module(pairs, D):
     _downShare, _stress = market_stress(D)
     _demoted = []
     _excused = []
+    _held = []          # 2026-12-22：洗盘第 2 日未反包·守 MA5+站上均价 → 保留确认池
     for _e in list(confirmed):
         _m = _mm.get(str(_e.get("code")))
         _tag, _ok = minute_tag(_m)
@@ -3145,6 +3146,19 @@ def build_module(pairs, D):
                             ("hold", "tailRedPct", "burstN", "earlyBurst", "limitUp", "red", "green",
                              # 2026-12-01：拉升失败 / 弱势震荡 —— 用户要的「有拉升但卖盘太多」这类
                              "pullVerdict", "riseVol", "fallVol")}
+        # 2026-12-22 学习决策（璞源 603196，用户拍板「直接改」）：
+        # 「洗盘第 2 日未反包」≠ 失效。洗盘第 3 日（days_ago>=4）若 ① 收盘仍站上 MA5（ma5gap>=0）
+        # 且 ② 当日分时站上均价（aboveVwap True），则「尾盘走弱 / 分时未承接」都不自动降级，
+        # 保留在确认池（弱信号仍留在 minuteTag 里给读者看，只加 holdKeep 标记）。
+        _hold_keep = bool(
+            str(_e.get("stage") or "").startswith("形态确认")
+            and isinstance(_e.get("days_ago"), (int, float)) and _e.get("days_ago") >= 4
+            and isinstance(_e.get("ma5gap"), (int, float)) and _e.get("ma5gap") >= 0
+            and isinstance(_m, dict) and _m.get("aboveVwap") is True
+        )
+        if _hold_keep:
+            _e["holdKeep"] = True
+            _held.append(_e.get("name") or _e.get("code"))
         # 极端弱市（跌家 ≥70%）里的「分时未承接」多为大盘拖累，不降级、不改 stage，
         # 只在条目上标注 relativeStrength，让读者知道这是市场性弱势而非个股崩坏。
         # 2026-12-11 优化②：尾盘 14:50 之后红柱占比 <40% 且当日仍是涨的 → 「尾盘走弱」。
@@ -3154,7 +3168,7 @@ def build_module(pairs, D):
             _tail = _m.get("tailRedPct")
             _p0 = _e.get("pct")
             if isinstance(_tail, (int, float)) and _tail < 40 \
-                    and isinstance(_p0, (int, float)) and _p0 > 0:
+                    and isinstance(_p0, (int, float)) and _p0 > 0 and not _hold_keep:
                 _e["tailWeak"] = True
                 _e.setdefault("minute", {})["tailRedPct"] = _tail
                 confirmed.remove(_e)
@@ -3171,7 +3185,7 @@ def build_module(pairs, D):
             _e["minuteTag"] = "弱市跟随（跌家 %d%%）" % round(_downShare * 100)
             _excused.append(_e.get("name") or _e.get("code"))
             continue
-        if _ok is False or _m is None:
+        if (_ok is False or _m is None) and not _hold_keep:
             confirmed.remove(_e)
             # 用户口径：没有分时就不做判断——无分时的票不进确认池，降到观察池「无分时待补」。
             _e["stage"] = "分时未承接" if _ok is False else "无分时待补"
@@ -3229,6 +3243,9 @@ def build_module(pairs, D):
     if _excused:
         print("[minute] 极端弱市（跌家 %d%%）→ 分时弱势不降级 %d 只：%s"
               % (round(_downShare * 100), len(_excused), "、".join(_excused[:6])), file=sys.stderr)
+    if _held:
+        print("[minute] 洗盘第2日未反包·收盘守MA5且分时站上均价 → 保留确认池 %d 只：%s"
+              % (len(_held), "、".join(_held[:6])), file=sys.stderr)
     # R98k：池级微调——确认池走完全流程形态更完整 +4；观察池仍在形成中 -2
     # R100z197（2026-10-24 用户拍板）：**只调 AI 真给过的值**。
     # 原写法 `(e.get("probability") or 50) ± 4/2` 才是「基线 48%/54%」的真正产地——
