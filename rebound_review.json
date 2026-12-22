@@ -1,13 +1,13 @@
 {
- "asOf": "2026-12-22 19:47",
- "n": 522,
- "okN": 118,
+ "asOf": "2026-12-22 21:59",
+ "n": 523,
+ "okN": 119,
  "failN": 404,
  "avg": {
   "breakMult": 1.9,
   "washDays": 1.8,
-  "minVolPct": 62.4,
-  "reboundVolPct": 154.8
+  "minVolPct": 62.3,
+  "reboundVolPct": 154.2
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -17,6 +17,25 @@
  "brokeRate": 4,
  "failBrokeRate": 6,
  "rows": [
+  {
+   "code": "603196",
+   "name": "璞源材料",
+   "date": "2026-12-22",
+   "pool": "断板反包",
+   "status": "成功",
+   "note": "手动登记",
+   "ok": true,
+   "ztDate": "2026-12-16",
+   "breakDate": "2026-12-17",
+   "breakMult": 1.53,
+   "breakType": "倍量",
+   "washDays": 2,
+   "minVolPct": 55,
+   "brokePreLow": false,
+   "preLow": 12.82,
+   "reboundVolPct": 90,
+   "reboundPct": 10.0
+  },
   {
    "code": "603926",
    "name": "铁流股份",
