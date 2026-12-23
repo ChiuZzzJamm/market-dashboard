@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-23 19:58",
+ "asOf": "2026-12-24 07:20",
  "n": 534,
  "okN": 119,
  "failN": 415,
@@ -7,7 +7,7 @@
   "breakMult": 1.9,
   "washDays": 1.8,
   "minVolPct": 62.3,
-  "reboundVolPct": 153.4
+  "reboundVolPct": 74.2
  },
  "failAvg": {
   "breakMult": 2.4,
@@ -783,7 +783,7 @@
    "preLow": 38.15,
    "segLow": 45.2,
    "reboundPct": -1.28,
-   "reboundVolPct": 1969
+   "reboundVolPct": 20
   },
   {
    "code": "600706",
@@ -1062,7 +1062,7 @@
    "preLow": 5.48,
    "segLow": 7.61,
    "reboundPct": -3.99,
-   "reboundVolPct": 1827
+   "reboundVolPct": 18
   },
   {
    "code": "603890",
@@ -1282,7 +1282,7 @@
    "preLow": 5.61,
    "segLow": 6.35,
    "reboundPct": -1.82,
-   "reboundVolPct": 1512
+   "reboundVolPct": 15
   },
   {
    "code": "002685",
@@ -1342,7 +1342,7 @@
    "preLow": 15.03,
    "segLow": 17.69,
    "reboundPct": -1.52,
-   "reboundVolPct": 1808
+   "reboundVolPct": 18
   },
   {
    "code": "002570",
@@ -1362,7 +1362,7 @@
    "preLow": 4.12,
    "segLow": 4.71,
    "reboundPct": -1.23,
-   "reboundVolPct": 1707
+   "reboundVolPct": 17
   },
   {
    "code": "002406",
@@ -1482,7 +1482,7 @@
    "preLow": 3.43,
    "segLow": 3.47,
    "reboundPct": -4.13,
-   "reboundVolPct": 1873
+   "reboundVolPct": 19
   },
   {
    "code": "000910",
@@ -1502,7 +1502,7 @@
    "preLow": 4.33,
    "segLow": 4.82,
    "reboundPct": -2.32,
-   "reboundVolPct": 1971
+   "reboundVolPct": 20
   },
   {
    "code": "000668",
@@ -1542,7 +1542,7 @@
    "preLow": 5.16,
    "segLow": 5.5,
    "reboundPct": -2.07,
-   "reboundVolPct": 1520
+   "reboundVolPct": 15
   },
   {
    "code": "603929",
@@ -1582,7 +1582,7 @@
    "preLow": 12.18,
    "segLow": 14.93,
    "reboundPct": -1.58,
-   "reboundVolPct": 1709
+   "reboundVolPct": 17
   },
   {
    "code": "603025",
@@ -2002,7 +2002,7 @@
    "preLow": 11.3,
    "segLow": 13.44,
    "reboundPct": -2.15,
-   "reboundVolPct": 1718
+   "reboundVolPct": 17
   },
   {
    "code": "603080",
@@ -2062,7 +2062,7 @@
    "preLow": 9.75,
    "segLow": 11.1,
    "reboundPct": -2.16,
-   "reboundVolPct": 1497
+   "reboundVolPct": 15
   },
   {
    "code": "603036",
@@ -2220,7 +2220,7 @@
    "minVolPct": 74,
    "brokePreLow": false,
    "preLow": 3.73,
-   "reboundVolPct": 1661,
+   "reboundVolPct": 17,
    "reboundPct": -1.83
   },
   {
@@ -2401,7 +2401,7 @@
    "preLow": 5.74,
    "segLow": 6.22,
    "reboundPct": -3.29,
-   "reboundVolPct": 1266
+   "reboundVolPct": 13
   },
   {
    "code": "002297",
@@ -2441,7 +2441,7 @@
    "preLow": 9.32,
    "segLow": 11.86,
    "reboundPct": -3.58,
-   "reboundVolPct": 1531
+   "reboundVolPct": 15
   },
   {
    "code": "002149",
@@ -2600,7 +2600,7 @@
    "preLow": 3.47,
    "segLow": 3.38,
    "reboundPct": -2.13,
-   "reboundVolPct": 1852
+   "reboundVolPct": 19
   },
   {
    "code": "000716",
@@ -3017,7 +3017,7 @@
    "preLow": 4.64,
    "segLow": 5.13,
    "reboundPct": -1.16,
-   "reboundVolPct": 1778
+   "reboundVolPct": 18
   },
   {
    "code": "002161",
@@ -3037,7 +3037,7 @@
    "preLow": 4.21,
    "segLow": 4.59,
    "reboundPct": -3.51,
-   "reboundVolPct": 1968
+   "reboundVolPct": 20
   },
   {
    "code": "002131",
@@ -3096,7 +3096,7 @@
    "preLow": 2.76,
    "segLow": 3.12,
    "reboundPct": 0.0,
-   "reboundVolPct": 1914
+   "reboundVolPct": 19
   },
   {
    "code": "000525",
@@ -3252,7 +3252,7 @@
    "preLow": 6.29,
    "segLow": 7.51,
    "reboundPct": -2.15,
-   "reboundVolPct": 1186
+   "reboundVolPct": 12
   },
   {
    "code": "002042",
@@ -3272,7 +3272,7 @@
    "preLow": 3.51,
    "segLow": 3.6,
    "reboundPct": -2.0,
-   "reboundVolPct": 1043
+   "reboundVolPct": 10
   },
   {
    "code": "000721",
@@ -3311,7 +3311,7 @@
    "preLow": 1.54,
    "segLow": 1.96,
    "reboundPct": -3.96,
-   "reboundVolPct": 1810
+   "reboundVolPct": 18
   },
   {
    "code": "000417",
@@ -3331,7 +3331,7 @@
    "preLow": 5.08,
    "segLow": 6.05,
    "reboundPct": -1.36,
-   "reboundVolPct": 1382
+   "reboundVolPct": 14
   },
   {
    "code": "605289",
@@ -3391,7 +3391,7 @@
    "preLow": 25.39,
    "segLow": 26.51,
    "reboundPct": -2.43,
-   "reboundVolPct": 1579
+   "reboundVolPct": 16
   },
   {
    "code": "603738",
@@ -3451,7 +3451,7 @@
    "preLow": 12.41,
    "segLow": 13.76,
    "reboundPct": -1.88,
-   "reboundVolPct": 1440
+   "reboundVolPct": 14
   },
   {
    "code": "600722",
@@ -3531,7 +3531,7 @@
    "preLow": 3.65,
    "segLow": 3.76,
    "reboundPct": -2.62,
-   "reboundVolPct": 1827
+   "reboundVolPct": 18
   },
   {
    "code": "600378",
@@ -3551,7 +3551,7 @@
    "preLow": 26.9,
    "segLow": 28.46,
    "reboundPct": -3.4,
-   "reboundVolPct": 1869
+   "reboundVolPct": 19
   },
   {
    "code": "600371",
@@ -3610,7 +3610,7 @@
    "preLow": 4.48,
    "segLow": 4.77,
    "reboundPct": -2.86,
-   "reboundVolPct": 1263
+   "reboundVolPct": 13
   },
   {
    "code": "002809",
@@ -3630,7 +3630,7 @@
    "preLow": 5.81,
    "segLow": 6,
    "reboundPct": -2.59,
-   "reboundVolPct": 1509
+   "reboundVolPct": 15
   },
   {
    "code": "002767",
@@ -3650,7 +3650,7 @@
    "preLow": 11.48,
    "segLow": 13.04,
    "reboundPct": -2.37,
-   "reboundVolPct": 1813
+   "reboundVolPct": 18
   },
   {
    "code": "002407",
@@ -3670,7 +3670,7 @@
    "preLow": 18.19,
    "segLow": 19.28,
    "reboundPct": -3.69,
-   "reboundVolPct": 1886
+   "reboundVolPct": 19
   },
   {
    "code": "002383",
@@ -3708,7 +3708,7 @@
    "minVolPct": 50,
    "brokePreLow": false,
    "preLow": 6.29,
-   "reboundVolPct": 1723,
+   "reboundVolPct": 17,
    "reboundPct": -2.15
   },
   {
@@ -3749,7 +3749,7 @@
    "preLow": 8.12,
    "segLow": 8.26,
    "reboundPct": -2.22,
-   "reboundVolPct": 1372
+   "reboundVolPct": 14
   },
   {
    "code": "002093",
@@ -3769,7 +3769,7 @@
    "preLow": 5.85,
    "segLow": 7.3,
    "reboundPct": -1.94,
-   "reboundVolPct": 1444
+   "reboundVolPct": 14
   },
   {
    "code": "002065",
@@ -3789,7 +3789,7 @@
    "preLow": 5.33,
    "segLow": 6.32,
    "reboundPct": -1.29,
-   "reboundVolPct": 1439
+   "reboundVolPct": 14
   },
   {
    "code": "002058",
@@ -3849,7 +3849,7 @@
    "preLow": 5.9,
    "segLow": 6.54,
    "reboundPct": -2.84,
-   "reboundVolPct": 1060
+   "reboundVolPct": 11
   },
   {
    "code": "001322",
@@ -3909,7 +3909,7 @@
    "preLow": 5.53,
    "segLow": 5.43,
    "reboundPct": -4.04,
-   "reboundVolPct": 1871
+   "reboundVolPct": 19
   },
   {
    "code": "000564",
@@ -4028,7 +4028,7 @@
    "preLow": 7.15,
    "segLow": 7.94,
    "reboundPct": -3.03,
-   "reboundVolPct": 1333
+   "reboundVolPct": 13
   },
   {
    "code": "603881",
@@ -4048,7 +4048,7 @@
    "preLow": 16.7,
    "segLow": 18.9,
    "reboundPct": -2.54,
-   "reboundVolPct": 1925
+   "reboundVolPct": 19
   },
   {
    "code": "603738",
@@ -4147,7 +4147,7 @@
    "preLow": 16.4,
    "segLow": 20.7,
    "reboundPct": -3.58,
-   "reboundVolPct": 1532
+   "reboundVolPct": 15
   },
   {
    "code": "603109",
@@ -4227,7 +4227,7 @@
    "preLow": 3.84,
    "segLow": 4.37,
    "reboundPct": -2.49,
-   "reboundVolPct": 1229
+   "reboundVolPct": 12
   },
   {
    "code": "600722",
@@ -4399,7 +4399,7 @@
    "washDays": 1,
    "minVolPct": 64,
    "brokePreLow": false,
-   "preLow": 27.87,
+   "preLow": 27.92,
    "reboundVolPct": 64,
    "reboundPct": -4.51
   },
@@ -4541,7 +4541,7 @@
    "preLow": 6.39,
    "segLow": 6.71,
    "reboundPct": -1.02,
-   "reboundVolPct": 943
+   "reboundVolPct": 9
   },
   {
    "code": "000409",
@@ -4621,7 +4621,7 @@
    "preLow": 18.01,
    "segLow": 20.7,
    "reboundPct": -0.66,
-   "reboundVolPct": 1715
+   "reboundVolPct": 17
   },
   {
    "code": "603739",
@@ -4641,7 +4641,7 @@
    "preLow": 10.02,
    "segLow": 10.87,
    "reboundPct": -0.09,
-   "reboundVolPct": 1020
+   "reboundVolPct": 10
   },
   {
    "code": "603500",
@@ -4681,7 +4681,7 @@
    "preLow": 29.3,
    "segLow": 38.6,
    "reboundPct": -4.01,
-   "reboundVolPct": 1548
+   "reboundVolPct": 15
   },
   {
    "code": "603306",
@@ -4780,7 +4780,7 @@
    "preLow": 16.06,
    "segLow": 19.3,
    "reboundPct": -3.13,
-   "reboundVolPct": 1935
+   "reboundVolPct": 19
   },
   {
    "code": "600850",
@@ -5037,7 +5037,7 @@
    "preLow": 6.78,
    "segLow": 7.76,
    "reboundPct": -2.59,
-   "reboundVolPct": 1183
+   "reboundVolPct": 12
   },
   {
    "code": "002527",
@@ -5115,7 +5115,7 @@
    "preLow": 4.19,
    "segLow": 4.63,
    "reboundPct": -3.64,
-   "reboundVolPct": 1409
+   "reboundVolPct": 14
   },
   {
    "code": "002065",
@@ -5214,7 +5214,7 @@
    "preLow": 9.24,
    "segLow": 11.32,
    "reboundPct": -2.6,
-   "reboundVolPct": 1106
+   "reboundVolPct": 11
   },
   {
    "code": "000518",
@@ -5254,7 +5254,7 @@
    "preLow": 6.23,
    "segLow": 6.52,
    "reboundPct": -3.59,
-   "reboundVolPct": 1539
+   "reboundVolPct": 15
   },
   {
    "code": "000026",
@@ -5354,7 +5354,7 @@
    "preLow": 31.5,
    "segLow": 35.49,
    "reboundPct": -4.23,
-   "reboundVolPct": 1981
+   "reboundVolPct": 20
   },
   {
    "code": "603956",
@@ -5594,7 +5594,7 @@
    "preLow": 3.26,
    "segLow": 3.52,
    "reboundPct": -3.81,
-   "reboundVolPct": 1677
+   "reboundVolPct": 17
   },
   {
    "code": "601908",
@@ -5714,7 +5714,7 @@
    "preLow": 5.24,
    "segLow": 6.17,
    "reboundPct": -2.5,
-   "reboundVolPct": 1666
+   "reboundVolPct": 17
   },
   {
    "code": "600525",
@@ -6133,7 +6133,7 @@
    "preLow": 3.74,
    "segLow": 4.32,
    "reboundPct": -1.44,
-   "reboundVolPct": 1550
+   "reboundVolPct": 15
   },
   {
    "code": "001339",
@@ -6252,7 +6252,7 @@
    "preLow": 5.1,
    "segLow": 5.49,
    "reboundPct": -3.32,
-   "reboundVolPct": 1947
+   "reboundVolPct": 19
   },
   {
    "code": "605588",
@@ -6312,7 +6312,7 @@
    "preLow": 53.82,
    "segLow": 59.85,
    "reboundPct": -9.99,
-   "reboundVolPct": 591
+   "reboundVolPct": 6
   },
   {
    "code": "605111",
@@ -7072,7 +7072,7 @@
    "preLow": 6.53,
    "segLow": 6.95,
    "reboundPct": -2.58,
-   "reboundVolPct": 1973
+   "reboundVolPct": 20
   },
   {
    "code": "002335",
@@ -7112,7 +7112,7 @@
    "preLow": 2.67,
    "segLow": 2.95,
    "reboundPct": -3.45,
-   "reboundVolPct": 1212
+   "reboundVolPct": 12
   },
   {
    "code": "001389",
@@ -7969,7 +7969,7 @@
    "preLow": 11.23,
    "segLow": 12.28,
    "reboundPct": -0.45,
-   "reboundVolPct": 1544
+   "reboundVolPct": 15
   },
   {
    "code": "600360",
@@ -8009,7 +8009,7 @@
    "preLow": 4.62,
    "segLow": 5.05,
    "reboundPct": -2.79,
-   "reboundVolPct": 892
+   "reboundVolPct": 9
   },
   {
    "code": "600185",
@@ -8107,7 +8107,7 @@
    "minVolPct": 37,
    "brokePreLow": false,
    "preLow": 19.21,
-   "reboundVolPct": 1393,
+   "reboundVolPct": 14,
    "reboundPct": -2.44
   },
   {
@@ -8466,7 +8466,7 @@
    "minVolPct": 68,
    "brokePreLow": false,
    "preLow": 6.53,
-   "reboundVolPct": 1464,
+   "reboundVolPct": 15,
    "reboundPct": -2.58
   },
   {
@@ -8527,7 +8527,7 @@
    "preLow": 4.15,
    "segLow": 4.42,
    "reboundPct": -2.73,
-   "reboundVolPct": 1920
+   "reboundVolPct": 19
   },
   {
    "code": "002122",
@@ -8546,7 +8546,7 @@
    "minVolPct": null,
    "brokePreLow": false,
    "preLow": 2.67,
-   "reboundVolPct": 1490,
+   "reboundVolPct": 15,
    "reboundPct": -3.45
   },
   {
@@ -8565,7 +8565,7 @@
    "washDays": 2,
    "minVolPct": 71,
    "brokePreLow": false,
-   "preLow": 25.93,
+   "preLow": 26,
    "reboundVolPct": 54,
    "reboundPct": -6.46
   },
@@ -8665,7 +8665,7 @@
    "minVolPct": 56,
    "brokePreLow": false,
    "preLow": 25.65,
-   "reboundVolPct": 1791,
+   "reboundVolPct": 18,
    "reboundPct": -2.81
   },
   {
@@ -9084,7 +9084,7 @@
    "preLow": 10.46,
    "segLow": 11.3,
    "reboundPct": -1.6,
-   "reboundVolPct": 1667
+   "reboundVolPct": 17
   },
   {
    "code": "002913",
@@ -9224,7 +9224,7 @@
    "preLow": 3.23,
    "segLow": 4.21,
    "reboundPct": -3.28,
-   "reboundVolPct": 1565
+   "reboundVolPct": 16
   },
   {
    "code": "002275",
@@ -9244,7 +9244,7 @@
    "preLow": 11.99,
    "segLow": 13.15,
    "reboundPct": 0.0,
-   "reboundVolPct": 981
+   "reboundVolPct": 10
   },
   {
    "code": "002077",
@@ -9324,7 +9324,7 @@
    "preLow": 4.08,
    "segLow": 4.19,
    "reboundPct": -2.56,
-   "reboundVolPct": 1211
+   "reboundVolPct": 12
   },
   {
    "code": "000593",
@@ -9504,7 +9504,7 @@
    "preLow": 3.32,
    "segLow": 3.46,
    "reboundPct": -0.6,
-   "reboundVolPct": 1360
+   "reboundVolPct": 14
   },
   {
    "code": "600400",
@@ -9524,7 +9524,7 @@
    "preLow": 2.99,
    "segLow": 3.48,
    "reboundPct": 0.63,
-   "reboundVolPct": 1811
+   "reboundVolPct": 18
   },
   {
    "code": "600189",
@@ -9564,7 +9564,7 @@
    "preLow": 5.47,
    "segLow": 6.1,
    "reboundPct": -3.35,
-   "reboundVolPct": 1710
+   "reboundVolPct": 17
   },
   {
    "code": "002197",
@@ -9743,7 +9743,7 @@
    "preLow": 15.9,
    "segLow": 18.04,
    "reboundPct": 0.6,
-   "reboundVolPct": 1840
+   "reboundVolPct": 18
   },
   {
    "code": "600838",
@@ -9803,7 +9803,7 @@
    "preLow": 19.21,
    "segLow": 20.07,
    "reboundPct": -2.44,
-   "reboundVolPct": 1393
+   "reboundVolPct": 14
   },
   {
    "code": "002983",
@@ -9823,7 +9823,7 @@
    "preLow": 21.2,
    "segLow": 23.7,
    "reboundPct": -2.19,
-   "reboundVolPct": 1496
+   "reboundVolPct": 15
   },
   {
    "code": "002896",
@@ -10063,7 +10063,7 @@
    "preLow": 25.65,
    "segLow": 27.33,
    "reboundPct": -2.81,
-   "reboundVolPct": 1791
+   "reboundVolPct": 18
   },
   {
    "code": "000819",
@@ -10083,7 +10083,7 @@
    "preLow": 11.42,
    "segLow": 12.9,
    "reboundPct": -1.08,
-   "reboundVolPct": 1309
+   "reboundVolPct": 13
   },
   {
    "code": "603466",
@@ -10123,7 +10123,7 @@
    "preLow": 7.67,
    "segLow": 8.52,
    "reboundPct": -0.45,
-   "reboundVolPct": 1469
+   "reboundVolPct": 15
   },
   {
    "code": "002741",
@@ -10183,7 +10183,7 @@
    "preLow": 3.16,
    "segLow": 3.31,
    "reboundPct": -2.17,
-   "reboundVolPct": 1821
+   "reboundVolPct": 18
   },
   {
    "code": "605178",
@@ -10241,7 +10241,7 @@
    "preLow": 3.3,
    "segLow": 3.08,
    "reboundPct": -2.36,
-   "reboundVolPct": 1069
+   "reboundVolPct": 11
   },
   {
    "code": "600520",
@@ -10394,7 +10394,7 @@
    "preLow": 4.01,
    "segLow": 3.65,
    "reboundPct": -1.72,
-   "reboundVolPct": 1176
+   "reboundVolPct": 12
   },
   {
    "code": "600186",
@@ -10508,7 +10508,7 @@
    "preLow": 3.76,
    "segLow": 3.45,
    "reboundPct": -4.26,
-   "reboundVolPct": 1532
+   "reboundVolPct": 15
   },
   {
    "code": "002535",
@@ -10527,7 +10527,7 @@
    "preLow": 2.4,
    "segLow": 2.17,
    "reboundPct": -4.67,
-   "reboundVolPct": 1962
+   "reboundVolPct": 20
   },
   {
    "code": "000521",
@@ -10565,7 +10565,7 @@
    "preLow": 9.98,
    "segLow": 10.27,
    "reboundPct": -2.17,
-   "reboundVolPct": 935
+   "reboundVolPct": 9
   },
   {
    "code": "002035",
@@ -10584,7 +10584,7 @@
    "preLow": 4.24,
    "segLow": 3.84,
    "reboundPct": -0.98,
-   "reboundVolPct": 1097
+   "reboundVolPct": 11
   },
   {
    "code": "000628",
@@ -10603,7 +10603,7 @@
    "preLow": 37.52,
    "segLow": 40.5,
    "reboundPct": -2.5,
-   "reboundVolPct": 1808
+   "reboundVolPct": 18
   },
   {
    "code": "002739",
@@ -10622,7 +10622,7 @@
    "preLow": 8.23,
    "segLow": 9.15,
    "reboundPct": -0.62,
-   "reboundVolPct": 1202
+   "reboundVolPct": 12
   }
  ],
  "note": "成功样本均值为「成功组」口径；失败组从 failPool 补登记后才有值。只有成功样本时会系统性高估——别拿这份均值当门槛。"
