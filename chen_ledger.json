@@ -2321,8 +2321,8 @@
     "result": "win",
     "exitDay": "2026-11-06",
     "buyDay": "2026-11-05",
-    "exitPrice": 26.45,
-    "buyPrice": 24.72,
+    "exitPrice": 26.99,
+    "buyPrice": 25.22,
     "retPct": 7.0,
     "note": "盘中触 +7.0% 当天兑现"
    },
@@ -36944,7 +36944,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 5.74,
+    "buyPrice": 5.93,
+    "retPct": -3.2,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -37081,7 +37090,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 4.89,
+    "buyPrice": 5.28,
+    "retPct": -7.39,
+    "note": "收盘跌破止损位"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -37437,7 +37455,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 16.59,
+    "buyPrice": 17.15,
+    "retPct": -3.27,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -37501,7 +37528,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 3.61,
+    "buyPrice": 3.29,
+    "retPct": 9.73,
+    "note": "涨停封板（不炸板）→ 按涨停价 3.61 结算"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -37638,7 +37674,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 3.94,
+    "buyPrice": 3.95,
+    "retPct": -0.25,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -37702,7 +37747,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "expired",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-16",
+    "exitPrice": 13.22,
+    "buyPrice": 14.06,
+    "retPct": -5.97,
+    "note": "持仓 5 日未触目标也未破止损，收盘平"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -38320,7 +38374,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-17",
+    "exitPrice": 16.99,
+    "buyPrice": 18.63,
+    "retPct": -8.8,
+    "note": "收盘跌破止损位"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -38667,7 +38730,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-17",
+    "exitPrice": 10.52,
+    "buyPrice": 11.13,
+    "retPct": -5.48,
+    "note": "收盘跌破止损位"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -39719,7 +39791,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-18",
+    "exitPrice": 15.78,
+    "buyPrice": 17.44,
+    "retPct": -9.52,
+    "note": "收盘跌破止损位"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -39783,7 +39864,16 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null,
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-18",
+    "exitPrice": 9.53,
+    "buyPrice": 10.5,
+    "retPct": -9.24,
+    "note": "收盘跌破止损位"
+   },
    "settleVer": "R100z299+t1fix"
   },
   {
@@ -39847,7 +39937,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -39910,7 +40001,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -39973,7 +40065,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40036,7 +40129,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40108,7 +40202,8 @@
     "buyPrice": 14.73,
     "retPct": 11.27,
     "note": "涨停封板（不炸板）→ 按涨停价 16.39 结算"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40171,7 +40266,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40234,7 +40330,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-21",
+    "exitPrice": 2.63,
+    "buyPrice": 2.79,
+    "retPct": -5.73,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40306,7 +40412,8 @@
     "buyPrice": 5.02,
     "retPct": 0.0,
     "note": "开盘价 5.02 已跌破止损位 5.60，按纪律不进场"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40369,7 +40476,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40441,7 +40549,8 @@
     "buyPrice": 14.46,
     "retPct": 7.0,
     "note": "盘中触涨停后炸板，回落盈利低于 7.0% → 按止盈线结算"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40520,7 +40629,8 @@
     "buyPrice": 30.62,
     "retPct": 7.0,
     "note": "盘中触 +7.0% 当天兑现"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40592,7 +40702,8 @@
     "buyPrice": 14.62,
     "retPct": 0.0,
     "note": "开盘价 14.62 已跌破止损位 15.56，按纪律不进场"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40655,7 +40766,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -40727,7 +40839,8 @@
     "buyPrice": 64.0,
     "retPct": 7.0,
     "note": "盘中触 +7.0% 当天兑现"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -40790,7 +40903,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -40809,7 +40923,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 14.23,
+    "buyPrice": 15.6,
+    "retPct": -8.78,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -40872,7 +40996,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 9.54,
+    "buyPrice": 9.01,
+    "retPct": 5.88,
+    "note": "涨停封板（不炸板）→ 按涨停价 9.54 结算"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -40935,7 +41069,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 11.74,
+    "buyPrice": 13.5,
+    "retPct": -13.04,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -41004,7 +41148,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 15.53,
+    "buyPrice": 16.44,
+    "retPct": -5.54,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -41067,7 +41221,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -41086,7 +41241,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41149,7 +41305,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 3.2,
+    "buyPrice": 3.4,
+    "retPct": -5.88,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41212,7 +41378,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41275,7 +41442,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41338,7 +41506,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41401,7 +41570,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41464,7 +41634,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41527,7 +41698,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41590,7 +41762,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "win",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 5.92,
+    "buyPrice": 5.51,
+    "retPct": 7.44,
+    "note": "涨停封板（不炸板）→ 按涨停价 5.92 结算"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41659,7 +41841,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41722,7 +41905,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41785,7 +41969,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41848,7 +42033,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 2.93,
+    "buyPrice": 3.61,
+    "retPct": -18.84,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41917,7 +42112,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "loss",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-22",
+    "exitPrice": 38.35,
+    "buyPrice": 40.95,
+    "retPct": -6.35,
+    "note": "收盘跌破止损位"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -41980,7 +42185,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42043,7 +42249,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42115,7 +42322,8 @@
     "buyPrice": 2.48,
     "retPct": 0.0,
     "note": "开盘价 2.48 已跌破止损位 2.74，按纪律不进场"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42178,7 +42386,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42250,7 +42459,8 @@
     "buyPrice": 8.36,
     "retPct": 0.0,
     "note": "开盘价 8.36 已跌破止损位 8.60，按纪律不进场"
-   }
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42313,7 +42523,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42376,7 +42587,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "chen_loose",
@@ -42439,7 +42651,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42502,7 +42715,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42565,7 +42779,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42628,7 +42843,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42691,7 +42907,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42754,7 +42971,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42817,7 +43035,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42880,7 +43099,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -42943,7 +43163,8 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -43012,7 +43233,17 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": {
+    "status": "settled",
+    "result": "notExecuted",
+    "exitDay": "2026-12-23",
+    "buyDay": "2026-12-23",
+    "exitPrice": 58.76,
+    "buyPrice": 58.76,
+    "retPct": 0.0,
+    "note": "开盘价 58.76 已跌破止损位 59.58，按纪律不进场"
+   },
+   "settleVer": "R100z299+t1fix"
   },
   {
    "pool": "duanban",
@@ -43075,10 +43306,273 @@
    "ruleFrom": "2026-10-26",
    "tgtPct": 7.0,
    "holdDays": 5,
-   "result": null
+   "result": null,
+   "settleVer": "R100z299+t1fix"
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "603221",
+   "name": "爱丽家居",
+   "confirmDate": "2026-12-23",
+   "firstSeenDate": "2026-12-22",
+   "entryDate": "2026-12-23",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 52.6,
+     "why": "今日-1.39% / 5日-0.88% / 涨停1只 / 扩散23%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 42.1,
+     "why": "成交额池内分位 34 · 放量3.5倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 家居用品 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 31（昨 86，↓） · 跌停 22（昨 10，↑） · 最高板 4（昨 4，→） · 连板股 11（昨 9，↑） · 分歧率 27%（昨 22，↑） · 接力率 35%（昨 10，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 49.5,
+    "tier": "中",
+    "why": "题材阴跌(53)×55% + 人气42×45% + 形态修正+2 = 50（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 1,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-21",
+   "stopPrice": 14.1,
+   "stopAnchor": "zt_low",
+   "ztLow": 14.1,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 7.0,
+   "holdDays": 5,
+   "result": null,
+   "settleVer": "R100z299+t1fix"
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "603171",
+   "name": "税友股份",
+   "confirmDate": "2026-12-23",
+   "firstSeenDate": "2026-12-22",
+   "entryDate": "2026-12-23",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 24.6,
+     "why": "今日-3.04% / 5日+0.14% / 涨停1只 / 扩散12%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 70.7,
+     "why": "成交额池内分位 63 · 放量2.8倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 IT服务 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 31（昨 86，↓） · 跌停 22（昨 10，↑） · 最高板 4（昨 4，→） · 连板股 11（昨 9，↑） · 分歧率 27%（昨 22，↑） · 接力率 35%（昨 10，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 42.9,
+    "tier": "中",
+    "why": "题材回踩(25)×55% + 人气71×45% + 形态修正+2 = 47（情绪分歧 作闸门） + 砸后红绿1.1-4.0",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 1,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-21",
+   "stopPrice": 38.17,
+   "stopAnchor": "zt_low",
+   "ztLow": 38.17,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 7.0,
+   "holdDays": 5,
+   "result": null,
+   "settleVer": "R100z299+t1fix"
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "600571",
+   "name": "信雅达",
+   "confirmDate": "2026-12-23",
+   "firstSeenDate": "2026-12-22",
+   "entryDate": "2026-12-23",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "回踩",
+     "day": null,
+     "score": 24.6,
+     "why": "今日-2.90% / 5日+4.27% / 涨停0只 / 扩散12%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 75.4,
+     "why": "成交额池内分位 72 · 爆量4.6倍（+3）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 软件开发 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 31（昨 86，↓） · 跌停 22（昨 10，↑） · 最高板 4（昨 4，→） · 连板股 11（昨 9，↑） · 分歧率 27%（昨 22，↑） · 接力率 35%（昨 10，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 52.1,
+    "tier": "中",
+    "why": "题材回踩(25)×55% + 人气75×45% + 形态修正+2 = 49（情绪分歧 作闸门） + 砸后红绿1.8+3.0",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 1,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-21",
+   "stopPrice": 10.2,
+   "stopAnchor": "zt_low",
+   "ztLow": 10.2,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 7.0,
+   "holdDays": 5,
+   "result": null,
+   "settleVer": "R100z299+t1fix"
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "600234",
+   "name": "科新发展",
+   "confirmDate": "2026-12-23",
+   "firstSeenDate": "2026-12-22",
+   "entryDate": "2026-12-23",
+   "cross": "chen",
+   "preSnapshot": {
+    "theme": {
+     "label": "阴跌",
+     "day": null,
+     "score": 50.1,
+     "why": "今日-1.50% / 5日-1.64% / 涨停1只 / 扩散20%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 23.5,
+     "why": "成交额池内分位 20 · 爆量10.7倍（+3）"
+    },
+    "ladder": {
+     "label": "2板",
+     "score": 70,
+     "why": "板块 建筑装饰 有 1 只连板、最高 2 板（广田集团），广田集团 的题材是「深投控拟增持+控股股东增持+回购」",
+     "n": 1,
+     "maxLb": 2,
+     "names": [
+      "广田集团"
+     ],
+     "themes": [
+      "深投控拟增持",
+      "控股股东增持",
+      "回购"
+     ],
+     "topName": "广田集团",
+     "inLadder": false,
+     "bonus": 6,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 31（昨 86，↓） · 跌停 22（昨 10，↑） · 最高板 4（昨 4，→） · 连板股 11（昨 9，↑） · 分歧率 27%（昨 22，↑） · 接力率 35%（昨 10，↑）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 45.7,
+    "tier": "中",
+    "why": "题材阴跌(50)×55% + 人气24×45% + 连板2板+6 + 形态修正+2 = 46（情绪分歧 作闸门）",
+    "form": {
+     "q": 58,
+     "adj": 1.6,
+     "minVolPct": null,
+     "ma5gap": null,
+     "daysAgo": 1,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-21",
+   "stopPrice": 15.21,
+   "stopAnchor": "zt_low",
+   "ztLow": 15.21,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 7.0,
+   "holdDays": 5,
+   "result": null,
+   "settleVer": "R100z299+t1fix"
   }
  ],
- "updatedAt": "2026-12-22 16:11",
+ "updatedAt": "2026-12-23 16:08",
  "resettleAt": "R100z299+t1fix",
  "anchorVer": "R100z331",
  "anchorNote": "止损锚＝涨停日（T日）最低价，断板与陈学长同口径；2026-11-10 22:1x 统一"

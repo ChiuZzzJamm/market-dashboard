@@ -512,7 +512,28 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "efa8164adb",
+   "module": "duanban_confirmed",
+   "modules": [
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "包装印刷",
+   "kind": "prefer",
+   "rule": "「断板·确认池」的 板块 = 包装印刷 偏强（69% vs 整体 36%）",
+   "evidence": {
+    "delta": 0.332,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-23 19:45",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-23 10:11"
+ "updatedAt": "2026-12-23 19:58"
 }
