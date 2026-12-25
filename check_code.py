@@ -1872,7 +1872,43 @@ def k19_dead_names(r):
              % (len(names), sum(allow.values())))
 
 
-# ---------------------------------------------------------------- K18
+# ---------------------------------------------------------------- K20
+def k20_eval(us, et, hol):
+    """K20 纯判定（us 节点 + 美东当前时间 et + 今日节日名 hol）→ bad 列表。
+
+    2026-12-25 首次撞上美圣诞（K20 于 12-11 上线后首个美股假日）：
+    北京 16:00 = 美东 03:00，07:00 数据步跑时美东还是 12-24 18:00（正常交易日），
+    写下的 status=收盘 / sessionDate=12-24 / updatedAt=12-25 07:01 全部真实；
+    要等到下一个 07:00（美东 12-25 18:00）才有机会标「休市」。
+    原判据「closed 且 status != 休市 → FAIL」在假日盘前必然误报。
+    改为：假日且未标休市时，只有「数据自称今天（sessionDate==美东今天）」或
+    「戳已过期（updatedAt 早于美东今天）」才 FAIL；数据如实是上一交易日且戳是今晨 → 放行。
+    """
+    closed = bool(hol) or et.weekday() >= 5
+    status = str(us.get('status') or '')
+    up = str(us.get('updatedAt') or '')
+    bad = []
+    if closed and status != '休市':
+        sess = str(us.get('sessionDate') or us.get('tradeDate') or '')[:10]
+        up_day = up[:10]
+        if sess == et.date().isoformat():
+            bad.append('今天美东是%s，但 us.status=%r 且 sessionDate 自称今天'
+                       % (hol or '周末', status))
+        elif not up_day or up_day < et.date().isoformat():
+            bad.append('今天美东是%s，us.status=%r 且数据停留在 %r（未标休市）'
+                       % (hol or '周末', status, up[:26]))
+    if status == '休市':
+        if '休市' not in up:
+            bad.append('status=休市 但 updatedAt 不含「休市」：%r' % up[:40])
+        if '已更新' in up:
+            bad.append('status=休市 但 updatedAt 自称「已更新」：%r' % up[:40])
+    # ③ 只在「声称今天休市」时才判矛盾：ET 已进入下一交易日、但数据仍是上一交易日休市
+    #    （sessionDate=昨天）属于正常过渡（美东凌晨 4 点、A股这边 16 点），不算错。
+    if (not closed) and status == '休市' and str(us.get('sessionDate') or '')[:10] == et.date().isoformat():
+        bad.append('今天美东是交易日（%s），却标成「休市」' % et.strftime('%m-%d %a'))
+    return bad
+
+
 def k20_us_holiday(r, data=None):
     """K18 休市口径一致（2026-11-27 用户截图：「美股昨天休市你微信推送怎么写 25 号的情况？」）。
 
@@ -1907,22 +1943,9 @@ def k20_us_holiday(r, data=None):
         return
     et = _dtm.datetime.now(_dtm.timezone.utc).astimezone(ZoneInfo('America/New_York'))
     hol = _C.us_holiday_name(et.date())
-    closed = bool(hol) or et.weekday() >= 5
+    bad = k20_eval(us, et, hol)
     status = str(us.get('status') or '')
-    up = str(us.get('updatedAt') or '')
-    bad = []
-    if closed and status != '休市':
-        bad.append('今天美东是%s，但 us.status=%r（应为「休市」）'
-                   % (hol or '周末', status))
-    if status == '休市':
-        if '休市' not in up:
-            bad.append('status=休市 但 updatedAt 不含「休市」：%r' % up[:40])
-        if '已更新' in up:
-            bad.append('status=休市 但 updatedAt 自称「已更新」：%r' % up[:40])
-    # ③ 只在「声称今天休市」时才判矛盾：ET 已进入下一交易日、但数据仍是上一交易日休市
-    #    （sessionDate=昨天）属于正常过渡（美东凌晨 4 点、A股这边 16 点），不算错。
-    if (not closed) and status == '休市' and str(us.get('sessionDate') or '')[:10] == et.date().isoformat():
-        bad.append('今天美东是交易日（%s），却标成「休市」' % et.strftime('%m-%d %a'))
+    closed = bool(hol) or et.weekday() >= 5
     if bad:
         r.fail('K20', '休市口径不一致：' + '；'.join(bad[:3]))
     else:

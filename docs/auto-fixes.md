@@ -18,3 +18,11 @@
 
 - G62 池归属：`ashare.macroNews[0].poolHits[0]`（603708 家家悦）档位 confirm → watch，与周末重排后的 duanban 观察池一致（数据级修正，未改要闻正文）。
 - G63 止损锚：重跑 `atr_stop.py` 刷新 `atrStops`（三联锻造 14.43 → 14.48，与涨停日最低价对齐）。
+
+## 2026-12-25 10:00 开盘精选
+
+- 资金口径：`update_brief.py` 的「主力净流入/流出」原先取 `fetch_ths_funds()`（data.10jqka.com.cn/funds/hyzjl），12-25 早盘该页返回**昨日**数据（自动化设备 +3.00%/+37.2亿，而实时行业页为 -2.02%/净流出），模板会把资金方向说反。改为优先取 `fetch_ths_industries()` 同页同快照的 `netInflow`（与涨幅一致），仅当行业页缺 netInflow 时才退回 hyzjl。
+
+## 2026-12-25 16:00 A股数据步
+
+- K20 误报（check_code.py:k20_eval）：美东圣诞 12-25 03:00（北京 16:00）时 07:00 数据步写下的 `us.status=收盘 / sessionDate=12-24 / updatedAt=12-25 07:01` 全部真实（美东当时还是 12-24 18:00 正常收盘），下次 07:00（美东 12-25 18:00）才轮到标「休市」。原判据「closed 且 status≠休市 → FAIL」在假日盘前必然误报。抽 `k20_eval()`：假日未标休市只在「sessionDate 自称今天」或「updatedAt 早于美东今天（数据过期）」时 FAIL；7 条合成用例埋雷（假日盘前放行 / 自称今天拦 / 过期拦 / 已标休市放行 / 休市自称已更新拦 / 交易日标休市拦 / 周末放行）全过，`check_code` 23 PASS / 2 WARN / 0 FAIL。
