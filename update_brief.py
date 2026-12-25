@@ -170,10 +170,25 @@ def build_star(D, base=None):
             continue
     sectors = [x for x in sectors if x["name"]]
     sectors.sort(key=lambda x: -x["pct"])
-    try:
-        fund_in, fund_out = uas.fetch_ths_funds()
-    except Exception:
-        fund_in, fund_out = None, None
+    # 2026-12-25：资金净额优先取同花顺行业一览页的 netInflow（与涨幅同一快照）。
+    # data.10jqka.com.cn/funds/hyzjl/ 早盘会返回**昨日**数据（实测 12-25 10:07 返回的
+    # 自动化设备 +3.00%/+37.2亿 与当日 -2.02%/净流出 对不上，领涨股也是昨日的），
+    # 跨页混用会让「资金情绪」整段说反；仅当行业页缺 netInflow 时才退回 hyzjl。
+    _live = []
+    for x in (ths or []):
+        try:
+            if x.get("netInflow") is not None:
+                _live.append({"name": x.get("name") or "", "value": round(float(x["netInflow"]), 2)})
+        except Exception:
+            continue
+    if len(_live) >= 10:
+        _live.sort(key=lambda x: -x["value"])
+        fund_in, fund_out = _live[:3], sorted(_live, key=lambda x: x["value"])[:3]
+    else:
+        try:
+            fund_in, fund_out = uas.fetch_ths_funds()
+        except Exception:
+            fund_in, fund_out = None, None
 
     # 行业涨幅 / 主力资金 任一条抓空 = 数据缺口，必须显式降级：
     # 「抓不到」不能写成「没有机会」。
