@@ -134,24 +134,36 @@ def _drop_partial_today(kl, now=None):
     return kl
 
 
+_EMB_KLINE = {}     # 板块名→同源日线（build(D) 时从 ashare.sectorsUp/Down 的 kline 灌入）
+
+
 def _kline_of(board):
     """板块日线：优先用 data.js 里已附的 kline，没有就抓同花顺行业日线。
 
     2026-10-24 实测：`ashare.allBoards` 的 90 条**只有 10 个字段、没有 kline**
     （kline 只挂在 sectorsUp/sectorsDown 的 top5 上）。所以 ATR 必须现抓，
     数据源与 update_ashare_sectors.py 同源（thsCode 就是 allBoards[].code）。
+    现抓被限流（2026-12-25 实测 Nginx forbidden）时，退回 sectorsUp/Down 里
+    16:00 数据步已内嵌的同源板块日线——同一交易日、同一指数，不是另找的数。
     """
     kl = _drop_partial_today(board.get('kline') or [])
     if len(kl) >= 5:
         return kl
     code = board.get('code')
-    if not code:
-        return []
-    try:
-        import update_ashare_sectors as UAS
-        return _drop_partial_today(UAS.fetch_ths_board_kline(str(code), days=30) or [])
-    except Exception:                                       # noqa: BLE001
-        return []
+    if code:
+        try:
+            import update_ashare_sectors as UAS
+            kl = _drop_partial_today(UAS.fetch_ths_board_kline(str(code), days=30) or [])
+            if len(kl) >= 5:
+                return kl
+        except Exception:                                   # noqa: BLE001
+            pass
+    emb = _EMB_KLINE.get(str(board.get('name') or ''))
+    if emb:
+        kl = _drop_partial_today(emb)
+        if len(kl) >= 5:
+            return kl
+    return []
 
 
 def analyze(board):
@@ -221,6 +233,12 @@ def build(D):
     except Exception:                                        # noqa: BLE001
         alias = {}
     boards = {str(b.get('name')): b for b in (D.get('ashare', {}).get('allBoards') or [])}
+    # 同源兜底：sectorsUp/Down 的 top5 带 16:00 数据步内嵌的板块日线（同一交易日、同一指数）
+    _EMB_KLINE.clear()
+    for _grp in ('sectorsUp', 'sectorsDown'):
+        for _b in ((D.get('ashare') or {}).get(_grp) or []):
+            if isinstance(_b, dict) and _b.get('name') and _b.get('kline'):
+                _EMB_KLINE.setdefault(str(_b.get('name')), _b['kline'])
     out = {}
     miss = []
     for s in (D.get('aiPrediction', {}).get('sectors') or []):

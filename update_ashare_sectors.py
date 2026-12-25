@@ -777,7 +777,8 @@ def fetch_ths_board_kline(ths_code, days=30):
     url = f"https://d.10jqka.com.cn/v4/line/bk_{ths_code}/01/last.js"
     try:
         r = subprocess.run(["curl", "-s", "--max-time", "15",
-                            "-H", "User-Agent: Mozilla/5.0", url],
+                            "-H", "User-Agent: Mozilla/5.0",
+                            "-H", "Referer: https://q.10jqka.com.cn/", url],
                            capture_output=True, timeout=25)
         raw = (r.stdout or b"").decode("utf-8", errors="replace")
     except Exception:
