@@ -533,7 +533,49 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "bf48eb1793",
+   "module": "duanban_watching",
+   "modules": [
+    "duanban_watching"
+   ],
+   "dim": "板块",
+   "slice": "农产品加工",
+   "kind": "prefer",
+   "rule": "「断板·观察池」的 板块 = 农产品加工 偏强（80% vs 整体 40%）",
+   "evidence": {
+    "delta": 0.405,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-25 19:52",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "dc14de0131",
+   "module": "duanban_confirmed",
+   "modules": [
+    "duanban_confirmed"
+   ],
+   "dim": "板块",
+   "slice": "食品加工制造",
+   "kind": "prefer",
+   "rule": "「断板·确认池」的 板块 = 食品加工制造 偏强（66% vs 整体 36%）",
+   "evidence": {
+    "delta": 0.296,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-25 19:52",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-25 10:12"
+ "updatedAt": "2026-12-25 19:56"
 }
