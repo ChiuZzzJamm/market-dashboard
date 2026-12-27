@@ -41,3 +41,11 @@
 - `index.html`：`openSectorKline` 增加内嵌 K 线优先（sectorsUp/Down + topBoards，末根==交易日）→ THS JSONP → 东财 JSONP（`emBoardKlineJsonp`/`emParseKline`）；`_SEC_KL_FAIL` 改 60s TTL；失败文案与切板块防串写。
 - `validate_stocks.check_top_boards`：新增内嵌K线新鲜度（topBoards/conceptBoards/sectorsUp·Down）、pct3 与K线自洽、allBoards.pct5 覆盖率 四类 WARN；`check_source_names` 豁免「彭博新能源财经」。
 - 数据回填 12-25：allBoards 90/90 pct5+em；领涨领跌 7 条陈旧K线换新（5 条复用 topBoards 东财K线 + 电机/元件补东财K线）；life 重算、全景重排；`split_web_data` 重生成 slim/pages。
+
+## 2026-12-27 23:4x–00:1x 既有告警清零
+
+- `rebound_quality.py`：`quality.slope/burst/runShare` 改为优先取 `m.steep.*`（classify 实际判的最陡窗口斜率），缺才回退旧的 `m.slope/burst/runShare`；回填 002482 广田集团 102.6/1.1/7（K21 PASS）。
+- `intraday_digest.py`：新增 `pool_anchor_date(D, code)`（池记录 entryDate/ztDate/successDate 最大值）——`find_break_day` 认不出 0.9~1.0× 非倍量断板导致 passed>KEEP_DAYS 被跳过、分时永不刷新（G71 报 5 只）；并加 `_merge_rows` 合并时保留 [beg,end] 区间前的旧行。实跑 `--write` 刷新 10 只（腾讯 m5 兜底），G71 PASS。
+- `data.js`：16 条 `us` 五节要闻补 `deduce.falsifyIf`（gap ±3，code=impacts 首只）；`aiPrediction.indexLine` 改写为带正负号的涨跌幅（+0.86%/-0.96%…）过 G26b。
+- 记忆：11-25/11-26 日志蒸馏进 24.228、24.229 后删除；`check_memory` 22 PASS/0 WARN/0 FAIL。
+- `audit_pipeline.py` G26b：涨跌幅正则补 `[涨跌]\s*\d+(\.\d+)?%` 写法（indexLine「道指涨0.86%」不带 + 号被误报 → 与 validate._parse_idx_pct 同口径）。

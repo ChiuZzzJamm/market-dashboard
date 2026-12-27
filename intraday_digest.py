@@ -488,6 +488,28 @@ def find_break_day(kl):
     return -1
 
 
+def pool_anchor_date(D, code):
+    """池内该票最近的入池/涨停/成功日期（YYYY-MM-DD）——判断它是否仍在 KEEP_DAYS 窗口内。
+
+    2026-12-27：`find_break_day` 要求断板日放量 ≥1.1×，而观察池里有一批「0.9~1.0 倍量断板」
+    （未放量·非倍量）——它们在自己的真断板日匹配不上，扫描一路回溯到 20+ 天前的老涨停 →
+    passed > KEEP_DAYS 被当成「断板过久」跳过 → 分时永远不刷新（G71 天天报
+    000635/002197/002242/603337/603662 这 5 只落后）。这里用池记录里的日期当锚点兜底。"""
+    ds = []
+    db = D.get('duanban') or {}
+    cp = D.get('chenPool') or {}
+    for node, keys in ((db, ('confirmed', 'watching', 'success')),
+                       (cp, ('strict', 'loose', 'watching', 'success'))):
+        for k in keys:
+            for e in (node.get(k) or []):
+                if isinstance(e, dict) and str(e.get('code')) == str(code):
+                    for f in ('entryDate', 'ztDate', 'successDate'):
+                        v = e.get(f)
+                        if v:
+                            ds.append(str(v)[:10])
+    return max(ds) if ds else ''
+
+
 def pool_codes(D):
     """需要分时证据的代码：陈学长严格/放宽/观察 + 断板反包确认/观察。
 
@@ -544,6 +566,13 @@ def main():
         if len(kl) < 26:
             continue
         d = find_break_day(kl)
+        if d >= 0 and (len(kl) - 1 - d) > KEEP_DAYS:
+            # 池内票：日K 口径的「断板」可能不是它真正的入池日（0.9~1.0 倍量断板 find_break_day 认不出），
+            # 用池记录日期做锚点；锚点也在窗口外才真的跳过。
+            _anc = pool_anchor_date(D, code)
+            _ad = next((i for i, r in enumerate(kl) if str(r[0])[:10] >= _anc), -1) if _anc else -1
+            if _ad >= 0 and (len(kl) - 1 - _ad) <= KEEP_DAYS:
+                d = _ad
         if d < 0:
             continue
         passed = len(kl) - 1 - d
@@ -661,10 +690,19 @@ def main():
                                'rows': rows})
 
     # 4) 合并（防清场：抓不到就保留旧值）
+    def _merge_rows(old_rows, new_rows):
+        """新抓的 rows 只覆盖 [beg, end] 区间（beg 可能是入池锚点而非全历史）；
+        区间之前已有的旧行要留住，否则每轮都会把前几天的证据删掉。"""
+        if not new_rows:
+            return old_rows or []
+        first = str(new_rows[0][0])
+        kept = [r for r in (old_rows or []) if isinstance(r, list) and r and str(r[0]) < first]
+        return kept + list(new_rows)
+
     out = dict(old)
     out.update(fresh_rows)          # 缓存已最新：直接沿用，不发请求
     for code, rows in fresh.items():
-        out[code] = rows
+        out[code] = _merge_rows(old.get(code), rows)
     for code in failed:
         if code not in out:
             continue        # 本来就没有，不新增空值

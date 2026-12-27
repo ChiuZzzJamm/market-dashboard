@@ -967,7 +967,9 @@ def g_us_quotes(r):
     if il:
         if not re.search(r"\d", il):
             r.fail("G26b", "aiPrediction.indexLine 没有任何数字（等于没写行情）")
-        elif len(re.findall(r"[+\-−]\d+\.\d+%", il)) < 2:
+        elif len(re.findall(r"[+\-−]\d+\.\d+%|[涨跌]\s*\d+\.\d+%", il)) < 2:
+            # 2026-12-27：indexLine 常写「道指涨0.86%」而不带 + 号（validate._parse_idx_pct 两种都吃），
+            # 原正则只认符号写法 → 明明有 6 个涨跌幅仍报「少于 2 个」。把「涨/跌+数字%」也算进来。
             r.warn("G26b", "indexLine 里的涨跌幅少于 2 个，可能只写了指数没写幅度")
         else:
             r.ok("G26b", "indexLine 含 %d 个涨跌幅" % len(re.findall(r"[+\-−]\d+\.\d+%", il)))

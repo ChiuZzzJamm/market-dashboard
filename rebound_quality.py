@@ -260,10 +260,19 @@ def main():
                               if _w["tag"] == "派发" else
                               "洗盘日判中性 → 次日反包，承接证据不足但结果成立（分时不是唯一变量）"))
                     _vf = {"prev": _w["tag"], "hit": _hit, "note": _note, "prevDate": _w["date"]}
+                # 2026-12-27：classify 判的是「最陡窗口斜率」（m.steep.slope，12-01 用户驳回总耗时口径后改的），
+                # 但这里落库仍写旧的 m.slope（+3%→+9.5% 总耗时那套）——分时没走到 +9.5%（或 t3/t95 缺）时
+                # m.slope=None，于是 002482 广田集团 type=「斜率合格·102.6」却 slope=None，K21 报缺斜率。
+                # 改为：优先写 steep 的三个判据字段，缺失才退回旧字段。
+                _mm = m or {}
+                _st = _mm.get("steep") or {}
+                def _pick(k_st, k_old):
+                    v = _st.get(k_st)
+                    return v if v is not None else _mm.get(k_old)
                 e["quality"] = {"type": kind, "active": active, "why": why, "wash": _w, "verify": _vf,
-                                "slope": (m or {}).get("slope"), "burst": (m or {}).get("burst"),
-                                "runShare": (m or {}).get("runShare"), "seal": (m or {}).get("seal"),
-                                "band": (m or {}).get("band")}
+                                "slope": _pick("slope", "slope"), "burst": _pick("burst", "burst"),
+                                "runShare": _pick("segShare", "runShare"), "seal": _mm.get("seal"),
+                                "band": _mm.get("band")}
                 stat[kind] = stat.get(kind, 0) + 1
                 n += 1
                 time.sleep(0.2)
