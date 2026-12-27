@@ -35,8 +35,8 @@
      现在：data.slim.js 只留主页面需要的键（ashare/panorama/us/sectorMap/trendState，~95KB gz）；
      子页数据 data.pages.js 首屏画完后再异步合入并重绘；K 线/消息/分时全部按需：
      弹窗打开时才加载对应 48 分片之一（~50KB）与 intraday_web.json，首屏不再下任何大文件。 -->
-<script>window.__ASSET_V__='202612251954';</script>
-<script src="data.slim.js?v=202612251954"></script>
+<script>window.__ASSET_V__='202612272220';</script>
+<script src="data.slim.js?v=202612272220"></script>
 <script>
 (function () {
   function loadPages() {
@@ -5094,6 +5094,29 @@ function renderDuanban() {
     });
     fixed += '</div></div>';
   }
+  // 2026-12-27：概念指数 TOP10（量子科技/跨境支付/数据安全等题材概念；行业榜只含 90 个一级行业）
+  var cbs = (db && db.conceptBoards) || [];
+  window._CB_KL = {};
+  window._CB_LIST = [];
+  if (cbs.length) {
+    var chasPct3 = cbs[0] && cbs[0].pct3 != null;
+    fixed += '<div class="db-pool" style="padding-bottom:14px;"><h2>🧩 近3个交易日涨幅居前概念 TOP10</h2>' +
+      '<div class="db-sub">概念指数口径（东财概念板块）· ' + (chasPct3 ? '3个交易日累计涨幅 · ' : '') + '今日=当日涨幅（量子科技/跨境支付/数据安全等题材概念在此）</div><div class="db-tb">';
+    cbs.forEach(function (b, i) {
+      var up3 = b.pct3 != null ? b.pct3 >= 0 : null;
+      var p3cell = b.pct3 != null ? '<div class="db-tb-p3 ' + (up3 ? 'up' : 'down') + '">' + (up3 ? '+' : '') + Number(b.pct3).toFixed(2) + '%</div>' : '';
+      var p1 = (typeof b.pctToday === 'number') ? b.pctToday : null;
+      var tcell = p1 != null ? '<div class="db-tb-today">今日 <b class="' + (p1 >= 0 ? 'up' : 'down') + '">' + (p1 >= 0 ? '+' : '') + p1.toFixed(2) + '%</b></div>' : '';
+      var hasKl = b.kline && b.kline.length > 1;
+      if (hasKl) { window._CB_KL[b.name] = b.kline; window._CB_LIST.push(b.name); }
+      var clickAttr = hasKl ? ' onclick="openConceptKlineByName(\'' + esc(b.name) + '\')"' : '';
+      var cursorStyle = hasKl ? ' style="cursor:pointer;"' : '';
+      fixed += '<div class="db-tb-cell"' + cursorStyle + clickAttr + '><div class="db-tb-rank"><b>' + (i + 1) + '</b>' +
+        '<span class="db-tb-nm">' + esc(b.name) + '</span></div>' + p3cell + tcell +
+        '</div>';
+    });
+    fixed += '</div></div>';
+  }
   var st = db && db.brief;
   var _td = new Date();
   var _tdStr = _td.getFullYear() + '-' + String(_td.getMonth() + 1).padStart(2, '0') + '-' + String(_td.getDate()).padStart(2, '0');
@@ -7523,6 +7546,10 @@ function openStkModal(code, name, note) {
 }
 function stkClose() { TB_OPEN = false; document.getElementById('stk-modal').classList.remove('open'); }
 var TB_OPEN = false, TB_IDX = 0, TB_MODE = ''; // R100z127：TB_MODE='top'(TOP10板块)/'sec'(全景·政策板块)；取代 TB_NAV_OFF
+var TB_KIND = 'ind'; // 2026-12-27：TOP10 弹窗来源——'ind'=行业榜 / 'concept'=概念榜（各自独立的列表与K线缓存）
+function tbCurList() {
+  return (TB_KIND === 'concept') ? (window._CB_LIST || []) : (window._TB_LIST || []);
+}
 var _SECNAV_NAME = '', _SECNAV_LIST = [], _SECNAV_MARKET = 'ashare', _SECNAV_MAP = {}; // R100z127：板块(sec)导航状态（与 stkSecOf 的 _SEC_MAP 区分，避免冲突）
 var pctAlias; // R100z127：政策词典板块别名表（全局；renderPolicySignals 内赋值，secBoardOf 全局复用）
 function secBoardOf(name) {
@@ -7538,7 +7565,7 @@ function secBoardOf(name) {
   return { name: name, code: m[name] };
 }
 function tbShowArrows() {
-  var list = (TB_MODE === 'top') ? (window._TB_LIST || []) : (window._SECNAV_LIST || []);
+  var list = (TB_MODE === 'top') ? tbCurList() : (window._SECNAV_LIST || []);
   var nav = TB_OPEN && TB_MODE !== '' && list.length > 1;
   document.getElementById('tb-prev').style.display = nav ? 'flex' : 'none';
   document.getElementById('tb-next').style.display = nav ? 'flex' : 'none';
@@ -7546,9 +7573,11 @@ function tbShowArrows() {
 function tbStep(delta) {
   if (!TB_OPEN || TB_MODE === '') return;
   if (TB_MODE === 'top') {
-    if (!window._TB_LIST || window._TB_LIST.length < 2) return;
-    TB_IDX = (TB_IDX + delta + window._TB_LIST.length) % window._TB_LIST.length;
-    openBoardKlineByName(window._TB_LIST[TB_IDX]);
+    var TL = tbCurList();
+    if (TL.length < 2) return;
+    TB_IDX = (TB_IDX + delta + TL.length) % TL.length;
+    if (TB_KIND === 'concept') openConceptKlineByName(TL[TB_IDX]);
+    else openBoardKlineByName(TL[TB_IDX]);
   } else if (TB_MODE === 'sec') {
     var L = window._SECNAV_LIST || [];
     if (L.length < 2) return;
@@ -7559,26 +7588,36 @@ function tbStep(delta) {
   }
 }
 function openBoardKlineByName(name) {
+  TB_KIND = 'ind';
   var list = window._TB_LIST || [];
   var i = list.indexOf(name);
   if (i >= 0) TB_IDX = i; else { list = Object.keys(window._TB_KL || {}); i = list.indexOf(name); TB_IDX = i >= 0 ? i : 0; }
-  openBoardKline(name, (window._TB_KL || {})[name]);
+  openBoardKline(name, (window._TB_KL || {})[name], 'ind');
 }
-function openBoardKline(name, kline) {
+function openConceptKlineByName(name) {
+  TB_KIND = 'concept';
+  var list = window._CB_LIST || [];
+  var i = list.indexOf(name);
+  if (i >= 0) TB_IDX = i; else { list = Object.keys(window._CB_KL || {}); i = list.indexOf(name); TB_IDX = i >= 0 ? i : 0; }
+  openBoardKline(name, (window._CB_KL || {})[name], 'concept');
+}
+function openBoardKline(name, kline, kind) {
   if (!kline || kline.length < 2) return;
+  TB_KIND = (kind === 'concept') ? 'concept' : 'ind';
   TB_OPEN = true;
   TB_MODE = 'top'; // R100z127：TOP10 板块弹窗恢复箭头/键盘路由
-  var list = window._TB_LIST || [];
+  var list = tbCurList();
   var nav = list.length > 1;
+  var kindLab = (TB_KIND === 'concept') ? '东财概念板块' : '同花顺行业板块';
   document.getElementById('stk-modal-head').innerHTML =
     '<span class="nm">' + esc(name || '') + '</span>' +
-    '<span class="cd2">同花顺行业板块</span>' +
+    '<span class="cd2">' + kindLab + '</span>' +
     (nav ? '<span class="cd2">' + (TB_IDX + 1) + '/' + list.length + '</span>' : '') +
     '<button class="db-modal-close" onclick="stkClose()">×</button>';
   document.getElementById('stk-modal-meta').innerHTML =
     '<span class="lab">日K线 · 滚轮缩放查看（默认近30根，可拉至全量）</span>';
   document.getElementById('stk-kline').innerHTML = dbKlineSvg(kline);
-  document.getElementById('stk-news').innerHTML = sectorNewsHtml(name, 'ashare'); // R100z127：近3日涨幅TOP板块弹窗补行业新闻+利好/利空
+  document.getElementById('stk-news').innerHTML = (TB_KIND === 'concept') ? '' : sectorNewsHtml(name, 'ashare');
   document.getElementById('stk-energy').innerHTML = ''; // R100z342：板块弹窗没有个股量能结构，留着会串上一只票
   document.getElementById('stk-modal').classList.add('open');
   document.getElementById('stk-prev').style.display = 'none';

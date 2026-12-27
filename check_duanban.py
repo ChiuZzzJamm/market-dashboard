@@ -56,7 +56,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (ths_json as curl_ths_json, fetch_ths_industries,
                     is_trade_day, market_last_day, split_suspended,
                     board_life, mood_state, board_ladder, ladder_score,
-                    theme_agg, theme_by_sector)
+                    theme_agg, theme_by_sector, write_data_js)
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -1072,40 +1072,194 @@ def _industry_of(hybk, agg):
     return None
 
 
+def _em_board_clist_all(fs, max_pages=8, sort_fid="f3"):
+    """东财板块列表（clist 分页 pz=100）全量。fs: m:90+t:2 行业 / m:90+t:3 概念。
+    返回 [{code, name, pct(今日%), pct3(3日%)}]；失败/空返回 []。
+    2026-12-27：同花顺 K 线站（d.10jqka）被封后，行业/概念板块的 3 日涨幅与 K 线改由东财提供。"""
+    rows = []
+    fs_q = fs.replace("+", "%2B").replace(":", "%3A")
+    pn = 1
+    while pn <= max_pages:
+        url = (f"{DELAY}?pn={pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid={sort_fid}"
+               f"&fs={fs_q}&fields=f12,f14,f3,f109&ut={EM_UT}")
+        j = get_json_curl(url, retries=1, gap=2)
+        page = ((j or {}).get("data") or {}).get("diff") or []
+        if not page:
+            break
+        for r in page:
+            code = str(r.get("f12") or "").strip()
+            name = str(r.get("f14") or "").strip()
+            if not code or not name:
+                continue
+            try:
+                p3 = float(r.get("f109"))
+                p1 = float(r.get("f3"))
+            except (TypeError, ValueError):  # noqa: BLE001 —— 单条脏行（缺字段/非数）跳过，不影响其余
+                continue
+            rows.append({"code": code, "name": name, "pct": round(p1, 2), "pct3": round(p3, 2)})
+        if len(page) < 100:
+            break
+        pn += 1
+        time.sleep(0.3)
+    return rows
+
+
+def _em_board_kline(bk_code, days=30):
+    """东财板块日 K → [[day, open, close, high, low, volume], ...]（与旧 THS 输出同格式）。
+    失败返回 None（前端据此隐藏点击，不给空图）。"""
+    if not bk_code:
+        return None
+    url = (f"{HIS}?secid=90.{bk_code}&fields1=f1,f2,f3"
+           f"&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=0&beg=0&end=20500101&ut={EM_UT}")
+    j = get_json_curl(url, retries=1, gap=2)
+    kls = ((j or {}).get("data") or {}).get("klines") or []
+    out = []
+    for x in kls:
+        p = str(x).split(",")
+        if len(p) < 6:
+            continue
+        try:
+            out.append([p[0], float(p[1]), float(p[2]), float(p[3]), float(p[4]), float(p[5])])
+        except (TypeError, ValueError):  # noqa: BLE001 —— 单根脏K线跳过，不影响其余
+            continue
+    return out[-days:] if len(out) >= 2 else None
+
+
+def _norm_ind_name(s):
+    return re.sub(r"[ⅡⅢⅠ\s]", "", str(s or "")).strip()
+
+
+_INDUSTRY_EM_MAP = None
+
+
+def _industry_em_code_map():
+    """同花顺 90 行业名 → 东财行业板块代码（industry_em_map.json）。缺文件返回 {}，由调用方按名兜底。"""
+    global _INDUSTRY_EM_MAP
+    if _INDUSTRY_EM_MAP is not None:
+        return _INDUSTRY_EM_MAP
+    mp = {}
+    fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "industry_em_map.json")
+    try:
+        raw = json.load(open(fp, encoding="utf-8"))
+        for k, v in (raw or {}).items():
+            if isinstance(v, dict) and v.get("code"):
+                mp[str(k)] = str(v["code"])
+            elif isinstance(v, str) and v:
+                mp[str(k)] = v
+    except FileNotFoundError:
+        print("[warn] 缺 industry_em_map.json（同花顺行业名→东财行业板块），按名称自动匹配兜底", file=sys.stderr)
+    except Exception as e:
+        print("[warn] industry_em_map.json 读取失败：%s" % str(e)[:120], file=sys.stderr)
+    _INDUSTRY_EM_MAP = mp
+    return mp
+
+
+# 东财概念板块里混着「昨日涨停/历史新高/融资融券/重仓」这类风格统计伪概念——不能进概念涨幅榜
+_EM_CONCEPT_JUNK = (
+    "昨日", "今日", "连板", "涨停", "跌停", "触板", "炸板", "新高", "新低", "百元", "低价",
+    "破净", "高送转", "送转", "预盈", "预亏", "预增", "预减", "微盘", "重仓", "融资融券",
+    "深股通", "沪股通", "转债", "标普", "富时", "MSCI", "上证50", "上证180", "上证380",
+    "沪深300", "中证500", "中证100", "央视50", "创业板综", "茅指数", "宁组合", "注册制",
+    "次新", "ST股", "举牌", "壳资源", "AH股", "B股", "GDR", "龙虎榜", "证金", "汇金",
+    "QFII", "社保", "券商重仓", "信托重仓", "机构重仓", "基金重仓", "北交所", "IPO",
+)
+
+
 def fetch_top_boards(D, top=10, days=3):
-    """近 N 个交易日涨幅居前板块 TOP10（**同花顺行业口径**，R98；R98g 改按 pct3 选取+排序）。
-    主源：THS thshy 行业页面（50个同花顺大类行业）；对**全部**行业取 K 线计算
-    近 N 日累计涨幅 pct3=(close[-1]/close[-N-1]-1)*100，按 pct3 降序取 TOP10——
-    （R98 旧逻辑按当日涨幅选取排序、pct3 仅附带计算，导致榜内顺序与标题「近3日累计」不符）。
-    备源：保留既有 topBoards（R91m 防护）。全部失败返回 []（前端隐藏模块）。
-    每个板块附带近30根日K线（kline字段），供前端弹窗展示。"""
-    # ---- 主源：同花顺行业页面（当日涨幅，仅作行业清单与代码来源） ----
+    """近 N 个交易日涨幅居前板块 TOP10（**同花顺行业口径**）。
+    行业名单 / 今日涨幅取同花顺 90 行业（fetch_ths_industries，与全站 sector 同口径）；
+    近 3 日涨幅 pct3 与 30 根日 K 改由**东财行业板块**（f109=3 日涨幅、push2his 日K）提供。
+
+    2026-12-27 修复（事故：12-24 起 same 榜退化成「当日涨幅 TOP10」）：
+      同花顺 K 线站 d.10jqka.com.cn 返回 Nginx forbidden → fetch_ths_kline_full 全 None →
+      pct3 全空、kline 空，排序落回行业页原始顺序（= 当日涨幅降序），标题却仍写「近3个交易日」。
+      现在：东财可用 → 按 f109 真排序并带 K 线；东财不可用 → 试旧 THS K 线（探一只就知）；
+      都不行 → **保留既有 topBoards 原样返回**（宁可旧，不拿全 None 冒充近3日榜）。"""
     ths = fetch_ths_industries()
-    if len(ths) >= 10:
-        # 全量取 K 线算 pct3（50 个行业 × max_workers=5，数秒内完成）
+    # ---- 主源：东财行业板块（f109 3日涨幅 + 日K）----
+    if ths:
+        em_ind = _em_board_clist_all("m:90+t:2")
+        if em_ind:
+            em_by_code = {r["code"]: r for r in em_ind}
+            em_by_norm = {}
+            for r in em_ind:
+                em_by_norm.setdefault(_norm_ind_name(r["name"]), []).append(r)
+            cmap = _industry_em_code_map()
+            ranked, skipped = [], []
+            for b in ths:
+                nm = str(b.get("name") or "")
+                row = em_by_code.get(cmap.get(nm) or "")
+                if row is None:
+                    cand = em_by_norm.get(_norm_ind_name(nm)) or []
+                    if cand:
+                        # 优先无后缀 / Ⅱ 级（三级细分 Ⅲ 只在没别的时用）
+                        cand = sorted(cand, key=lambda r: (r["name"].endswith("Ⅲ"),
+                                                           r["name"].endswith("Ⅱ"),
+                                                           len(r["name"])))
+                        row = cand[0]
+                if row is None or row.get("pct3") is None:
+                    skipped.append(nm)
+                    continue
+                ranked.append({"code": b.get("code"), "name": nm,
+                               "pct3": round(row["pct3"], 2), "pctToday": b.get("pct"),
+                               "_em": row["code"], "kline": []})
+            ranked.sort(key=lambda x: -x["pct3"])
+            picked = ranked[:top]
+            if picked:
+                for x in picked:
+                    x["kline"] = _em_board_kline(x.pop("_em") or "", days=30) or []
+                if skipped:
+                    print("[warn] 行业榜：%d 个同花顺行业未匹配到东财 3 日涨幅（%s）"
+                          % (len(skipped), "、".join(skipped[:8])), file=sys.stderr)
+                return picked
+    # ---- 备源：旧 THS K 线（2026-12-24 起已被封；先探一只，可用了才逐个取，避免 90 次空请求）----
+    if ths and fetch_ths_kline_full(ths[0].get("code") or "", days=days + 2) is not None:
         def _mk(b):
             kl = fetch_ths_kline_full(b["code"], days=30)
             pct3 = None
             if kl and len(kl) >= days + 1:
                 try:
                     pct3 = round((kl[-1][2] / kl[-(days + 1)][2] - 1) * 100, 2)
-                except Exception:
-                    pass
+                except Exception:                                # noqa: BLE001 —— 单只算不出就留空
+                    pct3 = None
             return {"code": b["code"], "name": b["name"],
-                    "pct3": pct3, "pctToday": b["pct"],
-                    "kline": kl}
+                    "pct3": pct3, "pctToday": b["pct"], "kline": kl}
         with ThreadPoolExecutor(max_workers=5) as exe:
             ranked = list(exe.map(_mk, ths))
-        # 按 pct3 降序选取 TOP10（pct3 缺失者排尾部兜底补位）
-        ranked.sort(key=lambda x: (x["pct3"] is None, -(x["pct3"] or -1e9)))
-        picked = [x for x in ranked if x["pct3"] is not None][:top]
-        if len(picked) < top:  # K线缺失的板块补位（保底凑满，pct3=None 前端不显示近3日值）
-            picked += [x for x in ranked if x["pct3"] is None][:top - len(picked)]
-        return picked
-    # ---- 备源：保留既有 topBoards（R91m 防护） ----
+        picked = [x for x in ranked if x["pct3"] is not None]
+        picked.sort(key=lambda x: -x["pct3"])
+        if picked:
+            return picked[:top]
+    # ---- 最终兜底：保留既有 topBoards（不清空、不重排）----
     old = (D.get("duanban") or {}).get("topBoards") if isinstance(D, dict) else None
     if old:
-        print("[warn] THS 板块榜不可达，保留既有 topBoards %d 条" % len(old), file=sys.stderr)
+        print("[warn] 行业板块榜新源不可用（东财/THS K线都取不到），保留既有 topBoards %d 条"
+              % len(old), file=sys.stderr)
+        return old
+    return []
+
+
+def fetch_concept_boards(D=None, top=10, days=3):
+    """近 N 个交易日涨幅居前**概念** TOP10（东财概念板块 m:90+t:3，f109=3日涨幅）。
+    2026-12-27 新增（用户：板块里怎么没有量子科技——量子科技是同花顺概念指数 885730，
+    不属于 90 个行业，行业榜永远看不到它）。过滤风格/统计类伪概念；每只附 30 根日K。
+    失败时保留既有 conceptBoards（宁旧勿假），没有则返回 []（前端隐藏该卡）。"""
+    rows = _em_board_clist_all("m:90+t:3")
+    if rows:
+        cand = [r for r in rows if r.get("pct3") is not None
+                and not any(k in r["name"] for k in _EM_CONCEPT_JUNK)]
+        cand.sort(key=lambda r: -r["pct3"])
+        picked = []
+        for r in cand[:top]:
+            picked.append({"code": r["code"], "name": r["name"],
+                           "pct3": round(r["pct3"], 2), "pctToday": r.get("pct"),
+                           "kline": _em_board_kline(r["code"], days=30) or []})
+        if picked:
+            return picked
+    old = ((D or {}).get("duanban") or {}).get("conceptBoards") if isinstance(D, dict) else None
+    if old:
+        print("[warn] 概念板块榜不可用（东财取不到），保留既有 conceptBoards %d 条" % len(old),
+              file=sys.stderr)
         return old
     return []
 
@@ -3305,6 +3459,8 @@ def build_module(pairs, D):
                  "目前不落任何字段。"
                  "每只标的按当日要闻/AI预测自动标注口径：利好（有利好新闻依据且未被看空）/利空（被利空新闻或AI预测看空点名）/中性（暂无明确新闻依据）；利好/利空只看新闻内容，当日涨跌与走势形态不作为依据（R91j）。口径与 probability 由自动化 AI 复核校准。"),
         "topBoards": fetch_top_boards(D),
+        # 2026-12-27：概念指数榜（量子科技/跨境支付/数据安全等）——与行业榜并列下发
+        "conceptBoards": fetch_concept_boards(D),
         "confirmed": confirmed,
         "watching": watching,
         # R100z309：本次因停牌剔除的票（页面显示一行「已剔除停牌 N 只」）。
@@ -3414,7 +3570,38 @@ def main():
     ap.add_argument("--dashboard", default=None,
                     help="看板数据文件路径（--module 一致性核验用，默认同目录 data.js）")
     ap.add_argument("--out", default=None, help="模块 JSON 同时写入该文件（供 AI 补概率后 merge）")
+    ap.add_argument("--refresh-boards", action="store_true",
+                    help="只重算 duanban.topBoards(行业)+conceptBoards(概念) 并原子写回 data.js（不动池子；"
+                         "用于同花顺K线被封后修复用）")
     args = ap.parse_args()
+
+    if args.refresh_boards:
+        dash = args.dashboard or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.js")
+        _D0 = load_dashboard(dash)
+        _tb = fetch_top_boards(_D0)
+        if not _tb or _tb[0].get("pct3") is None:
+            print("[FAIL] 行业榜仍拿不到近3日涨幅（pct3 全空）——东财不通，未写盘", file=sys.stderr)
+            return 1
+        _cb = fetch_concept_boards(_D0)
+        rc = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                          "pipeline_lock.py"),
+                             "acquire", "--task", "refresh-boards", "--wait", "60"],
+                            check=False).returncode
+        if rc != 0:
+            print("[LOCK][SKIP] 拿不到 data 锁（rc=%d），未写盘" % rc, file=sys.stderr)
+            return 1
+        try:
+            D2 = load_dashboard(dash)
+            D2.setdefault("duanban", {})["topBoards"] = _tb
+            D2["duanban"]["conceptBoards"] = _cb
+            write_data_js(dash, D2, label="refresh-boards")
+            print("[OK] topBoards %d 条（按3日涨幅排序，pct3 非空）+ conceptBoards %d 条 已写回 data.js"
+                  % (len(_tb), len(_cb)))
+        finally:
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                         "pipeline_lock.py"),
+                            "release", "--task", "refresh-boards"], check=False)
+        return 0
 
     dates = recent_trade_dates(args.days)
     # 1) 收集候选：code -> {name, hybk, zt_dates:[...]}
@@ -3470,11 +3657,13 @@ def main():
                     print("[warn] 保留既有模块失败，回退空模块：%s" % e, file=sys.stderr)
             mod = {"generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
                    "note": "涨停池为空或不可用，无候选",
-                   "topBoards": [], "confirmed": [], "watching": [], "excluded": []}
+                   "topBoards": [], "conceptBoards": [],
+                   "confirmed": [], "watching": [], "excluded": []}
             try:
-                mod["topBoards"] = fetch_top_boards(load_dashboard(
-                    args.dashboard or os.path.join(
-                        os.path.dirname(os.path.abspath(__file__)), "data.js")))
+                _d0 = load_dashboard(args.dashboard or os.path.join(
+                    os.path.dirname(os.path.abspath(__file__)), "data.js"))
+                mod["topBoards"] = fetch_top_boards(_d0)
+                mod["conceptBoards"] = fetch_concept_boards(_d0)
             except Exception as e:
                 # R100z273：涨停池全不可达时，仍想补出「近3日板块 TOP10」，补不出来原来静默 pass，
                 # 前端就只剩空列表（显示「—」），和「今天真的没有板块」长得一模一样（24.16）。
@@ -3615,6 +3804,7 @@ def main():
             mod = {"generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
                    "note": "（口径打标未运行：data.js 不可用，全部按中性标注）",
                    "topBoards": [],
+                   "conceptBoards": [],
                    "confirmed": [{"code": p["code"], "name": p["name"],
                                   "sector": p["hybk"] or "其他", "ztDate": p["ztDate"],
                                   "stage": p["stage_info"]["stage"],

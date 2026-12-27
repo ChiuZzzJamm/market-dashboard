@@ -443,6 +443,11 @@ TREASURY_KW = ('已回购股份', '回购股份', '库存股')
 DONE_KW = ('实施完成', '实施完毕', '期限届满', '时间届满', '结果公告',
            '减持结果', '减持完成', '减持届满')
 PLAN_KW = ('减持计划', '预披露', '拟减持', '减持股份计划')
+# 2026-12-27：标题里带「减持」但实际是「没减 / 承诺不减」的，不是利空，不能落到 DEFAULT
+# 「减持进行中」→ red 硬剔。实测三条假红灯：000796「自愿承诺未来12个月内不减持」、
+# 603039「董事、高管未实施减持」、603122「控股股东未实施减持」——都被判成减持进行中。
+NEG_KW = ('未实施减持', '未减持', '不减持', '不再减持', '无减持', '中止减持',
+          '终止减持', '提前终止', '不存在减持')
 
 # 分类结果 → 写进 risk_blacklist.json 的 reasons 文本、并由 grade_reasons 反查分级。
 # **只在这里定义一次**：审计闸门 G54 直接 import cut_kind 复算，不许另写一套关键词，
@@ -460,6 +465,10 @@ def cut_kind(title):
     """
     t = str(title or '')
     if not any(k in t for k in CUT_KW) and not any(k in t for k in PLAN_KW):
+        return None
+    # 先判「根本没减」：未实施减持 / 承诺不减持 / 终止减持 都属中性或利好，与是否含
+    # 「实施完成」「减持计划」关键词无关（否则会被 PLAN/DONE 误吸或落到进行中）。
+    if any(k in t for k in NEG_KW):
         return None
     if any(k in t for k in TREASURY_KW):
         return KIND_TREASURY

@@ -228,6 +228,12 @@ def main():
     if old_gap and not mod.get("alertGap"):
         mod["alertGap"] = old_gap
         print(f"[merge] 保留 距异动标签（{len(old_gap)} 只，19:30 会按新池重算）", file=sys.stderr)
+    # 2026-12-27：概念榜（duanban.conceptBoards）与 topBoards 同为环境依赖数据——
+    # 草稿没带（如旧版 check_duanban 或东财不可达）时保留旧值，别整块覆盖抹掉。
+    old_cb = (D.get("duanban") or {}).get("conceptBoards")
+    if old_cb and not mod.get("conceptBoards"):
+        mod["conceptBoards"] = old_cb
+        print(f"[merge] 保留 概念板块榜（{len(old_cb)} 条；草稿未带）", file=sys.stderr)
     D["duanban"] = mod
     out = "window.DASHBOARD_DATA = " + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ";\n"
     # R100z165 硬约束：data.js 必须 _tmp + os.replace（open(...,'w') 会先 truncate，

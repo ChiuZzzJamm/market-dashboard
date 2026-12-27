@@ -1450,6 +1450,20 @@ def check_top_boards(D):
         for k in ('name', 'pct3', 'pctToday'):
             if b.get(k) is None:
                 warns.append(f"topBoards[{i}]（{b.get('name') or '?'}）缺 {k}")
+    # 2026-12-27：概念榜（东财概念板块近3日 TOP10，含量子科技/跨境支付这类概念指数）
+    cb = db.get('conceptBoards')
+    if cb is None:
+        warns.append("duanban.conceptBoards 缺失——近3日概念榜模块将不显示（应由 check_duanban.py --module 生成）")
+    elif not isinstance(cb, list):
+        warns.append("duanban.conceptBoards 非数组")
+    else:
+        for i, b in enumerate(cb):
+            if not isinstance(b, dict):
+                warns.append(f"conceptBoards[{i}] 非对象")
+                continue
+            for k in ('name', 'pct3', 'pctToday'):
+                if b.get(k) is None:
+                    warns.append(f"conceptBoards[{i}]（{b.get('name') or '?'}）缺 {k}")
     return warns
 
 
