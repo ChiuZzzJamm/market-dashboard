@@ -484,16 +484,20 @@ def board_life(b):
         return {"label": "未知", "day": None, "score": 40, "diffuse": None,
                 "fake": False, "why": "无板块数据"}
     pct = _fnum(b.get("pct"))
-    pct5 = _fnum(b.get("pct5"))
+    pct5_raw = _fnum(b.get("pct5"))
     zt = b.get("ztCount")
     zt = int(zt) if isinstance(zt, (int, float)) else 0
     up, down = _fnum(b.get("upCount")), _fnum(b.get("downCount"))
-    diffuse = round(up / (up + down), 2) if (up is not None and down and (up + down) > 0) else None
+    # 2026-12-27 修：`and down` 把 down==0（全板块无一下跌）当成「缺数据」→ 扩散度 None →
+    # 全线上涨的板块被误判「假板块」且分数腰斩（保险 5涨0跌 被判 fake）。0 是合法值，要判 is not None。
+    diffuse = (round(up / (up + down), 2)
+               if (up is not None and down is not None and (up + down) > 0) else None)
     if pct is None:
         return {"label": "未知", "day": None, "score": 40, "diffuse": diffuse,
                 "fake": False, "why": "今日涨幅缺失"}
-    if pct5 is None:
-        pct5 = pct
+    # 5 日涨幅缺（同花顺 K 线源被封）时只能用今日近似排序——why 里如实标注「缺」，
+    # 不再静默写成「5日+1.93%」冒充真实 5 日（2026-12-27 前 90 个板块都这样显示）。
+    pct5 = pct5_raw if pct5_raw is not None else pct
     # 假板块：涨幅靠一只票拉起来（板块内没涨停、上涨家数不过半）
     fake = bool(pct >= 1.5 and zt == 0 and (diffuse is None or diffuse < 0.6))
     if pct5 > 5 and pct < -0.5:
@@ -532,8 +536,9 @@ def board_life(b):
         score = score * (0.6 + 0.4 * diffuse)      # 扩散度越低越像「一只票的行情」
     if fake:
         score *= 0.5
-    why = "今日%+.2f%% / 5日%+.2f%% / 涨停%d只 / 扩散%s" % (
-        pct, pct5, zt, ("%.0f%%" % (diffuse * 100)) if diffuse is not None else "—")
+    why = "今日%+.2f%% / 5日%s / 涨停%d只 / 扩散%s" % (
+        pct, ("%+.2f%%" % pct5) if pct5_raw is not None else "—（缺，按今日近似）",
+        zt, ("%.0f%%" % (diffuse * 100)) if diffuse is not None else "—")
     if fake:
         why += "（假板块：无涨停且不过半）"
     return {"label": label, "day": day, "score": round(score, 1),

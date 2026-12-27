@@ -1210,12 +1210,12 @@ def fetch_top_boards(D, top=10, days=3):
                     continue
                 ranked.append({"code": b.get("code"), "name": nm,
                                "pct3": round(row["pct3"], 2), "pctToday": b.get("pct"),
-                               "_em": row["code"], "kline": []})
+                               "em": row["code"], "kline": []})   # em=东财代码，前端K线弹窗兜底用
             ranked.sort(key=lambda x: -x["pct3"])
             picked = ranked[:top]
             if picked:
                 for x in picked:
-                    x["kline"] = _em_board_kline(x.pop("_em") or "", days=30) or []
+                    x["kline"] = _em_board_kline(x.get("em") or "", days=30) or []
                 if skipped:
                     print("[warn] 行业榜：%d 个同花顺行业未匹配到东财 3 日涨幅（%s）"
                           % (len(skipped), "、".join(skipped[:8])), file=sys.stderr)

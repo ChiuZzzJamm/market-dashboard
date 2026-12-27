@@ -32,3 +32,12 @@
 - `stock_risk_blacklist.py:456 cut_kind`：把「关于控股股东未实施减持的公告」「承诺未来12个月内不减持」误判为「减持进行中」→ red 硬剔（当日 000796 凯撒旅业 / 603039 泛微网络 / 603122 合富中国 三只假红，砍掉营收/年审/董监高到期未减的公告被算成减持进行中）。新增 `NEG_KW` 先行返回 None（未实施减持/未减持/不减持/不再减持/无减持/中止减持/终止减持/提前终止/不存在减持）。
 - 数据级：周末重跑 `check_duanban --module` 后 600785 新华百货 已不在断板池 → 剔除 `ashare.bearNews[2].poolHits` 的过期条目（G62 PASS）。
 - 断板周末复核 AI 改判 21 只：假红 3 只+张冠李戴 3 只+重组风险提示 1 只（603069 海汽集团 bull→bear）+主动降温 1 只（603348 文灿股份 bull→bear）+603119 浙江荣泰补利空；另 8 只有周末催化的改写 story。
+
+## 2026-12-27 23:3x 全模块巡检（用户：检查修复优化看板所有模块）
+
+- `common.board_life`：`down and (up+down)>0` 把 `down==0` 当缺数据 → 扩散度 None → 全线上涨板块被误判「假板块」且分数腰斩（保险 5涨0跌 fake=True、why「扩散—」）。改 `down is not None and (up+down)>0`；pct5 缺失不再静默写「5日=今日」，why 标「5日—（缺，按今日近似）」。
+- `update_ashare_sectors.py`：`attach_sector_klines` 陈旧判据改「kline 末根 == 交易日」（旧「已有即跳过」让 7/10 板块 K 线停在 12-24）；新增东财行业板块兜底 `_em_industry_index/_em_board_for/fetch_em_board_kline/fill_boards_em_pct5`（f109=5日涨幅补 allBoards.pct5，挂 `em` 东财代码；K 线 THS→东财→去陈旧挂 em）。
+- `check_duanban.fetch_top_boards`：topBoards 条目保留 `em`（东财行业板块代码，前端 K 线兜底用）。
+- `index.html`：`openSectorKline` 增加内嵌 K 线优先（sectorsUp/Down + topBoards，末根==交易日）→ THS JSONP → 东财 JSONP（`emBoardKlineJsonp`/`emParseKline`）；`_SEC_KL_FAIL` 改 60s TTL；失败文案与切板块防串写。
+- `validate_stocks.check_top_boards`：新增内嵌K线新鲜度（topBoards/conceptBoards/sectorsUp·Down）、pct3 与K线自洽、allBoards.pct5 覆盖率 四类 WARN；`check_source_names` 豁免「彭博新能源财经」。
+- 数据回填 12-25：allBoards 90/90 pct5+em；领涨领跌 7 条陈旧K线换新（5 条复用 topBoards 东财K线 + 电机/元件补东财K线）；life 重算、全景重排；`split_web_data` 重生成 slim/pages。

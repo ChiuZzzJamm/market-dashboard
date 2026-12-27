@@ -733,6 +733,13 @@ def build_sectors_unified(prev_up, prev_down, prev_all, ths_list=None):
             enrich_boards_full(all_b)
         except Exception as _e:
             print(f"[warn] allBoards 富化异常（保留基础字段）：{_e}")
+        # 2026-12-27：同花顺 K 线被封 → pct5 全空；东财 f109（5日）兜底 + 每条挂 em 代码
+        try:
+            _n_em, _n_pct = fill_boards_em_pct5(all_b)
+            if _n_pct:
+                print(f"[info] allBoards 5日涨幅：东财 f109 兜底补齐 {_n_pct}/{len(all_b)} 条（em 代码 {_n_em} 条）")
+        except Exception as _e:
+            print(f"[warn] allBoards 东财 pct5 兜底异常（跳过）：{_e}")
         print(f"[info] 行业板块主源=同花顺（{len(ths)} 个行业）")
         return ups, downs, all_b, "ths", cut
     # 2) 东财 push2delay 备源（原有逻辑）
@@ -809,19 +816,165 @@ def fetch_ths_board_kline(ths_code, days=30):
     return out[-days:]
 
 
-def attach_sector_klines(sectors_up, sectors_down):
-    """给 sectorsUp/sectorsDown 各条目附 kline（30根日K），失败留空（前端 JSONP 兜底）。
-    幂等：已有 kline 的条目跳过。"""
-    items = [s for s in (sectors_up or []) + (sectors_down or [])
-             if isinstance(s, dict) and s.get("thsCode") and not s.get("kline")]
-    ok = 0
-    for s in items:
-        kl = fetch_ths_board_kline(s["thsCode"])
-        if kl:
-            s["kline"] = kl
-            ok += 1
+# ---------- 2026-12-27：东财行业板块兜底（同花顺 K 线站 d.10jqka 被封后） ----------
+# 背景：同花顺是行业名单 / 当日涨幅的主源，但它的日K（d.10jqka.com.cn）自 12-24 起返回 403：
+#   ① sectorsUp/sectorsDown 的 kline 停在上一交易日（旧实现「已有 kline 就跳过」，陈旧值一直留任）；
+#   ② allBoards.pct5（5 日累计涨幅）全空 → board_life 只能拿今日涨幅冒充 5 日，生命周期判错档。
+# 这里用东财行业板块（m:90+t:2）补：f109 = 5 日涨跌幅（口径见 check_duanban._em_board_clist_all：
+# f109 是 5 日、f127 是 3 日），日K 走 push2his（与 topBoards 同源同口径），`em` 字段存东财板块代码供前端兜底。
+EM_CLIST_URL = "https://push2.eastmoney.com/api/qt/clist/get"
+EM_HIS_URL = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+EM_UT_TOKEN = "fa5c3db4f1ca16c5b6e3b9a3f3ae3dfa"
+_EM_IND_INDEX = None  # {"by_code": {...}, "by_norm": {...}}，一次运行只拉一次
+
+
+def _norm_ind_name(name):
+    return re.sub(r"[ⅡⅢⅠ\s]", "", str(name or "")).strip()
+
+
+def _industry_em_alias():
+    """同花顺行业名 → 东财行业板块代码（industry_em_map.json，18 个别名；缺文件返回 {}）。"""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "industry_em_map.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:  # noqa: BLE001 —— 缺/坏映射文件时退回按名称匹配，不影响主流程
+        return {}
+
+
+def _em_industry_index(force=False):
+    """东财行业板块目录（代码 / 名称 / f109 5日）→ {by_code, by_norm}；失败返回 None。"""
+    global _EM_IND_INDEX
+    if _EM_IND_INDEX is not None and not force:
+        return _EM_IND_INDEX
+    rows = []
+    for pn in range(1, 6):
+        url = (f"{EM_CLIST_URL}?pn={pn}&pz=100&po=1&np=1&fltt=2&invt=2&fid=f3"
+               f"&fs=m%3A90%2Bt%3A2&fields=f12,f14,f3,f109&ut={EM_UT_TOKEN}")
+        j = get_json(url, retries=1, gap=2)
+        diff = ((j or {}).get("data") or {}).get("diff") or []
+        if not diff:
+            break
+        for r in diff:
+            try:
+                rows.append({"code": str(r.get("f12") or ""), "name": str(r.get("f14") or ""),
+                             "pct": round(float(r.get("f3")), 2),
+                             "pct5": round(float(r.get("f109")), 2)})
+            except (TypeError, ValueError):  # noqa: BLE001 —— 单条脏数据跳过，不影响其余板块
+                continue
+        if len(diff) < 100:
+            break
         time.sleep(0.2)
-    print(f"[info] 板块K线内嵌 {ok}/{len(items)} 条")
+    if not rows:
+        return None
+    by_code = {r["code"]: r for r in rows}
+    by_norm = {}
+    for r in rows:
+        by_norm.setdefault(_norm_ind_name(r["name"]), []).append(r)
+    _EM_IND_INDEX = {"by_code": by_code, "by_norm": by_norm}
+    return _EM_IND_INDEX
+
+
+def _em_board_for(ths_name, idx=None, alias=None):
+    """同花顺行业名 → 东财行业板块条目 {code,name,pct5}；匹配不到返回 None。
+    匹配顺序与 check_duanban.fetch_top_boards 一致：别名表 → 去 Ⅱ/Ⅲ 后缀同名（优先无后缀 → Ⅱ → Ⅲ）。"""
+    idx = idx or _em_industry_index()
+    if not idx:
+        return None
+    alias = alias if alias is not None else _industry_em_alias()
+    row = idx["by_code"].get(alias.get(str(ths_name), ""))
+    if row is None:
+        cand = idx["by_norm"].get(_norm_ind_name(ths_name)) or []
+        if cand:
+            cand = sorted(cand, key=lambda r: (r["name"].endswith("Ⅲ"),
+                                               r["name"].endswith("Ⅱ"), len(r["name"])))
+            row = cand[0]
+    return row
+
+
+def fetch_em_board_kline(bk_code, days=30):
+    """东财行业/概念板块日 K → [[day, open, close, high, low, volume], ...]（与 THS 输出同格式）。失败 None。"""
+    if not bk_code:
+        return None
+    url = (f"{EM_HIS_URL}?secid=90.{bk_code}&fields1=f1,f2,f3"
+           f"&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=0&beg=0&end=20500101&ut={EM_UT_TOKEN}")
+    j = get_json(url, retries=1, gap=2)
+    kls = ((j or {}).get("data") or {}).get("klines") or []
+    out = []
+    for x in kls:
+        p = str(x).split(",")
+        if len(p) < 6:
+            continue
+        try:
+            out.append([p[0], float(p[1]), float(p[2]), float(p[3]), float(p[4]), float(p[5])])
+        except (TypeError, ValueError):  # noqa: BLE001 —— 单根脏K线跳过，不影响其余
+            continue
+    return out[-days:] if len(out) >= 2 else None
+
+
+def fill_boards_em_pct5(all_b):
+    """allBoards 补东财兜底：① 每条挂 `em`（东财行业代码，前端板块K线弹窗的东财 JSONP 兜底用）；
+    ② pct5 为空时用东财 f109（5日涨跌幅）补。返回 (挂上 em 的条数, 补了 pct5 的条数)。"""
+    if not all_b:
+        return 0, 0
+    idx = _em_industry_index()
+    if not idx:
+        return 0, 0
+    alias = _industry_em_alias()
+    n_em = n_pct = 0
+    for b in all_b:
+        if not isinstance(b, dict) or not b.get("name"):
+            continue
+        row = _em_board_for(b["name"], idx, alias)
+        if not row:
+            continue
+        b["em"] = row["code"]
+        n_em += 1
+        if b.get("pct5") is None and row.get("pct5") is not None:
+            b["pct5"] = row["pct5"]
+            n_pct += 1
+    return n_em, n_pct
+
+
+def attach_sector_klines(sectors_up, sectors_down, trade_date=None):
+    """给 sectorsUp/sectorsDown 各条目附 kline（30根日K）。
+    2026-12-27：判据从「没有 kline 才抓」改成「没有、或最后一根不是本交易日就重抓」——
+    同花顺 K 线站被封后，旧实现把 12-24 的陈旧 K 线当成有效值一直留在 12-25 的数据里。
+    取数顺序：同花顺日K（末根 == 交易日才算数）→ 东财行业板块日K → 都不行：去掉陈旧内嵌 K 线、
+    挂 `em` 代码（前端走东财 JSONP 兜底；取不到则弹窗如实提示暂不可用）。"""
+    td = trade_date or datetime.now(TZ8).strftime("%Y-%m-%d")
+    idx = None
+    alias = None
+    n_ths = n_em = n_drop = 0
+    for s in (sectors_up or []) + (sectors_down or []):
+        if not isinstance(s, dict) or not s.get("thsCode"):
+            continue
+        kl = s.get("kline")
+        if kl and str(kl[-1][0]) == td:
+            n_ths += 1
+            continue
+        new_kl = fetch_ths_board_kline(s["thsCode"])
+        if new_kl and str(new_kl[-1][0]) == td:
+            s["kline"] = new_kl
+            n_ths += 1
+            continue
+        if idx is None:
+            idx = _em_industry_index()
+            alias = _industry_em_alias()
+        row = _em_board_for(s.get("name") or "", idx, alias) if idx else None
+        em_kl = fetch_em_board_kline(row["code"]) if row else None
+        if em_kl and str(em_kl[-1][0]) == td:
+            s["kline"] = em_kl
+            s["em"] = row["code"]
+            n_em += 1
+            continue
+        if kl:
+            s.pop("kline", None)
+            n_drop += 1
+        if row:
+            s["em"] = row["code"]
+    print(f"[info] 板块K线内嵌：同花顺/已有 {n_ths} 条 · 东财兜底 {n_em} 条 · 无源移除陈旧 {n_drop} 条")
 
 # ---------- R97g: 同花顺涨停池/连板/资金流（替代东财，除断板池 topBoards 外全换同花顺） ----------
 # R100z6：curl_ths_json 收口到 common.ths_json（本文件调用保持 datacenterph Referer 不变）；
@@ -1248,9 +1401,10 @@ def main():
     if sector_src == "prev":
         em_failed.append("行业板块")
         print("[warn] 行业板块全部源失败，保留上一轮值")
-    # R99h：板块异动胶囊内嵌板块日K线（同花顺源，失败留空由前端 JSONP 兜底，不影响主流程/东财闸门）
+    # R99h：板块异动胶囊内嵌板块日K线（同花顺主源 → 东财兜底；最后一根必须 == 交易日，否则视为陈旧重取）
     try:
-        attach_sector_klines(sectors_up, sectors_down)
+        attach_sector_klines(sectors_up, sectors_down,
+                             trade_date=(D.get("ashare") or {}).get("tradeDate"))
     except Exception as _e:
         print(f"[warn] 板块K线内嵌异常（跳过）：{_e}")
     # ---- 主力资金：同花顺行业资金流(hyzjl) 主源 → 东财 push2 f62 兜底 ----

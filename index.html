@@ -7625,7 +7625,95 @@ function openBoardKline(name, kline, kind) {
   tbShowArrows();
 }
 
-var _SEC_KL_FAIL = {};
+var _SEC_KL_FAIL = {};   // thsCode -> 失败时间戳（60 秒内不重复打同花顺，过窗重试）
+var _SEC_KL_TTL = 60000;
+
+// 2026-12-27：同花顺板块K线站（d.10jqka）被封后，板块弹窗全员「获取失败」。
+// 现在三级取数：① 页面已内嵌的 kline（sectorsUp/Down 或 topBoards，末根 == 交易日才算数，离线可用）
+// ② 同花顺 JSONP ③ 东财 push2his JSONP（东财代码见 allBoards[].em / topBoards[].em）。
+function _secTradeDate(market) {
+  var D = window.DASHBOARD_DATA || {};
+  var td = (((D[market || 'ashare'] || {}).tradeDate) || '');
+  return String(td).slice(0, 10);
+}
+function _klFresh(kl, td) {
+  return !!(kl && kl.length > 1 && (!td || String(kl[kl.length - 1][0]) === td));
+}
+function _embeddedSectorKline(name, thsCode, market) {
+  var D = window.DASHBOARD_DATA || {};
+  var a = D[market || 'ashare'] || {};
+  var td = _secTradeDate(market);
+  var arrs = [a.sectorsUp || [], a.sectorsDown || []];
+  for (var i = 0; i < arrs.length; i++) {
+    for (var j = 0; j < arrs[i].length; j++) {
+      var s = arrs[i][j];
+      if (!s || !s.kline) continue;
+      if ((thsCode && s.thsCode === thsCode) || (name && s.name === name)) {
+        if (_klFresh(s.kline, td)) return s.kline;
+      }
+    }
+  }
+  // topBoards 的 10 个行业与 sectorsUp 同名同口径（东财日K），同样可复用
+  var tb = (D.duanban || {}).topBoards || [];
+  for (var k = 0; k < tb.length; k++) {
+    if (tb[k] && tb[k].kline && tb[k].name === name && _klFresh(tb[k].kline, td)) return tb[k].kline;
+  }
+  return null;
+}
+function _emCodeOfBoard(name, thsCode, market) {
+  var D = window.DASHBOARD_DATA || {};
+  var a = D[market || 'ashare'] || {};
+  if (thsCode && String(thsCode).indexOf('BK') === 0) return thsCode; // 概念榜 code 本身即东财代码
+  var arrs = [a.allBoards || [], a.sectorsUp || [], a.sectorsDown || [],
+              (D.duanban || {}).topBoards || [], (D.duanban || {}).conceptBoards || []];
+  for (var i = 0; i < arrs.length; i++) {
+    for (var j = 0; j < arrs[i].length; j++) {
+      var b = arrs[i][j];
+      if (!b) continue;
+      if (b.em && ((thsCode && b.code === thsCode) || (name && b.name === name))) return b.em;
+    }
+  }
+  return '';
+}
+function emParseKline(d) {
+  try {
+    var kls = ((d || {}).data || {}).klines || [], out = [];
+    kls.forEach(function (x) {
+      var p = String(x).split(',');
+      if (p.length < 6) return;
+      var o = parseFloat(p[1]), c = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]);
+      if (isNaN(o) || isNaN(c) || isNaN(h) || isNaN(l)) return;
+      out.push([String(p[0]).slice(0, 10), o, c, h, l, v]);
+    });
+    return out.length > 1 ? out.slice(-30) : null;
+  } catch (e) { return null; }
+}
+function emBoardKlineJsonp(bk, cb) {
+  if (!bk) { cb(null); return; }
+  var cbName = 'emkl_' + String(bk).replace(/[^A-Za-z0-9_]/g, '');
+  var s = document.createElement('script');
+  var done = false;
+  var timer = setTimeout(function () { finish(null); }, 9000);
+  function finish(d) {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { delete window[cbName]; } catch (e) { try { window[cbName] = undefined; } catch (e2) {} }
+    if (s.parentNode) s.parentNode.removeChild(s);
+    cb(d);
+  }
+  try {
+    Object.defineProperty(window, cbName, { configurable: true,
+      get: function () { return function (d) { finish(d); }; },
+      set: function (f) { finish(typeof f === 'function' ? f : null); }
+    });
+  } catch (e) { window[cbName] = function (d) { finish(d); }; }
+  s.src = 'https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=90.' + encodeURIComponent(bk) +
+          '&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=0&beg=0&end=20500101&ut=fa5c3db4f1ca16c5b6e3b9a3f3ae3dfa&cb=' + cbName;
+  s.referrerPolicy = 'no-referrer';
+  s.onerror = function () { finish(null); };
+  document.head.appendChild(s);
+}
 function thsBoardKlineJsonp(thsCode, cb) {
   var cbName = 'quotebridge_v4_line_bk_' + thsCode + '_01_last';
   var s = document.createElement('script');
@@ -7694,27 +7782,39 @@ function openSectorKline(name, thsCode, market, boardName, list) {
     document.getElementById('stk-kline').innerHTML = '<div class="db-empty">该板块暂无同花顺行业K线源，已展示行业新闻与利好/利空标注</div>';
     return;
   }
-  var kl = (window._SEC_KL || {})[thsCode];
-  var _td = ((window.DASHBOARD_DATA || {}).ashare || {}).tradeDate || '';
+  var _td = _secTradeDate(market);
+  var kl = (window._SEC_KL || {})[thsCode] || null;
   if (kl && kl.length > 1 && _td && kl[kl.length - 1][0] !== _td) kl = null;
+  if (!kl) kl = _embeddedSectorKline(name, thsCode, market);
   if (kl && kl.length > 1) {
+    window._SEC_KL = window._SEC_KL || {}; window._SEC_KL[thsCode] = kl;
     document.getElementById('stk-kline').innerHTML = dbKlineSvg(kl);
     return;
   }
-  if (_SEC_KL_FAIL[thsCode]) {
-    document.getElementById('stk-kline').innerHTML = '<div class="db-empty">板块K线获取失败，请稍后重试</div>';
+  var _failMsg = '<div class="db-empty">板块K线暂不可用（同花顺/东财行情源当前取不到），已展示行业新闻与利好/利空标注</div>';
+  var _failAt = _SEC_KL_FAIL[thsCode];
+  if (_failAt && (Date.now() - _failAt) < _SEC_KL_TTL) {
+    document.getElementById('stk-kline').innerHTML = _failMsg;
     return;
+  }
+  var _done = false;
+  function _showKl(kl3) {
+    if (_done) return; _done = true;
+    if (window._SECNAV_NAME !== name) return;   // 用户已切到别的板块，别写错弹窗
+    if (kl3 && kl3.length > 1) {
+      window._SEC_KL = window._SEC_KL || {}; window._SEC_KL[thsCode] = kl3;
+      document.getElementById('stk-kline').innerHTML = dbKlineSvg(kl3);
+    } else {
+      _SEC_KL_FAIL[thsCode] = Date.now();
+      document.getElementById('stk-kline').innerHTML = _failMsg;
+    }
   }
   thsBoardKlineJsonp(thsCode, function (d) {
     var kl2 = thsParseKline(d);
-    if (kl2) {
-      window._SEC_KL = window._SEC_KL || {};
-      window._SEC_KL[thsCode] = kl2;
-      document.getElementById('stk-kline').innerHTML = dbKlineSvg(kl2);
-    } else {
-      _SEC_KL_FAIL[thsCode] = true;
-      document.getElementById('stk-kline').innerHTML = '<div class="db-empty">板块K线获取失败，请稍后重试</div>';
-    }
+    if (kl2) { _showKl(kl2); return; }
+    var emCode = _emCodeOfBoard(name, thsCode, market);
+    if (!emCode) { _showKl(null); return; }
+    emBoardKlineJsonp(emCode, function (de) { _showKl(emParseKline(de)); });
   });
 }
 function openSectorKlineByName(name) {

@@ -1300,7 +1300,8 @@ def check_stock_pool(D):
 
 def check_source_names(D):
     """R91h/R91j 来源命名软闸门：全文只允许「彭博社」「路透社」「华尔街日报」，
-    出现 彭博新闻社/路透通讯社/WSJ 或简称「彭博」「路透」→ WARN（不阻断部署）。"""
+    出现 彭博新闻社/路透通讯社/WSJ 或简称「彭博」「路透」→ WARN（不阻断部署）。
+    2026-12-27：机构专名「彭博新能源财经」（BloombergNEF）不是「彭博社」的简称，命中后先剔除再判。"""
     forb = re.compile(r'彭博新闻社|路透通讯社|WSJ')
     short = re.compile(r'彭博(?!社)|路透(?!社)')
     hits = []
@@ -1313,9 +1314,10 @@ def check_source_names(D):
             for v in o:
                 walk(v)
         elif isinstance(o, str):
-            if forb.search(o):
+            s = o.replace('彭博新能源财经', '')   # 机构专名，不算来源简称违规
+            if forb.search(s):
                 hits.append('旧全称/WSJ: ' + o[:44])
-            elif short.search(o):
+            elif short.search(s):
                 hits.append('简称: ' + o[:44])
     walk(D)
     out = [f"来源命名违规（只允许 彭博社/路透社/华尔街日报）：{h}" for h in hits[:8]]
@@ -1464,6 +1466,48 @@ def check_top_boards(D):
             for k in ('name', 'pct3', 'pctToday'):
                 if b.get(k) is None:
                     warns.append(f"conceptBoards[{i}]（{b.get('name') or '?'}）缺 {k}")
+    # 2026-12-27：内嵌K线新鲜度 / pct3 自洽 / 5日涨幅覆盖——同花顺K线站被封导致的静默降级，
+    # 页面上「看着正常」（K线停在上一天、5日栏消失、生命周期按今日近似），肉眼查不出来，闸门来兜。
+    td = str((D.get('ashare') or {}).get('tradeDate') or '')
+
+    def _kl_last(x):
+        kl = x.get('kline')
+        if isinstance(kl, list) and kl and isinstance(kl[-1], (list, tuple)) and kl[-1]:
+            return str(kl[-1][0])
+        return ''
+
+    for label, arr in (('topBoards', tb), ('conceptBoards', cb if isinstance(cb, list) else [])):
+        stale = []
+        for b in arr:
+            if not isinstance(b, dict) or not b.get('kline'):
+                continue
+            ld = _kl_last(b)
+            if td and ld and ld != td:
+                stale.append(f"{b.get('name')}({ld})")
+            kl = b.get('kline')
+            if len(kl) >= 4 and isinstance(b.get('pct3'), (int, float)):
+                try:
+                    calc = (float(kl[-1][2]) / float(kl[-4][2]) - 1) * 100
+                    if abs(calc - float(b['pct3'])) > 0.08:
+                        warns.append(f"{label} {b.get('name')} pct3={b['pct3']} 与K线算得 {calc:.2f} 不符")
+                except (TypeError, ValueError, ZeroDivisionError):  # noqa: BLE001 —— 单条脏K线跳过
+                    pass
+        if stale:
+            warns.append(f"{label} 内嵌K线末根日期 != 交易日 {td}：{'、'.join(stale[:6])}（陈旧K线会被弹窗当成最新画出来）")
+    sstale = []
+    for s in ((D.get('ashare') or {}).get('sectorsUp') or []) + ((D.get('ashare') or {}).get('sectorsDown') or []):
+        if isinstance(s, dict) and s.get('kline'):
+            ld = _kl_last(s)
+            if td and ld and ld != td:
+                sstale.append(f"{s.get('name')}({ld})")
+    if sstale:
+        warns.append(f"sectorsUp/Down 内嵌K线末根日期 != 交易日 {td}：{'、'.join(sstale[:6])}")
+    ab = (D.get('ashare') or {}).get('allBoards') or []
+    miss5 = [b.get('name') for b in ab if isinstance(b, dict) and b.get('pct5') is None]
+    if ab and len(miss5) == len(ab):
+        warns.append(f"allBoards.pct5 全部 {len(ab)} 条为空 → 板块生命周期只能用今日涨幅近似（同花顺K线源受限？）")
+    elif ab and len(miss5) > len(ab) * 0.2:
+        warns.append(f"allBoards.pct5 缺 {len(miss5)}/{len(ab)} 条（{'、'.join(str(x) for x in miss5[:5])}…）")
     return warns
 
 
