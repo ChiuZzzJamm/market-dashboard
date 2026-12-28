@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 386,
+  "tx": 383,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-28",
- "checked": 386,
+ "checked": 383,
  "liftWindow": [
   2,
   5
@@ -17,36 +17,26 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯386/新浪0/东财0）386/386 只取到"
+   "cover": "行情名源（腾讯383/新浪0/东财0）383/383 只取到"
   },
   "cut": {
-   "status": "ok",
-   "cover": "公告源 386/386 只取到（东财386/巨潮0）"
+   "status": "partial",
+   "cover": "公告源 380/383 只取到（东财380/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 386/386 只取到"
+   "cover": "解禁源 383/383 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 386/386 只取到（仅供参考）"
+   "cover": "质押源 383/383 只取到（仅供参考）"
   }
  },
- "verdict": "full",
- "uncheckedDims": [],
+ "verdict": "partial",
+ "uncheckedDims": [
+  "减持公告——公告源 380/383 只取到（东财380/巨潮0）"
+ ],
  "blacklist": {
-  "603119": {
-   "name": "浙江荣泰",
-   "reasons": [
-    "2026-12-02 减持计划（预披露）"
-   ],
-   "count": 1,
-   "watch": [],
-   "severity": "orange",
-   "progress": [
-    "减持预披露"
-   ]
-  },
   "002708": {
    "name": "光洋股份",
    "reasons": [
@@ -58,9 +48,25 @@
    ],
    "severity": "orange",
    "progress": []
+  },
+  "603119": {
+   "name": "浙江荣泰",
+   "reasons": [
+    "2026-12-02 减持计划（预披露）"
+   ],
+   "count": 1,
+   "watch": [],
+   "severity": "orange",
+   "progress": [
+    "减持预披露"
+   ]
   }
  },
- "unknown": [],
+ "unknown": [
+  "000858 公告源不可达（np-anotice URLError(TimeoutError('timed out'))），减持未下结论",
+  "600809 公告源不可达（np-anotice URLError(TimeoutError('timed out'))），减持未下结论",
+  "603589 公告源不可达（np-anotice URLError(TimeoutError('timed out'))），减持未下结论"
+ ],
  "failed": [],
  "note": "硬风险黑名单（R100z276 severity 分级）：red=硬剔(ST/退市·减持进行中)、orange=警示可保留(减持预披露/计划·限售解禁窗口)、yellow=参考(库存股处置·减持已结束·股东质押≥30%)；ST/退市、T+2~T+5 解禁、减持公告 30 日内；业绩类公告不参与判定（不看业绩炒股）；源不可达不判安全（verdict=full 才算各维度全核查）"
 }
