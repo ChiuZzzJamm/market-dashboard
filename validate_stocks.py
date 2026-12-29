@@ -644,6 +644,17 @@ def check_outlook_depth(D):
             if kw in text:
                 warns.append(f"{mk}.outlook 含英文内部字段名「{kw}」（须改写为中文叙述，"
                              f"如「与节前量化给出的落袋/回补倾向一致」）")
+        # 2026-12-29：outlook 段落小标题一律 4 个字（与微信推送同规范）
+        heads = re.findall(r'【([^】]+)】', text)
+        bad = [h for h in heads if len(h.split(' ')[0]) != 4]
+        if bad:
+            warns.append(f"{mk}.outlook 有非四字小标题：{'、'.join('【'+x+'】' for x in bad[:4])}（【】内一律 4 个字）")
+        # 2026-12-29：A股 outlook 的【板块轮动】涨跌板块后必须带概念题材（如 软件开发涨 4.14%（信创·网络安全））
+        if mk == 'ashare':
+            m = re.search(r'【板块轮动】([\s\S]*?)(?=【|$)', text)
+            seg = m.group(1) if m else ''
+            if seg and len(re.findall(r'（[^）]{2,}）', seg)) < 2:
+                warns.append("ashare.outlook 的【板块轮动】涨跌板块后要带概念题材（至少 2 处「涨 4.14%（信创·网络安全）」）")
     return warns
 
 
@@ -846,7 +857,7 @@ def check_openoutlook(D):
     content = str(oo.get('content') or '')
     if len(content) < 400:
         warns.append(f"openOutlook.content 仅 {len(content)} 字（硬要求 450-650 字，深度不足）")
-    dims = ['消息面', '政策面', '外围映射', '板块轮动', '风险与避险', '结论']
+    dims = ['消息面', '政策面', '外围映射', '板块轮动', '风险警示', '结论']
     miss = [d for d in dims if f"【{d}】" not in content]
     if miss:
         warns.append(f"openOutlook 缺维度标题：{'、'.join(miss)}")

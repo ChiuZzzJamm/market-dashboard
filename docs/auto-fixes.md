@@ -70,3 +70,9 @@
 - `data.js`：四段文案按四改重写（主线/次线/回避带原因；19:30 与 10:00 每个板块带「——原因」并交代是否消息驱动）。
 - `index.html`：`sectorThemes`/`sectorScore`/`_sectorThemeIndex` 三个函数，领涨/领跌卡片显示「题材：…」「板块分 NN」；`render()` 记 `__CUR_MKT`，`__renderPagesAfterLoad` 重绘主页面（stockConcepts 在 pages 分片）。
 - prompt（08:30/10:00/19:30/22:00）同步原因与驱动类型要求。
+
+## 2026-12-29 21:5x 研判卡四字小标题 + 题材
+
+- `data.js`：ashare.outlook 五段改四字标题（【盘面概况】【资金结构】【板块轮动】【风险警示】【预测核验】）并在资金/板块后加概念题材括号；us.outlook 三个旧标题改名；openOutlook 的【风险与避险】→【风险警示】。
+- `validate_stocks.check_outlook_depth`：outlook 小标题必须 4 字；ashare【板块轮动】至少 2 处题材括号；`check_openoutlook` dims 改「风险警示」。
+- prompt（19:30/07:00/21:00/22:00/08:30）旧标题同步替换；19:30 加四字标题与板块题材硬要求。
