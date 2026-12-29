@@ -1512,15 +1512,16 @@ def check_top_boards(D):
 
 
 def check_push_copy(D):
-    """微信推送文案（AI 独立改写字段）字数与评分结构软闸（2026-12-29，WARN 不拦部署）。
+    """微信推送文案（AI 独立改写字段）字数/评分/措辞软闸（2026-12-29，WARN 不拦部署）。
 
-    新口径：08:30 用 aiPrediction.pushText（+ pushScore 满分100五维评分）、19:30 用 ashare.pushText、
-    周末用 weekendNews.pushText（+ pushScore）、10:00 仍用 duanban.brief.pushText。
-    微信单条约显示 650 字（含链接行与日韩行）→ 文案控在 380-560 字。
-    过渡期：字段缺失只提示一次不阻断（旧拼接兜底仍在 push_notify.py），写了就必须合规。
+    新口径：
+      08:30 aiPrediction.pushText（+ pushScore 综合评分）、19:30 ashare.pushText、
+      周末 weekendNews.pushText（+ pushScore）、10:00 duanban.brief.pushText。
+    评分只给**综合分 + 原因 + 建议**，不再列五维分项（用户 2026-12-29）；分数一律百分制
+    （禁止「综合得分 0.80」这类 0-1 小数）。微信单条约 2048 字节 → 文案 380-600 字。
     """
     warns = []
-    lo, hi = 380, 560
+    lo, hi = 380, 600
 
     def _w(path, txt):
         if txt is None:
@@ -1532,40 +1533,70 @@ def check_push_copy(D):
         if n == 0:
             warns.append(f"{path} 为空字符串")
         elif n < lo or n > hi:
-            warns.append(f"{path} {n} 字，超出 {lo}-{hi} 字（微信单条约 650 字上限，含链接行/日韩行）")
+            warns.append(f"{path} {n} 字，超出 {lo}-{hi} 字（微信单条约 2048 字节）")
 
     ap = D.get('aiPrediction') or {}
     ash = D.get('ashare') or {}
     wn = D.get('weekendNews') or {}
+    br = ((D.get('duanban') or {}).get('brief') or {})
     _w('aiPrediction.pushText', ap.get('pushText'))
     _w('ashare.pushText', ash.get('pushText'))
     _w('weekendNews.pushText', wn.get('pushText'))
-    _w('duanban.brief.pushText', ((D.get('duanban') or {}).get('brief') or {}).get('pushText'))
+    _w('duanban.brief.pushText', br.get('pushText'))
 
-    # pushScore：满分 100 = 板块 30 + 市场情绪 25 + 高标龙头带动力 20 + 外围舆情 15 + 盘面 10
-    MAXS = {'board': 30, 'mood': 25, 'leader': 20, 'overseas': 15, 'tape': 10}
+    # 评分：只允许 {total, reason, action}；旧的五维分项（board/mood/leader/overseas/tape/note）已废弃
+    OLD_KEYS = ('board', 'mood', 'leader', 'overseas', 'tape', 'note')
     for path, node in (('aiPrediction', ap), ('weekendNews', wn)):
         sc = node.get('pushScore')
         if sc is None:
             continue
         if not isinstance(sc, dict):
-            warns.append(f"{path}.pushScore 非对象（应为 {{total, board, mood, leader, overseas, tape, note}}）")
+            warns.append(f"{path}.pushScore 非对象（应为 {{total, reason, action}}）")
             continue
-        bad, tot = [], 0.0
-        for k, mx in MAXS.items():
-            v = sc.get(k)
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 or v > mx:
-                bad.append(f"{k}={v!r}(0-{mx})")
-            else:
-                tot += float(v)
-        if bad:
-            warns.append(f"{path}.pushScore 分项缺失/越界：{'、'.join(bad)}")
-            continue
+        stale = [k for k in OLD_KEYS if k in sc]
+        if stale:
+            warns.append(f"{path}.pushScore 仍含旧五维分项 {stale}（2026-12-29 起只给 total+reason+action）")
         t = sc.get('total')
-        if isinstance(t, bool) or not isinstance(t, (int, float)) or abs(float(t) - tot) > 1e-6:
-            warns.append(f"{path}.pushScore total={t!r} ≠ 五项之和 {tot:g}")
-        elif not (0 <= tot <= 100):
-            warns.append(f"{path}.pushScore total={tot:g} 越界（0-100）")
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or not (0 <= t <= 100):
+            warns.append(f"{path}.pushScore total={t!r} 应为 0-100 的整数")
+        else:
+            txt = str(node.get('pushText') or '')
+            if txt and f"{int(t)}/100" not in txt:
+                warns.append(f"{path}.pushText 里找不到「{int(t)}/100」（须与 pushScore.total 一致，写成【今日评分 {int(t)}/100】）")
+        for k, a, b in (('reason', 4, 60), ('action', 4, 40)):
+            v = str(sc.get(k) or '').strip()
+            if not v:
+                warns.append(f"{path}.pushScore 缺 {k}（{a}-{b} 字）")
+            elif len(v) < a or len(v) > b:
+                warns.append(f"{path}.pushScore.{k} {len(v)} 字，应在 {a}-{b} 字")
+
+    # 文本级措辞检查
+    SUB = re.compile(r'(?:板块|市场情绪|情绪|高标[^0-9/]{0,6}|外围[^0-9/]{0,6}|盘面)\s*\d{1,2}\s*/\s*(?:30|25|20|15|10)')
+    DEC = re.compile(r'综合(?:得分|分)?\s*[0-9]?\.[0-9]+')
+    for path, txt in (('aiPrediction.pushText', ap.get('pushText')),
+                      ('ashare.pushText', ash.get('pushText')),
+                      ('weekendNews.pushText', wn.get('pushText')),
+                      ('duanban.brief.pushText', br.get('pushText')),
+                      ):
+        t = str(txt or '')
+        if not t:
+            continue
+        if SUB.search(t):
+            warns.append(f"{path} 出现五维分项打分（{SUB.search(t).group(0)}）→ 只给综合分+原因+建议")
+        m = DEC.search(t)
+        if m:
+            warns.append(f"{path} 出现小数分「{m.group(0)}」→ 百分制写「80/100」")
+        if '下周' in t and path == 'weekendNews.pushText':
+            warns.append(f"{path} 写了「下周…」→ 直接写「周一」")
+    for path, txt in (('aiPrediction.pushText', ap.get('pushText')), ('weekendNews.pushText', wn.get('pushText'))):
+        t = str(txt or '')
+        if t and '利好' not in t and '利空' not in t:
+            warns.append(f"{path} 没有「利好/利空」标注 → 要闻须写清利好/利空板块或概念")
+    if 'KOSPI' in str(ap.get('pushText') or '') or '日经' in str(ap.get('pushText') or ''):
+        warns.append("aiPrediction.pushText 里写了日韩 → 日韩由 push_notify 自动拼（只出 KOSPI/日经+板块）")
+    bt = str(br.get('pushText') or '')
+    if bt and '外围' not in bt:
+        warns.append("duanban.brief.pushText 缺【外围冲击】定性（是否受外围冲击/独立行情/跟随日韩）")
 
     # 时间戳守卫：push_notify 只在 pushDate == 数据日 时才采用 pushText；写了 pushText 必须同时写 pushDate
     for path, node, df in (('aiPrediction', ap, 'date'), ('ashare', ash, 'tradeDate'), ('weekendNews', wn, 'date')):

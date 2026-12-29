@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 固化微信推送脚本：从 data.js 读最新数据，按模块空行排版，推送给 .notify-config.json 中所有人
-# 用法: python3 push_notify.py [ashare|us|weekend|brief|krjp]
+# 用法: python3 push_notify.py [ashare|us|weekend|brief]
 import json, sys, urllib.request, time, os, re
 from common import find_node, load_dashboard_data, strip_dd_prefix
 
@@ -504,29 +504,12 @@ elif mode == 'brief':
     pt = str(st.get('pushText') or '').strip() or str(st.get('sentiment') or '').strip()
     desp_parts = [
         '🌐 https://chiuzzzjamm.github.io/market-dashboard',
-        '📖 分析：' + pt.replace('\n', ' '),
+        '📖 分析：' + pt.strip(),   # 2026-12-29：保留【】分段换行（旧版 replace 成空格，手机端一坨）
     ]
     # 2026-12-11：原 R100z324「连板补涨映射」段已删除——生产端（update_brief 的 spillover、
     # theme_cands.py、.theme_plan.json）早已整块下线，这里 `st.get('spillover')` 恒为空，
     # 是永远不会触发的死消费者（会让人误以为功能还在）。
     desp = '\n\n'.join(desp_parts)
-
-elif mode == 'krjp':
-    # 2026-12-29：周一 8:00 规格的「日韩开盘」快讯——只推 KOSPI/日经 + 板块表现（不含个股）。
-    # 可用 `bash run_push.sh krjp` 手动发；当前排程未启用（用户选「只改文案不动排程」）。
-    pano = D.get('panorama') or {}
-    krjp = build_krjp_line(pano)
-    if not krjp or krjp.endswith('详见网页'):
-        print('[warn] panorama 日韩数据缺失，跳过 krjp 推送'); sys.exit(0)
-    _mk = {m.get('key'): m for m in (pano.get('markets') or []) if isinstance(m, dict)}
-    def _ix(mk2):
-        m2 = _mk.get(mk2) or {}
-        for it in (m2.get('indices') or [])[:1]:
-            if it and it.get('changePct') is not None:
-                return fmt_pct(it.get('changePct'))
-        return ''
-    title = f"[日韩早盘] KOSPI{_ix('kr')} 日经{_ix('jp')}"
-    desp = krjp
 
 else:
     print('unknown mode'); sys.exit(1)
@@ -562,6 +545,8 @@ if DRY:
 #   ② 单条 desp 实际可显示约 **2048 字节 ≈ 650 汉字**，1800 字符（≈5400 字节）照样被截断。
 # 所以正确做法不是拆条，是**压到一条 650 字以内**，完整内容留在页面。
 _MAX_CHARS = 1250
+# 2026-12-29：Server酱单条实际上限约 2048 字节（不是字符），改按字节压，宁短勿截断
+_MAX_BYTES = 1980
 
 
 def _shrink(desp, limit=_MAX_CHARS):
@@ -574,11 +559,11 @@ def _shrink(desp, limit=_MAX_CHARS):
          这样「美股+前瞻+利好+利空」都能留，只是各自变短；仍超才按优先级删最低的段。
     """
     text = str(desp or '')
-    if len(text) <= limit:
+    _b = len(text.encode('utf-8'))
+    if _b <= _MAX_BYTES:
         return text
-    # 按比例缩放，不写死绝对值：原文 1897 字 → 每段留 74%，2286 字 → 留 61%。
-    # 这样「尽量显示全」，而且不同模式（us/weekend）自动适配各自的预算。
-    _ratio = max(0.45, limit / float(len(text) or 1))
+    # 按比例缩放，不写死绝对值；2026-12-29 起判据用字节（_MAX_BYTES）
+    _ratio = max(0.45, _MAX_BYTES / float(_b or 1))
     RANK = {'🎯': 100, '📈': 96, '✅': 92, '⚠️': 88, '💡': 80, '📊': 70,
             '📉': 55, '💰': 50, '📰': 20, '🌏': 12, '🔥': 8, '🔴': 8, '🌐': 66}
 
@@ -598,15 +583,20 @@ def _shrink(desp, limit=_MAX_CHARS):
         if len(seg) > keep:
             seg = seg[:keep].rstrip('，、； ') + '…'
         capped.append(seg)
+    def _bb(x):
+        return len(x.encode('utf-8'))
     segs = capped
-    while sum(len(x) + 2 for x in segs) > limit and len(segs) > 1:
+    while sum(_bb(x) + 2 for x in segs) > _MAX_BYTES and len(segs) > 1:
         idx = min(range(len(segs)), key=lambda i: (RANK.get(_head(segs[i]), 35), -len(segs[i])))
         segs.pop(idx)
     out = '\n\n'.join(segs)
-    if len(out) > limit:
-        longest = max(range(len(segs)), key=lambda i: len(segs[i]))
-        over = len(out) - limit + 6
-        segs[longest] = segs[longest][:max(40, len(segs[longest]) - over)] + '…'
+    if _bb(out) > _MAX_BYTES:
+        longest = max(range(len(segs)), key=lambda i: _bb(segs[i]))
+        over = _bb(out) - _MAX_BYTES + 6
+        lg = segs[longest]
+        while lg and _bb(lg + '…') > max(40, _bb(lg) - over):
+            lg = lg[:-1]
+        segs[longest] = lg + '…'
         out = '\n\n'.join(segs)
     return out
 
@@ -623,10 +613,10 @@ def _tidy(t):
 
 # 阈值按**字节**判：ashare 原文 2790 字节历史上能完整显示 → 不压；
 # weekend 6115 字节、us 5000+ 字节必压。
-_DESP = _tidy(_shrink(desp)) if len(desp.encode()) > 3000 else _tidy(desp)
+_DESP = _tidy(_shrink(desp)) if len(desp.encode()) > _MAX_BYTES else _tidy(desp)
 if len(_DESP) < len(str(desp or '')):
-    print('[push] 正文 %d → %d 字（单条上限 %d，完整版见页面）'
-          % (len(str(desp or '')), len(_DESP), _MAX_CHARS))
+    print('[push] 正文 %d → %d 字（单条上限 %d 字节，完整版见页面）'
+          % (len(str(desp or '')), len(_DESP), _MAX_BYTES))
 
 for sendkey in sendkeys:
     url = f'https://sctapi.ftqq.com/{sendkey}.send'

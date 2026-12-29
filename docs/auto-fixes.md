@@ -49,3 +49,10 @@
 - `data.js`：16 条 `us` 五节要闻补 `deduce.falsifyIf`（gap ±3，code=impacts 首只）；`aiPrediction.indexLine` 改写为带正负号的涨跌幅（+0.86%/-0.96%…）过 G26b。
 - 记忆：11-25/11-26 日志蒸馏进 24.228、24.229 后删除；`check_memory` 22 PASS/0 WARN/0 FAIL。
 - `audit_pipeline.py` G26b：涨跌幅正则补 `[涨跌]\s*\d+(\.\d+)?%` 写法（indexLine「道指涨0.86%」不带 + 号被误报 → 与 validate._parse_idx_pct 同口径）。
+
+## 2026-12-29 20:5x 微信推送文案二改（用户 8 条反馈）
+
+- `validate_stocks.check_push_copy`：字数 380-600；`pushScore` 改 `{total, reason, action}`（旧五维键出现即 WARN）；正文须含 `{total}/100`；禁五维分项写法与 `综合得分 0.xx` 小数分；08:30/周末须含「利好/利空」；周末禁「下周…」；08:30 禁写日韩；brief 须含「外围」；pushDate 守卫保留。
+- `push_notify.py`：删除 `krjp` 模式（08:30 已带 🌏 日韩行）；brief 不再把换行 replace 成空格；`_shrink` 改按字节（`_MAX_BYTES=1980`，Server酱单条约 2048 字节），触发阈值也改字节。
+- `data.js`：四段示范文案按新口径重写（要闻带利好/利空+板块/概念+涨跌幅+延续判断；评分只给综合分+原因+建议；10:00 ④改【外围冲击】；板块/资金带概念；核验写「兑现度 80/100」；周末写「周一」）；`openOutlook.verification.note` 的「综合得分 0.8」→「兑现度 80/100」。
+- prompt（08:30/10:00/19:30/22:00）同步新规范（DB 直改，/tmp 备份）。
