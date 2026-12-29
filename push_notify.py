@@ -504,7 +504,7 @@ elif mode == 'brief':
     pt = str(st.get('pushText') or '').strip() or str(st.get('sentiment') or '').strip()
     desp_parts = [
         '🌐 https://chiuzzzjamm.github.io/market-dashboard',
-        '📖 分析：' + pt.strip(),   # 2026-12-29：保留【】分段换行（旧版 replace 成空格，手机端一坨）
+        pt.strip(),   # 2026-12-29 二改：去掉「📖 分析：」前缀，正文直接从【开盘情绪】【资金状况】开始；保留换行
     ]
     # 2026-12-11：原 R100z324「连板补涨映射」段已删除——生产端（update_brief 的 spillover、
     # theme_cands.py、.theme_plan.json）早已整块下线，这里 `st.get('spillover')` 恒为空，

@@ -1598,6 +1598,37 @@ def check_push_copy(D):
     if bt and '外围' not in bt:
         warns.append("duanban.brief.pushText 缺【外围冲击】定性（是否受外围冲击/独立行情/跟随日韩）")
 
+    # 2026-12-29 二改：小标题一律 4 个字 + 各模式固定段名 + 主线/概念题材必须点到
+    REQ = (
+        ('aiPrediction.pushText', ap.get('pushText'), ('美股板块', '全球要闻', '今日研判', '今日评分')),
+        ('weekendNews.pushText', wn.get('pushText'), ('周末要闻', '周五美股', '周一研判', '周一评分')),
+        ('ashare.pushText', ash.get('pushText'), ('A股情绪', '板块状况', '资金流向', '预测核验')),
+        ('duanban.brief.pushText', br.get('pushText'), ('开盘情绪', '资金状况', '板块轮动', '外围冲击')),
+    )
+    for path, txt, need in REQ:
+        t = str(txt or '')
+        if not t:
+            continue
+        heads = re.findall(r'【([^】]+)】', t)
+        bad = []
+        for h in heads:
+            name = h.split(' ')[0].split('\u00a0')[0].strip()
+            if len(name) != 4:
+                bad.append(h)
+        if bad:
+            warns.append(f"{path} 有非四字小标题：{'、'.join('【'+x+'】' for x in bad[:4])}（【】内一律 4 个字）")
+        miss = [h for h in need if not any(hh.startswith(h) for hh in heads)]
+        if miss:
+            warns.append(f"{path} 缺小标题 {'、'.join('【'+x+'】' for x in miss)}")
+    if ap.get('pushText') and not re.search(r'主线\s*[:：]', str(ap.get('pushText'))):
+        warns.append("aiPrediction.pushText 的【今日研判】要写明主线与题材（如「主线：信创·网络安全（题材：后量子密码）」）")
+    _at = str(ash.get('pushText') or '')
+    if _at and len(re.findall(r'[+\-−]\d+\.\d+%（[^）]{2,}', _at)) < 3:
+        warns.append("ashare.pushText 板块/资金后面要带概念题材（至少 3 处「+4.14%（信创·网络安全）」这种写法）")
+    _bt = str(br.get('pushText') or '')
+    if _bt and len(re.findall(r'（[^）]{2,}）', _bt)) < 3:
+        warns.append("duanban.brief.pushText 资金/板块后面要带概念题材（至少 3 处括号）")
+
     # 时间戳守卫：push_notify 只在 pushDate == 数据日 时才采用 pushText；写了 pushText 必须同时写 pushDate
     for path, node, df in (('aiPrediction', ap, 'date'), ('ashare', ash, 'tradeDate'), ('weekendNews', wn, 'date')):
         if str(node.get('pushText') or '').strip():
