@@ -63,3 +63,10 @@
 - `push_notify.py`：brief 去掉「📖 分析：」前缀，正文直接从【开盘情绪】开始。
 - `data.js`：四段文案按三改重写（【美股板块】/【A股情绪】/【板块状况】/【资金流向】/【预测核验】等四字标题；今日研判写主线+题材；各处带概念题材如 后量子密码·量子科技）。
 - prompt（08:30/10:00/19:30/22:00）同步：四字小标题、主线题材格式、去分析前缀、概念题材要求。
+
+## 2026-12-29 21:4x 推送四改 + 看板题材/板块分
+
+- `validate_stocks.check_push_copy`：新增「——原因」（ai/weekend ≥1）、ashare「——」≥3、brief「——」≥1 断言。
+- `data.js`：四段文案按四改重写（主线/次线/回避带原因；19:30 与 10:00 每个板块带「——原因」并交代是否消息驱动）。
+- `index.html`：`sectorThemes`/`sectorScore`/`_sectorThemeIndex` 三个函数，领涨/领跌卡片显示「题材：…」「板块分 NN」；`render()` 记 `__CUR_MKT`，`__renderPagesAfterLoad` 重绘主页面（stockConcepts 在 pages 分片）。
+- prompt（08:30/10:00/19:30/22:00）同步原因与驱动类型要求。

@@ -1628,6 +1628,18 @@ def check_push_copy(D):
     _bt = str(br.get('pushText') or '')
     if _bt and len(re.findall(r'（[^）]{2,}）', _bt)) < 3:
         warns.append("duanban.brief.pushText 资金/板块后面要带概念题材（至少 3 处括号）")
+    # 2026-12-29 四改：主线/板块/轮动都要写「为什么」——用「——」引出原因
+    _apt = str(ap.get('pushText') or '')
+    if _apt and '——原因' not in _apt:
+        warns.append("aiPrediction.pushText 的主线/次线/回避要写「——原因：…」（为什么是主线、为什么回避）")
+    _wt = str(wn.get('pushText') or '')
+    if _wt and '——原因' not in _wt:
+        warns.append("weekendNews.pushText 的主线/轮动/回避要写「——原因：…」")
+    _as = str(ash.get('pushText') or '')
+    if _as and _as.count('——') < 3:
+        warns.append("ashare.pushText 领涨/领跌板块后要写「——原因：…」（消息面/业绩/资金轮动/情绪兑现，没消息也要说明属轮动或兑现）")
+    if _bt and '——' not in _bt:
+        warns.append("duanban.brief.pushText 板块轮动要写「——原因：…」（有消息点名消息，没消息写轮动/兑现）")
 
     # 时间戳守卫：push_notify 只在 pushDate == 数据日 时才采用 pushText；写了 pushText 必须同时写 pushDate
     for path, node, df in (('aiPrediction', ap, 'date'), ('ashare', ash, 'tradeDate'), ('weekendNews', wn, 'date')):

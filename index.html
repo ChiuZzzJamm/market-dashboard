@@ -1871,6 +1871,61 @@ function sectorRankLine(rk, isUp) {
   return '<div class="src-line">' + t + '</div>';
 }
 
+// 2026-12-29：领涨/领跌卡片补「题材」与「板块分」——页面也别只写行业名，要写清炒的题材、给个分。
+var _SEC_THEME_MAP = null;
+var _SEC_THEME_SKIP = {'国企改革':1,'央企国企改革':1,'专精特新':1,'一带一路':1,'西部大开发':1,'融资融券':1,'转融券标的':1,'富时罗素概念':1,'富时罗素概念股':1,'标普道琼斯A股':1,'MSCI概念':1,'MSCI中国':1,'沪股通':1,'深股通':1,'预盈预增':1,'2026中报预增':1,'股权转让(并购重组)':1,'同花顺中特估100':1,'中字头股票':1,'长三角一体化':1,'粤港澳大湾区':1,'证金持股':1,'参股银行':1,'参股券商':1,'自由贸易港':1};
+function _sectorThemeIndex() {
+  if (_SEC_THEME_MAP) return _SEC_THEME_MAP;
+  var D = window.DASHBOARD_DATA || {};
+  var items = (D.stockConcepts || {}).items || {};
+  var by = {};
+  Object.keys(items).forEach(function (c) {
+    var it = items[c] || {}, ind = String(it.industry || '');
+    if (!ind) return;
+    var m = by[ind] || (by[ind] = { cnt: {}, hot: {} });
+    (it.concepts || []).forEach(function (x) { if (x && x.n) m.cnt[x.n] = (m.cnt[x.n] || 0) + 1; });
+    (it.hot || []).forEach(function (h) { if (h) m.hot[h] = (m.hot[h] || 0) + 1; });
+  });
+  // data.slim 首屏渲染时 stockConcepts 可能还没到位（在 data.pages 里）——空表不缓存，等数据到了再算
+  if (Object.keys(by).length) _SEC_THEME_MAP = by;
+  return by;
+}
+function sectorThemes(name, market, reasonTxt) {
+  if (market && market !== 'ashare') return [];
+  var m = _sectorThemeIndex()[String(name || '')];
+  if (!m) return [];
+  var txt = String(reasonTxt || '');
+  function wt(n) {
+    var c = m.cnt[n] || 0, h = m.hot[n] || 0, boost = 0;
+    if (txt) {
+      for (var i = 0; i < n.length - 1; i++) {
+        var g = n.substr(i, 2);
+        if (g.length === 2 && g.charCodeAt(0) > 127 && txt.indexOf(g) >= 0) { boost = 20; break; }
+      }
+    }
+    return c + h + boost;
+  }
+  var all = Object.keys(m.cnt).filter(function (n) { return !_SEC_THEME_SKIP[n]; });
+  var strong = all.filter(function (n) { return (m.cnt[n] || 0) >= 2; });
+  var names = (strong.length >= 3) ? strong : strong.concat(all.filter(function (n) { return (m.cnt[n] || 0) < 2 && (m.hot[n] || 0) > 0; }));
+  names.sort(function (a, b) {
+    var wa = wt(a), wb = wt(b);
+    if (wa !== wb) return wb - wa;
+    return String(a).length - String(b).length;
+  });
+  return names.slice(0, 3);
+}
+function sectorScore(s) {
+  if (!s || s.pct === null || s.pct === undefined) return null;
+  var pct = Math.max(-3, Math.min(3, Number(s.pct) || 0));
+  var nf = Number(s.netInflow) || 0;
+  var up = Number(s.upCount) || 0, dn = Number(s.downCount) || 0;
+  var breadth = (up + dn > 0) ? (up / (up + dn) - 0.5) * 20 : 0;
+  var lf = (s.life && typeof s.life.score === 'number') ? (s.life.score - 50) * 0.2 : 0;
+  var v = 50 + pct * 6 + Math.sign(nf) * Math.min(Math.abs(nf) / 5, 3) * 4 + breadth + lf;
+  return Math.max(0, Math.min(100, Math.round(v)));
+}
+
 function renderReasons(list, tradeDate, isUp, market) {
   list = list || [];
   var html = '';
@@ -1888,11 +1943,16 @@ function renderReasons(list, tradeDate, isUp, market) {
       lifeHtml = '<span class="pre-tag' + _lc + '" title="' + escAttr(s.life.why || '') + '">' +
         esc(s.life.label) + (s.life.day ? ' D' + s.life.day : '') + '</span>';
     }
+    var _sc = sectorScore(s);
+    var _scHtml = (_sc === null) ? '' : '<span class="pre-tag" title="板块分（0-100）＝涨幅±18 + 主力净流入±12 + 涨跌广度±10 + 生命周期分">板块分 ' + _sc + '</span>';
+    var _th = sectorThemes(s.name, market, (s.reason ? ((s.reason.title || '') + ' ' + (s.reason.detail || '')) : ''));
+    var _thHtml = _th.length ? '<div class="reason-sub">题材：<b>' + _th.map(function (t) { return esc(t); }).join('</b> · <b>') + '</b></div>' : '';
     html += '<div class="reason-block ' + (isUp === false ? 'rz-down' : 'rz-up') + '"><div class="reason-head">' +
-      pctHtml + lifeHtml +
+      pctHtml + lifeHtml + _scHtml +
       (s.rank ? '<span class="sec-rank">第 ' + s.rank + ' 名</span>' : '') +
       (hasReason ? '<span class="kw">' + esc(s.reason.title) + '</span>' : '') +
       '</div>' +
+      _thHtml +
       renderTops(s, isUp) +
       ((s.upCount !== null && s.upCount !== undefined) ? '<div class="reason-sub">板块内 涨 <b class="up">' + s.upCount + '</b> 家 / 跌 <b class="down">' + (s.downCount || 0) + '</b> 家' + (s.netInflow !== null && s.netInflow !== undefined ? ' · 主力净流入 <b class="' + (s.netInflow >= 0 ? 'up' : 'down') + '">' + (s.netInflow >= 0 ? '+' : '') + s.netInflow + ' 亿</b>' : '') + '</div>' : '') +
       (hasReason ? '<div class="reason-body"><b class="label">行业原因（' + esc(tag) + '发布）：</b>' + esc(s.reason.detail) + '</div>' : '') +
@@ -2090,6 +2150,7 @@ function renderPolicySignals(list) {
 }
 
 function render(market) {
+  window.__CUR_MKT = market;   // 2026-12-29：pages 分片合入后要按当前市场重绘（领涨/领跌卡片要补题材标签）
   charts.forEach(function (c) { c.dispose(); });
   charts = [];
   var d = window.DASHBOARD_DATA[market] || {};
@@ -7995,6 +8056,7 @@ if (location.hash === '#gnews') { document.body.classList.add('gnews-open'); if 
 if (location.hash === '#score') { document.body.classList.add('score-open'); if (window.__applyFloatSaved) window.__applyFloatSaved(); if (window.__PAGES_READY__) { renderScoreView(); renderPolicyLedger(); } window.scrollTo(0, 0); }
 
 window.__renderPagesAfterLoad = function () {
+  try { if (window.__CUR_MKT) render(window.__CUR_MKT); } catch (e) {}   // 12-29：题材索引来自 stockConcepts（pages 分片），到位后重绘主页面
   try { renderOpenDesk(); renderPano(); renderDuanban(); } catch (e) {}
   if (location.hash === '#gnews') renderGnews();
   if (location.hash === '#score') { renderScoreView(); renderPolicyLedger(); }
