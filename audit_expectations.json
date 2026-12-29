@@ -478,7 +478,6 @@
    "stepOrder": [
     "0",
     "1",
-    "1b",
     "2",
     "3",
     "4"
@@ -570,7 +569,7 @@
     "stockConcepts（stock_concept.py 产出，AI 只读）"
    ],
    "notes": [
-    "唯一写入口是 duanban.brief；脚本产物（update_brief.py）负责 picks，AI 只复核 sentiment/pushText 并可微调 picks（仅可删减或池内补入）。"
+    "唯一写入口是 duanban.brief（marketLine/sentiment/pushText 三段）；2026-12-29 用户口径：不推荐精选标的 → 1b 步（open_pick10.py / picks）已删、正文不再带精选清单。脚本 update_brief.py 只产出大盘/板块/资金三段，AI 只写 sentiment/pushText 两段文案。"
    ]
   },
   {

@@ -1511,6 +1511,74 @@ def check_top_boards(D):
     return warns
 
 
+def check_push_copy(D):
+    """微信推送文案（AI 独立改写字段）字数与评分结构软闸（2026-12-29，WARN 不拦部署）。
+
+    新口径：08:30 用 aiPrediction.pushText（+ pushScore 满分100五维评分）、19:30 用 ashare.pushText、
+    周末用 weekendNews.pushText（+ pushScore）、10:00 仍用 duanban.brief.pushText。
+    微信单条约显示 650 字（含链接行与日韩行）→ 文案控在 380-560 字。
+    过渡期：字段缺失只提示一次不阻断（旧拼接兜底仍在 push_notify.py），写了就必须合规。
+    """
+    warns = []
+    lo, hi = 380, 560
+
+    def _w(path, txt):
+        if txt is None:
+            return
+        if not isinstance(txt, str):
+            warns.append(f"{path} 非字符串（{type(txt).__name__}）")
+            return
+        n = len(txt.strip())
+        if n == 0:
+            warns.append(f"{path} 为空字符串")
+        elif n < lo or n > hi:
+            warns.append(f"{path} {n} 字，超出 {lo}-{hi} 字（微信单条约 650 字上限，含链接行/日韩行）")
+
+    ap = D.get('aiPrediction') or {}
+    ash = D.get('ashare') or {}
+    wn = D.get('weekendNews') or {}
+    _w('aiPrediction.pushText', ap.get('pushText'))
+    _w('ashare.pushText', ash.get('pushText'))
+    _w('weekendNews.pushText', wn.get('pushText'))
+    _w('duanban.brief.pushText', ((D.get('duanban') or {}).get('brief') or {}).get('pushText'))
+
+    # pushScore：满分 100 = 板块 30 + 市场情绪 25 + 高标龙头带动力 20 + 外围舆情 15 + 盘面 10
+    MAXS = {'board': 30, 'mood': 25, 'leader': 20, 'overseas': 15, 'tape': 10}
+    for path, node in (('aiPrediction', ap), ('weekendNews', wn)):
+        sc = node.get('pushScore')
+        if sc is None:
+            continue
+        if not isinstance(sc, dict):
+            warns.append(f"{path}.pushScore 非对象（应为 {{total, board, mood, leader, overseas, tape, note}}）")
+            continue
+        bad, tot = [], 0.0
+        for k, mx in MAXS.items():
+            v = sc.get(k)
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 or v > mx:
+                bad.append(f"{k}={v!r}(0-{mx})")
+            else:
+                tot += float(v)
+        if bad:
+            warns.append(f"{path}.pushScore 分项缺失/越界：{'、'.join(bad)}")
+            continue
+        t = sc.get('total')
+        if isinstance(t, bool) or not isinstance(t, (int, float)) or abs(float(t) - tot) > 1e-6:
+            warns.append(f"{path}.pushScore total={t!r} ≠ 五项之和 {tot:g}")
+        elif not (0 <= tot <= 100):
+            warns.append(f"{path}.pushScore total={tot:g} 越界（0-100）")
+
+    # 时间戳守卫：push_notify 只在 pushDate == 数据日 时才采用 pushText；写了 pushText 必须同时写 pushDate
+    for path, node, df in (('aiPrediction', ap, 'date'), ('ashare', ash, 'tradeDate'), ('weekendNews', wn, 'date')):
+        if str(node.get('pushText') or '').strip():
+            pd = str(node.get('pushDate') or '')[:10]
+            dd = str(node.get(df) or '')[:10]
+            if not pd:
+                warns.append(f"{path}.pushDate 缺失（有 pushText 无 pushDate → push_notify 不会采用，回退旧拼接）")
+            elif dd and pd != dd:
+                warns.append(f"{path}.pushDate={pd} 与 {df}={dd} 不一致（push_notify 会回退旧拼接）")
+    return warns
+
+
 def reorder_inplace(D):
     """无破坏性地把所有标的清单重排为 龙头→概念→小盘人气→断板反包（同类内保序）。
     仅调顺序，不改数量与内容；幂等。"""
@@ -1795,6 +1863,7 @@ def main():
     nsrc_warns = check_news_sources(D)   # R100z53：新闻来源白名单机器闸
     lb_warns = check_lianban_notes(D)
     tb_warns = check_top_boards(D)
+    pc_warns = check_push_copy(D)
     # R100z81：碎片化 / 深度 / 英文泄漏 机器闸（按 scope 决定谁负责：新闻+outlook+reason 归 us 职责，
     # verification.note 泄漏归 ai 职责——与 19:30 叙事步「先 --scope ai 再 --scope us」两次校验口径一致）
     imp_merge_warns = check_impact_merge(D) if scope in ('all', 'us') else []
@@ -1899,6 +1968,8 @@ def main():
         print("[WARN] 连板标注:", w)
     for w in tb_warns:
         print("[WARN] 板块TOP10:", w)
+    for w in pc_warns:
+        print("[WARN] 推送文案:", w)
     for w in st_warns:
         print("[WARN] story质量:", w)
     for w in star_warns:

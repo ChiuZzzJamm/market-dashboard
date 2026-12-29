@@ -1402,9 +1402,18 @@ def main():
         em_failed.append("行业板块")
         print("[warn] 行业板块全部源失败，保留上一轮值")
     # R99h：板块异动胶囊内嵌板块日K线（同花顺主源 → 东财兜底；最后一根必须 == 交易日，否则视为陈旧重取）
+    # 2026-12-29 修正：新鲜判据要用「今天」而不是收盘前的旧 tradeDate（D 是上一交易日的数据，
+    # 会把昨天的 K 线当成今天的而跳过重抓）；今天非交易日（周末/节假日）才回退旧 tradeDate。
     try:
-        attach_sector_klines(sectors_up, sectors_down,
-                             trade_date=(D.get("ashare") or {}).get("tradeDate"))
+        import cal_factor as _cf
+        _rg, _ = _cf.holiday_ranges(_cf.HOLIDAYS, _cf.REOPEN_OVERRIDE)
+        _ktd = (datetime.now(TZ8).strftime("%Y-%m-%d")
+                if _cf.is_trading_day(datetime.now(TZ8).date(), _rg)
+                else (D.get("ashare") or {}).get("tradeDate"))
+    except Exception:  # noqa: BLE001 —— 日历不可用时退回旧 tradeDate（宁旧勿假）
+        _ktd = (D.get("ashare") or {}).get("tradeDate")
+    try:
+        attach_sector_klines(sectors_up, sectors_down, trade_date=_ktd)
     except Exception as _e:
         print(f"[warn] 板块K线内嵌异常（跳过）：{_e}")
     # ---- 主力资金：同花顺行业资金流(hyzjl) 主源 → 东财 push2 f62 兜底 ----

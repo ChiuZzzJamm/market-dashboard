@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 固化微信推送脚本：从 data.js 读最新数据，按模块空行排版，推送给 .notify-config.json 中所有人
-# 用法: python3 push_notify.py [ashare|us|weekend]
+# 用法: python3 push_notify.py [ashare|us|weekend|brief|krjp]
 import json, sys, urllib.request, time, os, re
 from common import find_node, load_dashboard_data, strip_dd_prefix
 
@@ -72,6 +72,41 @@ def build_panorama_line(panorama):
     if pieces:
         return '🌏 日韩：' + ' | '.join(pieces)
     return '🌏 日韩：详见网页'
+
+def build_krjp_line(panorama):
+    """🌏 日韩：只输出「KOSPI / 日经225 + 板块表现」，不输出任何个股（2026-12-29 用户口径：
+    日韩部分仅输出板块表现及 KOSPI、日经）。休市市场只标休市。"""
+    if not panorama or not panorama.get('markets'):
+        return '🌏 日韩：详见网页'
+    markets = {m.get('key'): m for m in panorama['markets'] if isinstance(m, dict)}
+    segs = []
+    for mk, idx_lab in (('kr', 'KOSPI'), ('jp', '日经225')):
+        m = markets.get(mk)
+        if not m:
+            continue
+        date = str(m.get('date') or '')
+        if '休市' in date:
+            segs.append(f"{idx_lab} 休市")
+            continue
+        ix = ''
+        for it in (m.get('indices') or [])[:1]:
+            if it and it.get('changePct') is not None:
+                ix = f"{idx_lab}{fmt_pct(it.get('changePct'))}"
+        items = [x for x in (m.get('items') or []) if isinstance(x, dict) and x.get('pct') is not None]
+        items_sorted = sorted(items, key=lambda x: -float(x.get('pct') or 0))
+        top = '、'.join(f"{x.get('name')}{fmt_pct(x.get('pct'))}" for x in items_sorted[:3])
+        losers = [y for y in items_sorted if float(y.get('pct') or 0) < 0][-1:]
+        bot = '、'.join(f"{x.get('name')}{fmt_pct(x.get('pct'))}" for x in losers)
+        seg = ix or idx_lab
+        if top:
+            seg += f"｜领涨 {top}"
+        if bot:
+            seg += f"｜领跌 {bot}"
+        segs.append(seg)
+    if not segs:
+        return '🌏 日韩：详见网页'
+    return '🌏 日韩：' + '；'.join(segs)
+
 
 def build_lianban_line(a):
     """生成 🔥 连板 推送行；按连板高度降序取前 N 只；数据缺失返回 None（调用方跳过）"""
@@ -321,6 +356,11 @@ if mode == 'ashare':
         desp_parts.append(build_panorama_line(D.get('panorama')))
         # R100z4f：19:30 推送定稿清单=💡研判/💰资金/📈领涨/📉领跌/🔥连板/🌏日韩，删除「🧩 题材掘金」独立段（页面模块与 deduce 内嵌保留）
         desp = '\n\n'.join(desp_parts)
+        # 2026-12-29 微信文案新口径：优先用 AI 独立改写的 ashare.pushText（不照抄页面 outlook），
+        # 带 pushDate == tradeDate 新鲜度守卫；缺失/过期则回退上面的旧拼接。
+        _pt = str(a.get('pushText') or '').strip()
+        if _pt and str(a.get('pushDate') or '')[:10] == str(a.get('tradeDate') or '')[:10]:
+            desp = '\n\n'.join(['🌐 https://chiuzzjamm.github.io/market-dashboard', _pt])
 
 elif mode == 'us':
     u = D.get('us')
@@ -357,6 +397,16 @@ elif mode == 'us':
     # 2026-12-10 用户：「把 AI 预测删掉」——微信推送不再带 🎯 段（页面保留）。
     # 原因：这一段 200~300 字，删掉后腾出的空间让美股/前瞻/要闻能完整显示。
     desp = '\n\n'.join(parts)
+    # 2026-12-29 新口径：aiPrediction.pushText（AI 独立改写：隔夜美股+全球要闻+今日多维预测+满分100评分）
+    # 存在且 pushDate==date 时替代旧拼接；日韩行改为 build_krjp_line（仅 KOSPI/日经 + 板块表现，无个股）。
+    _ap = D.get('aiPrediction') or {}
+    _apt = str(_ap.get('pushText') or '').strip()
+    if _apt and str(_ap.get('pushDate') or '')[:10] == str(_ap.get('date') or '')[:10]:
+        _seg = ['🌐 https://chiuzzjamm.github.io/market-dashboard', _apt]
+        _kj = build_krjp_line(D.get('panorama'))
+        if _kj:
+            _seg.append(_kj)
+        desp = '\n\n'.join(_seg)
 
 elif mode == 'weekend':
     # 周末推送改源：周末消息面前瞻卡已删除（与全球要闻重合），推送改用
@@ -430,6 +480,10 @@ elif mode == 'weekend':
     if down_lines:
         parts.append("⚠️ 利空：\n" + '\n'.join(down_lines))
     desp = '\n\n'.join(parts)
+    # 2026-12-29 新口径：weekendNews.pushText（全球要闻+周五美股→A股情绪/下一交易日+满分100评分）
+    _wt = str(w.get('pushText') or '').strip()
+    if _wt and str(w.get('pushDate') or '')[:10] == str(w.get('date') or '')[:10]:
+        desp = '\n\n'.join(['🌐 https://chiuzzjamm.github.io/market-dashboard', _wt])
 
 elif mode == 'brief':
     # R98k→R99：🌟 开盘精选推送（每日 10:00 自动化）。
@@ -445,22 +499,34 @@ elif mode == 'brief':
     if not picks and not _has_text:
         print('[warn] duanban.brief 缺失/为空，跳过推送'); sys.exit(0)
     _d = str(st.get('date') or '')
-    title = f"[断板反包🌟] {_d[5:].replace('-','/')} 开盘精选"
-    stars_line = '  '.join(
-        f"{p.get('name','')}{p.get('probability') if p.get('probability') is not None else ''}"
-        + ('%' if p.get('probability') is not None else '')
-        for p in picks[:8])
+    # 2026-12-29 用户口径：10:00 不推荐精选标的 → 标题与正文都不再带「精选/名单」，只推开盘半小时分析
+    title = f"[开盘半小时] {_d[5:].replace('-','/')} 情绪·资金·板块"
     pt = str(st.get('pushText') or '').strip() or str(st.get('sentiment') or '').strip()
     desp_parts = [
         '🌐 https://chiuzzzjamm.github.io/market-dashboard',
         '📖 分析：' + pt.replace('\n', ' '),
     ]
-    if picks:
-        desp_parts.append(f"🌟 精选（{len(picks)} 只）：{stars_line}")
     # 2026-12-11：原 R100z324「连板补涨映射」段已删除——生产端（update_brief 的 spillover、
     # theme_cands.py、.theme_plan.json）早已整块下线，这里 `st.get('spillover')` 恒为空，
     # 是永远不会触发的死消费者（会让人误以为功能还在）。
     desp = '\n\n'.join(desp_parts)
+
+elif mode == 'krjp':
+    # 2026-12-29：周一 8:00 规格的「日韩开盘」快讯——只推 KOSPI/日经 + 板块表现（不含个股）。
+    # 可用 `bash run_push.sh krjp` 手动发；当前排程未启用（用户选「只改文案不动排程」）。
+    pano = D.get('panorama') or {}
+    krjp = build_krjp_line(pano)
+    if not krjp or krjp.endswith('详见网页'):
+        print('[warn] panorama 日韩数据缺失，跳过 krjp 推送'); sys.exit(0)
+    _mk = {m.get('key'): m for m in (pano.get('markets') or []) if isinstance(m, dict)}
+    def _ix(mk2):
+        m2 = _mk.get(mk2) or {}
+        for it in (m2.get('indices') or [])[:1]:
+            if it and it.get('changePct') is not None:
+                return fmt_pct(it.get('changePct'))
+        return ''
+    title = f"[日韩早盘] KOSPI{_ix('kr')} 日经{_ix('jp')}"
+    desp = krjp
 
 else:
     print('unknown mode'); sys.exit(1)
