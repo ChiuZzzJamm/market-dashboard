@@ -575,7 +575,49 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "96356957c1",
+   "module": "chen_loose",
+   "modules": [
+    "chen_loose"
+   ],
+   "dim": "板块",
+   "slice": "建筑装饰",
+   "kind": "prefer",
+   "rule": "「陈学长·放宽池」的 板块 = 建筑装饰 偏强（62% vs 整体 34%）",
+   "evidence": {
+    "delta": 0.288,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-29 19:50",
+   "appliedAt": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "id": "2f9b0d3434",
+   "module": "breakoutPool",
+   "modules": [
+    "breakoutPool"
+   ],
+   "dim": "板块",
+   "slice": "金属制品",
+   "kind": "prefer",
+   "rule": "「横盘启动」的 板块 = 金属制品 偏强（72% vs 整体 42%）",
+   "evidence": {
+    "delta": 0.307,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-29 19:50",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-29 10:11"
+ "updatedAt": "2026-12-29 19:50"
 }

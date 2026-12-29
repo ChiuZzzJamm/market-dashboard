@@ -1,21 +1,21 @@
 {
- "date": "2026-12-28",
- "benchPct": -0.225,
+ "date": "2026-12-29",
+ "benchPct": 0.335,
  "benchSrc": "gtimg",
  "benchFormula": "上证指数/深证成指/创业板指/中证1000 涨跌幅**中位数**",
- "benchSectorPct": -0.59,
+ "benchSectorPct": 0.58,
  "sectorN": 90,
  "benchSectorFormula": "同花顺一级行业（allBoards）当日涨跌幅**中位数**",
  "names": [
   {
    "code": "sh000001",
    "name": "上证指数",
-   "pct": -0.11
+   "pct": 0.25
   },
   {
    "code": "sz399001",
    "name": "深证成指",
-   "pct": -0.34
+   "pct": 0.42
   },
   {
    "code": "sz399006",
@@ -25,7 +25,7 @@
   {
    "code": "sh000852",
    "name": "中证1000",
-   "pct": -0.55
+   "pct": 0.61
   }
  ],
  "errors": [],
