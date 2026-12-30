@@ -26,7 +26,8 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import update_ashare_sectors as uas  # noqa: E402  （复用 curl/UA/同花顺解析）
@@ -148,6 +149,148 @@ def fetch_industries_resilient():
     return None, reason + "）"
 
 
+TZ8 = timezone(timedelta(hours=8))
+THS_ZT_POOL = "https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool"
+THS_ZT_BLOCK = "https://data.10jqka.com.cn/dataapi/limit_up/block_top"
+THS_ZT_FIELDS = "199112,10,9001,330323,330324,330325,9002,330329,133971"
+EM_ZT_POOL = ("https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989"
+              "&dpt=wz.ztzt&Pageindex=0&pagesize=600&sort=fbt%3Aasc&date={date}")
+# 涨停板块榜里过滤掉的泛标签（不是可交易题材，计进去只会把榜单拉成"国改/一带一路"）
+ZT_THEME_SKIP = {"国企改革", "央企国企改革", "专精特新", "中字头股票", "中字头", "一带一路",
+                 "物业管理", "融资融券", "深股通", "沪股通", "西部大开发", "创投",
+                 "参股银行", "参股券商", "预盈预增", "长三角一体化", "粤港澳大湾区"}
+
+
+def _zt_code_ok(code):
+    """只留 沪深主板/创业板/科创板（60/00/30/68），剔北交所 4/8/92。"""
+    return bool(re.match(r"^(60|00|30|68)\d{4}$", str(code or "")))
+
+
+def _zt_bad_name(name):
+    """剔除 ST（含 *ST）与新股（同花顺 is_new 已另判；名称 N/C 前缀为上市首日/次新）。"""
+    n = re.sub(r"\s+", "", str(name or "")).upper()
+    if not n:
+        return False
+    if "ST" in n:
+        return True
+    return n[0] in ("N", "C")
+
+
+def _zt_sealed_ts(first, last, cutoff_ts):
+    """10:00 时点仍封板：首封 ≤ 10:00 且最后封板 ≤ 10:00（10:00 后回封的算开过板，不计）。"""
+    try:
+        return int(first or 0) <= cutoff_ts and int(last or 0) <= cutoff_ts
+    except (TypeError, ValueError):
+        return False
+
+
+def _zt_sealed_hhmmss(fbt, lbt, zbc, cutoff_hhmmss=100000):
+    """东财兜底（fbt/lbt 为 HHMMSS 整数）：首封 ≤ 10:00 且（未炸板或最后回封 ≤ 10:00）。"""
+    try:
+        f = int(fbt or 0)
+        l = int(lbt or 0)
+        z = int(zbc or 0)
+    except (TypeError, ValueError):
+        return False
+    return f <= cutoff_hhmmss and (z == 0 or l <= cutoff_hhmmss)
+
+
+def _fetch_zt_ths(date_ymd):
+    out = []
+    for page in range(1, 4):
+        d = common.ths_json(
+            f"{THS_ZT_POOL}?page={page}&limit=200&field={THS_ZT_FIELDS}&filter=HS,GEM2STAR"
+            f"&order_field=330324&order_type=0&date={date_ymd}")
+        info = ((d or {}).get("data") or {}).get("info") if isinstance(d, dict) else None
+        if not info:
+            return out if page > 1 and out else None
+        out.extend(info)
+        if len(info) < 200:
+            break
+    return out
+
+
+def _fetch_zt_blocks_ths(date_ymd):
+    d = common.ths_json(f"{THS_ZT_BLOCK}?filter=HS,GEM2STAR&limit=20&date={date_ymd}")
+    arr = (d or {}).get("data") if isinstance(d, dict) else None
+    return arr if isinstance(arr, list) else None
+
+
+def _fetch_zt_em(date_ymd):
+    try:
+        d = uas.get_json(EM_ZT_POOL.format(date=date_ymd), retries=1, gap=2)
+    except Exception:
+        d = None
+    pool = ((d or {}).get("data") or {}).get("pool") if isinstance(d, dict) else None
+    return pool if pool else None
+
+
+def build_limit_top(now=None):
+    """前半小时涨停统计（2026-12-30 用户口径）。
+
+    口径 A：10:00 时点仍封板（首封与最后封板都 ≤10:00）；含创业板、科创板（30/68）；剔北交所；
+    剔除 ST 与新股（is_new / N·C 前缀）。主源=同花顺涨停池（总数）+同花顺涨停板块榜（题材概念计数，
+    它是官方聚合概念，比逐票 reason_type 稳健）；东财涨停池只做兜底（无题材榜）；全失败显式写 total=null，
+    禁止用 0 冒充。
+    """
+    now = now or datetime.now(TZ8)
+    today = now.strftime("%Y-%m-%d")
+    ymd = now.strftime("%Y%m%d")
+    cutoff_ts = int(now.replace(hour=10, minute=0, second=0, microsecond=0).timestamp())
+    base = {"asOf": "10:00", "date": today,
+            "scope": "10:00 时点仍封板；含创业板、科创板；已剔除ST与新股"}
+
+    rows = _fetch_zt_ths(ymd)
+    if rows is not None:
+        kept, seen = [], set()
+        for it in rows:
+            code = str(it.get("code") or "")
+            if not _zt_code_ok(code) or code in seen:
+                continue
+            if int(it.get("is_new") or 0) or _zt_bad_name(it.get("name")):
+                continue
+            if not _zt_sealed_ts(it.get("first_limit_up_time"), it.get("last_limit_up_time"), cutoff_ts):
+                continue
+            seen.add(code)
+            kept.append(it)
+        cnt = Counter()
+        for b in (_fetch_zt_blocks_ths(ymd) or []):
+            name = str((b or {}).get("name") or "").strip()
+            if not name or name in ZT_THEME_SKIP:
+                continue
+            n = 0
+            for st in ((b or {}).get("stock_list") or []):
+                if not _zt_code_ok(st.get("code")):
+                    continue
+                if int(st.get("is_new") or 0) or int(st.get("is_st") or 0):
+                    continue
+                if _zt_sealed_ts(st.get("first_limit_up_time"), st.get("last_limit_up_time"), cutoff_ts):
+                    n += 1
+            if n > 0:
+                cnt[name] = n
+        themes = [{"name": k, "n": v} for k, v in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
+        base.update({"total": len(kept), "byTheme": themes, "src": "ths"})
+        return base
+
+    em = _fetch_zt_em(ymd)
+    if em:
+        kept = []
+        for it in em:
+            code = str(it.get("c") or "")
+            if not _zt_code_ok(code) or _zt_bad_name(it.get("n")):
+                continue
+            if not _zt_sealed_hhmmss(it.get("fbt"), it.get("lbt"), it.get("zbc")):
+                continue
+            kept.append(it)
+        base.update({"total": len(kept), "byTheme": [], "src": "em",
+                     "note": "同花顺涨停板块榜不可用，本次仅给总数、无题材榜"})
+        return base
+
+    base.update({"total": None, "byTheme": [], "src": "",
+                 "error": "涨停池未取到（同花顺/东财均失败）"})
+    return base
+
+
 def build_star(D, base=None):
     """只产出「大盘 / 板块方向 / 资金」三段文字与快照，不产出任何个股名单。
 
@@ -234,13 +377,19 @@ def build_star(D, base=None):
         "⚠️ 本次开盘精选存在数据缺口：同花顺行业涨幅与主力资金接口连续两次抓取失败，"
         "板块情绪与资金流向两项判据缺失。指数行情取自腾讯，正常可用。")
 
+    try:
+        _lt = build_limit_top(now)
+    except Exception as _e:  # noqa: BLE001 —— 涨停统计失败不阻断 10:00 简报，显式降级
+        _lt = {"asOf": "10:00", "date": now.strftime("%Y-%m-%d"), "total": None, "byTheme": [],
+               "error": "涨停统计异常：%s" % _e}
     star = {
         "date": now.strftime("%Y-%m-%d"),
         "time": now.strftime("%H:%M"),
         "marketLine": market_line,
         "sentiment": sentiment,
         "pushText": push_text,
-        "generatedBy": "update_brief.py：只产出大盘/板块/资金三段，不产出个股名单",
+        "limitTop": _lt,
+        "generatedBy": "update_brief.py：只产出大盘/板块/资金三段 + 前半小时涨停统计，不产出个股名单",
     }
     return star, None
 
@@ -258,6 +407,7 @@ def main():
         sys.exit(1)
     print(f"[star] {star['date']} {star['time']}")
     print("[star] marketLine:", star["marketLine"])
+    print("[star] limitTop:", json.dumps(star.get("limitTop") or {}, ensure_ascii=False))
     if args.dry:
         print("[DRY-RUN] 未写回")
         return

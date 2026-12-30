@@ -542,6 +542,7 @@
     "duanban.brief.marketLine",
     "duanban.brief.sentiment",
     "duanban.brief.pushText",
+    "duanban.brief.limitTop",
     "duanban.brief.generatedBy",
     "harmonic.confirmPool",
     "harmonic.watchPool",
@@ -551,7 +552,8 @@
    "writesFields": [
     "duanban.brief",
     "duanban.brief.sentiment",
-    "duanban.brief.pushText"
+    "duanban.brief.pushText",
+    "duanban.brief.limitTop"
    ],
    "neverWrites": [
     "ashare",
@@ -569,7 +571,7 @@
     "stockConcepts（stock_concept.py 产出，AI 只读）"
    ],
    "notes": [
-    "唯一写入口是 duanban.brief（marketLine/sentiment/pushText 三段）；2026-12-29 用户口径：不推荐精选标的 → 1b 步（open_pick10.py / picks）已删、正文不再带精选清单。脚本 update_brief.py 只产出大盘/板块/资金三段，AI 只写 sentiment/pushText 两段文案。"
+    "唯一写入口是 duanban.brief（marketLine/sentiment/pushText 三段 + limitTop 前半小时涨停统计）；2026-12-29 用户口径：不推荐精选标的 → 1b 步（open_pick10.py / picks）已删、正文不再带精选清单。2026-12-30：limitTop 由 update_brief.py 写（10:00 时点仍封板·含创业板科创板·剔ST与新股·主源同花顺涨停池+涨停板块榜，东财兜底/全失败 total=null），AI 只读不改；pushText 必须带一句涨停统计。"
    ]
   },
   {

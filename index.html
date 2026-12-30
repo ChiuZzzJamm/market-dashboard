@@ -5203,10 +5203,26 @@ function renderDuanban() {
           + '</div>';
       }).join('') + '</div>';
     }
+    // 2026-12-30：前半小时涨停统计（10:00 时点仍封板·含创业板/科创板·剔ST与新股）
+    var _lt = st.limitTop;
+    var _ltHtml = '';
+    if (_lt && typeof _lt === 'object') {
+      if (_lt.total !== null && _lt.total !== undefined) {
+        var _ltTxt = '前半小时涨停 ' + _lt.total + ' 家（' + String(_lt.scope || '10:00 时点仍封板；含创业板、科创板；已剔除ST与新股') + '）';
+        var _thL = (_lt.byTheme || []).filter(function (x) { return x && x.name && x.n; });
+        if (_thL.length) {
+          _ltTxt += '：涨停最多 ' + _thL.map(function (x) { return String(x.name) + ' ' + x.n + ' 家'; }).join('、');
+        }
+        _ltHtml = '<div class="st-line">' + esc(_ltTxt) + '</div>';
+      } else {
+        _ltHtml = '<div class="st-line">前半小时涨停池未取到（' + esc(String(_lt.error || '接口降级')) + '）</div>';
+      }
+    }
     fixed += '<div class="db-pool p-star"><h2>🌟 开盘精选 · 池内标的</h2>' +
       '<div class="db-sub">' + esc(String(st.date || '')) + ' ' + esc(String(st.time || '')) +
       '（每日 10:00 更新：前半小时分时 60% + 板块共振 25% + 大盘情绪 15%，只从断板池/陈学长池选）</div>' +
       (st.marketLine ? '<div class="st-line">' + esc(st.marketLine) + '</div>' : '') +
+      _ltHtml +
       _pkHtml +
       (st.sentiment ? '<div class="st-line">' + esc(st.sentiment) + '</div>' : '') +
       (st.pushText ? '<div class="st-body">' + st.pushText + '</div>' : '') +

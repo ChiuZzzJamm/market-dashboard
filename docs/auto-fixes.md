@@ -81,3 +81,10 @@
 
 - `brief_ai_rewrite.py`：旧版仍硬编码一份 `PICKS`（5 只、含买点/作废价）并在每次改写时写回 `duanban.brief.picks`，与 2026-12-29「10:00 不推荐任何标的、不产出精选清单」口径冲突，且会把前一天的名单天天重推。已删除 `PICKS`/`DROP_CODES` 整块，main() 改为写回时顺手 `pop('picks')` 清掉历史残留；docstring 同步口径。
 - 今日 marketLine/sentiment/pushText 三段按当日盘面重写，`duanban.brief` 只含 date/time/marketLine/sentiment/pushText/generatedBy。
+
+## 2026-12-30 23:0x 10:00 推送新增前半小时涨停统计
+
+- `update_brief.py`：新增 `build_limit_top()`（10:00 时点仍封板；含创业板/科创板；剔ST与新股；主源同花顺涨停池+涨停板块榜，东财涨停池兜底，全失败 total=null）；`star.limitTop` 落 `duanban.brief.limitTop`；`--dry` 打印该字段。
+- `validate_stocks.py`：`check_push_copy` 10:00 文案上限 380-700 字；`check_star_module` 校验 limitTop 结构、2026-12-31 起必填、有值则 pushText 必含「前半小时」。
+- `index.html`：🌟 开盘精选卡片显示「前半小时涨停 N 家…：涨停最多 …」行（未取到显示降级原因）。
+- prompt（10:00）：pushText 380-700 字 + 末尾固定涨停统计句（数字只取 limitTop）；audit_expectations 登记 `duanban.brief.limitTop`。

@@ -1444,6 +1444,24 @@ def check_star_module(D):
                 _v = str(star.get(_k) or '').strip()
                 if len(_v) < _lo:
                     warns.append(f"duanban.brief.{_k} 过短或为空（{len(_v)} 字，应 ≥{_lo}）——空着等于没写")
+            # 2026-12-30：前半小时涨停统计（口径 A：10:00 仍封板·含创业板科创板·剔ST与新股）
+            lt = star.get('limitTop')
+            if isinstance(lt, dict):
+                t = lt.get('total')
+                if not (t is None or (isinstance(t, int) and not isinstance(t, bool) and t >= 0)):
+                    warns.append(f"duanban.brief.limitTop.total 应为 ≥0 整数或 null（现 {t!r}）")
+                th = lt.get('byTheme')
+                if not isinstance(th, list):
+                    warns.append("duanban.brief.limitTop.byTheme 应为数组")
+                else:
+                    for x in th[:5]:
+                        if not (isinstance(x, dict) and isinstance(x.get('name'), str) and x.get('name')
+                                and isinstance(x.get('n'), int) and not isinstance(x.get('n'), bool) and x.get('n') >= 1):
+                            warns.append(f"duanban.brief.limitTop.byTheme 条目格式错：{x!r}（应 {{name, n}}）")
+                if isinstance(t, int) and t >= 0 and '前半小时' not in str(star.get('pushText') or ''):
+                    warns.append("duanban.brief.pushText 缺「前半小时」涨停统计句（数字取 limitTop）")
+            elif str(star.get('date') or '') >= '2026-12-31':
+                warns.append("duanban.brief.limitTop 缺失（10:00 前半小时涨停统计，由 update_brief.py 写入）")
     return warns
 
 
@@ -1533,6 +1551,7 @@ def check_push_copy(D):
     """
     warns = []
     lo, hi = 380, 600
+    HI_BY = {'duanban.brief.pushText': 700}   # 2026-12-30：10:00 要加前半小时涨停统计句（实测 599+67=666），上限放到 700
 
     def _w(path, txt):
         if txt is None:
@@ -1541,10 +1560,11 @@ def check_push_copy(D):
             warns.append(f"{path} 非字符串（{type(txt).__name__}）")
             return
         n = len(txt.strip())
+        h = HI_BY.get(path, hi)
         if n == 0:
             warns.append(f"{path} 为空字符串")
-        elif n < lo or n > hi:
-            warns.append(f"{path} {n} 字，超出 {lo}-{hi} 字（微信单条约 2048 字节）")
+        elif n < lo or n > h:
+            warns.append(f"{path} {n} 字，超出 {lo}-{h} 字（微信单条约 2048 字节）")
 
     ap = D.get('aiPrediction') or {}
     ash = D.get('ashare') or {}
