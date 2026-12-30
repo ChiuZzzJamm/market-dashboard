@@ -617,7 +617,29 @@
    "appliedAt": null,
    "before": null,
    "after": null
+  },
+  {
+   "id": "785187b690",
+   "module": "all",
+   "modules": [
+    "ai",
+    "harmonic"
+   ],
+   "dim": "板块",
+   "slice": "证券",
+   "kind": "prefer",
+   "rule": "板块 = 证券 在 2 个池里都偏强（切片 55%~84% vs 整体 41%）→ 建议优先",
+   "evidence": {
+    "delta": 0.287,
+    "horizon": 5,
+    "basis": "close→close 5d，切片与整体同口径"
+   },
+   "status": "proposed",
+   "createdAt": "2026-12-30 19:47",
+   "appliedAt": null,
+   "before": null,
+   "after": null
   }
  ],
- "updatedAt": "2026-12-30 10:09"
+ "updatedAt": "2026-12-30 19:47"
 }

@@ -76,3 +76,8 @@
 - `data.js`：ashare.outlook 五段改四字标题（【盘面概况】【资金结构】【板块轮动】【风险警示】【预测核验】）并在资金/板块后加概念题材括号；us.outlook 三个旧标题改名；openOutlook 的【风险与避险】→【风险警示】。
 - `validate_stocks.check_outlook_depth`：outlook 小标题必须 4 字；ashare【板块轮动】至少 2 处题材括号；`check_openoutlook` dims 改「风险警示」。
 - prompt（19:30/07:00/21:00/22:00/08:30）旧标题同步替换；19:30 加四字标题与板块题材硬要求。
+
+## 2026-12-30 10:1x 开盘精选不再写个股名单（brief_ai_rewrite.py）
+
+- `brief_ai_rewrite.py`：旧版仍硬编码一份 `PICKS`（5 只、含买点/作废价）并在每次改写时写回 `duanban.brief.picks`，与 2026-12-29「10:00 不推荐任何标的、不产出精选清单」口径冲突，且会把前一天的名单天天重推。已删除 `PICKS`/`DROP_CODES` 整块，main() 改为写回时顺手 `pop('picks')` 清掉历史残留；docstring 同步口径。
+- 今日 marketLine/sentiment/pushText 三段按当日盘面重写，`duanban.brief` 只含 date/time/marketLine/sentiment/pushText/generatedBy。

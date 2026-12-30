@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 372,
+  "tx": 389,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-30",
- "checked": 372,
+ "checked": 389,
  "liftWindow": [
   2,
   5
@@ -17,47 +17,24 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯372/新浪0/东财0）372/372 只取到"
+   "cover": "行情名源（腾讯389/新浪0/东财0）389/389 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 372/372 只取到（东财372/巨潮0）"
+   "cover": "公告源 389/389 只取到（东财389/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 372/372 只取到"
+   "cover": "解禁源 389/389 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 372/372 只取到（仅供参考）"
+   "cover": "质押源 389/389 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
- "blacklist": {
-  "003029": {
-   "name": "吉大正元",
-   "reasons": [
-    "解禁 2027-01-04（定向增发机构配售股份，占总股本 5.9%）"
-   ],
-   "count": 1,
-   "watch": [
-    "参考·质押 19.6%（截至 2026-08-14）"
-   ],
-   "severity": "orange",
-   "progress": []
-  },
-  "605118": {
-   "name": "力鼎光电",
-   "reasons": [
-    "解禁 2027-01-04（股权激励限售股份，占总股本 0.1%）"
-   ],
-   "count": 1,
-   "watch": [],
-   "severity": "orange",
-   "progress": []
-  }
- },
+ "blacklist": {},
  "unknown": [],
  "failed": [],
  "note": "硬风险黑名单（R100z276 severity 分级）：red=硬剔(ST/退市·减持进行中)、orange=警示可保留(减持预披露/计划·限售解禁窗口)、yellow=参考(库存股处置·减持已结束·股东质押≥30%)；ST/退市、T+2~T+5 解禁、减持公告 30 日内；业绩类公告不参与判定（不看业绩炒股）；源不可达不判安全（verdict=full 才算各维度全核查）"
