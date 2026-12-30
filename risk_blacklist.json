@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 389,
+  "tx": 386,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-30",
- "checked": 389,
+ "checked": 386,
  "liftWindow": [
   2,
   5
@@ -17,24 +17,37 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯389/新浪0/东财0）389/389 只取到"
+   "cover": "行情名源（腾讯386/新浪0/东财0）386/386 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 389/389 只取到（东财389/巨潮0）"
+   "cover": "公告源 386/386 只取到（东财386/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 389/389 只取到"
+   "cover": "解禁源 386/386 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 389/389 只取到（仅供参考）"
+   "cover": "质押源 386/386 只取到（仅供参考）"
   }
  },
  "verdict": "full",
  "uncheckedDims": [],
- "blacklist": {},
+ "blacklist": {
+  "002439": {
+   "name": "启明星辰",
+   "reasons": [
+    "解禁 2027-01-05（定向增发机构配售股份，占总股本 23.4%）"
+   ],
+   "count": 1,
+   "watch": [
+    "参考·质押 2.6%（截至 2026-08-14）"
+   ],
+   "severity": "orange",
+   "progress": []
+  }
+ },
  "unknown": [],
  "failed": [],
  "note": "硬风险黑名单（R100z276 severity 分级）：red=硬剔(ST/退市·减持进行中)、orange=警示可保留(减持预披露/计划·限售解禁窗口)、yellow=参考(库存股处置·减持已结束·股东质押≥30%)；ST/退市、T+2~T+5 解禁、减持公告 30 日内；业绩类公告不参与判定（不看业绩炒股）；源不可达不判安全（verdict=full 才算各维度全核查）"
