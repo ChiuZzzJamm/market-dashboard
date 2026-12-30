@@ -5203,26 +5203,30 @@ function renderDuanban() {
           + '</div>';
       }).join('') + '</div>';
     }
-    // 2026-12-30：前半小时涨停统计（10:00 时点仍封板·含创业板/科创板·剔ST与新股）
+    // 2026-12-30：涨停分布（独立卡片、标题四字；板块与题材分开列；10:00 时点仍封板·含创业板/科创板·剔ST与新股）
     var _lt = st.limitTop;
-    var _ltHtml = '';
+    var _ltCard = '';
     if (_lt && typeof _lt === 'object') {
+      var _ltBody = '';
       if (_lt.total !== null && _lt.total !== undefined) {
-        var _ltTxt = '前半小时涨停 ' + _lt.total + ' 家（' + String(_lt.scope || '10:00 时点仍封板；含创业板、科创板；已剔除ST与新股') + '）';
+        _ltBody = '<div class="st-line">前半小时涨停 <b>' + esc(String(_lt.total)) + '</b> 家（' +
+          esc(String(_lt.scope || '10:00 时点仍封板；含创业板、科创板；已剔除ST与新股')) + '）</div>';
+        var _lsL = (_lt.bySector || []).filter(function (x) { return x && x.name && x.n; });
         var _thL = (_lt.byTheme || []).filter(function (x) { return x && x.name && x.n; });
-        if (_thL.length) {
-          _ltTxt += '：涨停最多 ' + _thL.map(function (x) { return String(x.name) + ' ' + x.n + ' 家'; }).join('、');
-        }
-        _ltHtml = '<div class="st-line">' + esc(_ltTxt) + '</div>';
+        if (_lsL.length) _ltBody += '<div class="st-line">板块最多：' + esc(_lsL.map(function (x) { return String(x.name) + ' ' + x.n + ' 家'; }).join('、')) + '</div>';
+        if (_thL.length) _ltBody += '<div class="st-line">题材最多：' + esc(_thL.map(function (x) { return String(x.name) + ' ' + x.n + ' 家'; }).join('、')) + '</div>';
       } else {
-        _ltHtml = '<div class="st-line">前半小时涨停池未取到（' + esc(String(_lt.error || '接口降级')) + '）</div>';
+        _ltBody = '<div class="st-line">前半小时涨停池未取到（' + esc(String(_lt.error || '接口降级')) + '）</div>';
       }
+      _ltCard = '<div class="db-pool p-star"><h2>涨停分布</h2>' +
+        '<div class="db-sub">前半小时（至 10:00）· 10:00 时点仍封板 · 含创业板、科创板 · 已剔除ST与新股</div>' +
+        _ltBody + '</div>';
     }
+    fixed += _ltCard;
     fixed += '<div class="db-pool p-star"><h2>🌟 开盘精选 · 池内标的</h2>' +
       '<div class="db-sub">' + esc(String(st.date || '')) + ' ' + esc(String(st.time || '')) +
       '（每日 10:00 更新：前半小时分时 60% + 板块共振 25% + 大盘情绪 15%，只从断板池/陈学长池选）</div>' +
       (st.marketLine ? '<div class="st-line">' + esc(st.marketLine) + '</div>' : '') +
-      _ltHtml +
       _pkHtml +
       (st.sentiment ? '<div class="st-line">' + esc(st.sentiment) + '</div>' : '') +
       (st.pushText ? '<div class="st-body">' + st.pushText + '</div>' : '') +

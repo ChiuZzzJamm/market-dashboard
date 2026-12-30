@@ -1450,18 +1450,22 @@ def check_star_module(D):
                 t = lt.get('total')
                 if not (t is None or (isinstance(t, int) and not isinstance(t, bool) and t >= 0)):
                     warns.append(f"duanban.brief.limitTop.total 应为 ≥0 整数或 null（现 {t!r}）")
-                th = lt.get('byTheme')
-                if not isinstance(th, list):
-                    warns.append("duanban.brief.limitTop.byTheme 应为数组")
-                else:
+                for _fk in ('bySector', 'byTheme'):
+                    th = lt.get(_fk)
+                    if not isinstance(th, list):
+                        warns.append(f"duanban.brief.limitTop.{_fk} 应为数组（板块与题材分开列）")
+                        continue
                     for x in th[:5]:
                         if not (isinstance(x, dict) and isinstance(x.get('name'), str) and x.get('name')
                                 and isinstance(x.get('n'), int) and not isinstance(x.get('n'), bool) and x.get('n') >= 1):
-                            warns.append(f"duanban.brief.limitTop.byTheme 条目格式错：{x!r}（应 {{name, n}}）")
-                if isinstance(t, int) and t >= 0 and '前半小时' not in str(star.get('pushText') or ''):
-                    warns.append("duanban.brief.pushText 缺「前半小时」涨停统计句（数字取 limitTop）")
+                            warns.append(f"duanban.brief.limitTop.{_fk} 条目格式错：{x!r}（应 {{name, n}}）")
+                _bt = str(star.get('pushText') or '')
+                if isinstance(t, int) and t >= 0 and ('前半小时' not in _bt or '涨停分布' not in _bt):
+                    warns.append("duanban.brief.pushText 缺【涨停分布】前半小时涨停统计段（数字取 limitTop）")
             elif str(star.get('date') or '') >= '2026-12-31':
                 warns.append("duanban.brief.limitTop 缺失（10:00 前半小时涨停统计，由 update_brief.py 写入）")
+            if str(star.get('date') or '') >= '2026-12-31' and '涨停分布' not in str(star.get('pushText') or ''):
+                warns.append("duanban.brief.pushText 缺【涨停分布】小标题段（10:00 起须单列一段、板块与题材分开）")
     return warns
 
 
@@ -1551,7 +1555,7 @@ def check_push_copy(D):
     """
     warns = []
     lo, hi = 380, 600
-    HI_BY = {'duanban.brief.pushText': 700}   # 2026-12-30：10:00 要加前半小时涨停统计句（实测 599+67=666），上限放到 700
+    HI_BY = {'duanban.brief.pushText': 740}   # 2026-12-30：10:00 加【涨停分布】段（实测 599+104=705），上限放到 740
 
     def _w(path, txt):
         if txt is None:

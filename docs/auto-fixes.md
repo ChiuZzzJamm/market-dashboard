@@ -88,3 +88,10 @@
 - `validate_stocks.py`：`check_push_copy` 10:00 文案上限 380-700 字；`check_star_module` 校验 limitTop 结构、2026-12-31 起必填、有值则 pushText 必含「前半小时」。
 - `index.html`：🌟 开盘精选卡片显示「前半小时涨停 N 家…：涨停最多 …」行（未取到显示降级原因）。
 - prompt（10:00）：pushText 380-700 字 + 末尾固定涨停统计句（数字只取 limitTop）；audit_expectations 登记 `duanban.brief.limitTop`。
+
+## 2026-12-30 23:1x 涨停分布二改
+
+- `update_brief.build_limit_top`：新增 `bySector`（东财涨停池 hybk → `_map_ind` 归一到同花顺行业名，失败退回 `sectorMap`）；`byTheme` 仍为同花顺涨停板块榜概念；失败分支与异常分支都补 `bySector: []`。
+- prompt（10:00）：pushText 改五段，新增独立段【涨停分布】（板块/题材分开列），字数 380-740。
+- `index.html`：涨停分布独立卡片（标题四字），与开盘精选分离；板块最多/题材最多分行。
+- `validate_stocks`：bySector/byTheme 结构校验；limitTop 与【涨停分布】自 2026-12-31 起必填（WARN）。

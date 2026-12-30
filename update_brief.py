@@ -225,13 +225,34 @@ def _fetch_zt_em(date_ymd):
     return pool if pool else None
 
 
-def build_limit_top(now=None):
+def _norm_ind(x):
+    return re.sub(r"[ⅡⅢⅠ\s]", "", str(x or ""))
+
+
+def _map_ind(raw, ind_names):
+    """涨停池行业名（东财申万常被截成 4 字，如 计算机设/房地产开）→ 同花顺 90 行业名（前缀匹配），
+    匹配不上就保留清理后的原名（如 专业工程）。"""
+    h = _norm_ind(raw)
+    if not h:
+        return ""
+    for n in ind_names:
+        if _norm_ind(n) == h:
+            return n
+    for n in ind_names:
+        nn = _norm_ind(n)
+        if len(nn) >= 2 and (nn.startswith(h) or h.startswith(nn)):
+            return n
+    return h
+
+
+def build_limit_top(now=None, D=None):
     """前半小时涨停统计（2026-12-30 用户口径）。
 
     口径 A：10:00 时点仍封板（首封与最后封板都 ≤10:00）；含创业板、科创板（30/68）；剔北交所；
     剔除 ST 与新股（is_new / N·C 前缀）。主源=同花顺涨停池（总数）+同花顺涨停板块榜（题材概念计数，
-    它是官方聚合概念，比逐票 reason_type 稳健）；东财涨停池只做兜底（无题材榜）；全失败显式写 total=null，
-    禁止用 0 冒充。
+    它是官方聚合概念，比逐票 reason_type 稳健）；**板块榜（行业）**取东财涨停池 hybk（申万，截断名按
+    同花顺 90 行业前缀归一，东财不可用时退回 data.sectorMap），两者分开列（用户 2026-12-30 二改）；
+    全失败显式写 total=null，禁止用 0 冒充。
     """
     now = now or datetime.now(TZ8)
     today = now.strftime("%Y-%m-%d")
@@ -239,6 +260,10 @@ def build_limit_top(now=None):
     cutoff_ts = int(now.replace(hour=10, minute=0, second=0, microsecond=0).timestamp())
     base = {"asOf": "10:00", "date": today,
             "scope": "10:00 时点仍封板；含创业板、科创板；已剔除ST与新股"}
+
+    ind_names = [b.get("name") for b in (((D or {}).get("ashare") or {}).get("allBoards") or [])
+                 if isinstance(b, dict) and b.get("name")]
+    sec_map = (D or {}).get("sectorMap") or {}
 
     rows = _fetch_zt_ths(ymd)
     if rows is not None:
@@ -253,6 +278,24 @@ def build_limit_top(now=None):
                 continue
             seen.add(code)
             kept.append(it)
+        # 板块（行业）榜：东财涨停池 hybk 优先，缺则退回 sectorMap
+        hy = {}
+        try:
+            for x in (_fetch_zt_em(ymd) or []):
+                c = str(x.get("c") or "")
+                if c and x.get("hybk"):
+                    hy[c] = str(x.get("hybk"))
+        except Exception:  # noqa: BLE001 —— 行业源失败只影响板块榜，题材榜照常
+            hy = {}
+        sec_cnt = Counter()
+        for it in kept:
+            code = str(it.get("code") or "")
+            raw = hy.get(code) or str(sec_map.get(code) or "")
+            nm = _map_ind(raw, ind_names)
+            if not nm or nm in ("其它行业", "其他行业", "未分类"):
+                continue
+            sec_cnt[nm] += 1
+        sectors = [{"name": k, "n": v} for k, v in sorted(sec_cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
         cnt = Counter()
         for b in (_fetch_zt_blocks_ths(ymd) or []):
             name = str((b or {}).get("name") or "").strip()
@@ -269,7 +312,7 @@ def build_limit_top(now=None):
             if n > 0:
                 cnt[name] = n
         themes = [{"name": k, "n": v} for k, v in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
-        base.update({"total": len(kept), "byTheme": themes, "src": "ths"})
+        base.update({"total": len(kept), "bySector": sectors, "byTheme": themes, "src": "ths"})
         return base
 
     em = _fetch_zt_em(ymd)
@@ -282,11 +325,17 @@ def build_limit_top(now=None):
             if not _zt_sealed_hhmmss(it.get("fbt"), it.get("lbt"), it.get("zbc")):
                 continue
             kept.append(it)
-        base.update({"total": len(kept), "byTheme": [], "src": "em",
-                     "note": "同花顺涨停板块榜不可用，本次仅给总数、无题材榜"})
+        sec_cnt = Counter()
+        for it in kept:
+            nm = _map_ind(it.get("hybk") or str(sec_map.get(str(it.get("c")) or "") or ""), ind_names)
+            if nm and nm not in ("其它行业", "其他行业", "未分类"):
+                sec_cnt[nm] += 1
+        sectors = [{"name": k, "n": v} for k, v in sorted(sec_cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
+        base.update({"total": len(kept), "bySector": sectors, "byTheme": [], "src": "em",
+                     "note": "同花顺涨停板块榜不可用，本次仅给总数与板块榜、无题材榜"})
         return base
 
-    base.update({"total": None, "byTheme": [], "src": "",
+    base.update({"total": None, "bySector": [], "byTheme": [], "src": "",
                  "error": "涨停池未取到（同花顺/东财均失败）"})
     return base
 
@@ -378,10 +427,10 @@ def build_star(D, base=None):
         "板块情绪与资金流向两项判据缺失。指数行情取自腾讯，正常可用。")
 
     try:
-        _lt = build_limit_top(now)
+        _lt = build_limit_top(now, D)
     except Exception as _e:  # noqa: BLE001 —— 涨停统计失败不阻断 10:00 简报，显式降级
-        _lt = {"asOf": "10:00", "date": now.strftime("%Y-%m-%d"), "total": None, "byTheme": [],
-               "error": "涨停统计异常：%s" % _e}
+        _lt = {"asOf": "10:00", "date": now.strftime("%Y-%m-%d"), "total": None,
+               "bySector": [], "byTheme": [], "error": "涨停统计异常：%s" % _e}
     star = {
         "date": now.strftime("%Y-%m-%d"),
         "time": now.strftime("%H:%M"),
