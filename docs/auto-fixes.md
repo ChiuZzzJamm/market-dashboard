@@ -95,3 +95,10 @@
 - prompt（10:00）：pushText 改五段，新增独立段【涨停分布】（板块/题材分开列），字数 380-740。
 - `index.html`：涨停分布独立卡片（标题四字），与开盘精选分离；板块最多/题材最多分行。
 - `validate_stocks`：bySector/byTheme 结构校验；limitTop 与【涨停分布】自 2026-12-31 起必填（WARN）。
+
+## 2026-12-31 10:1x 涨停分布文案去口径说明
+
+- prompt（10:00）：`【涨停分布】前半小时涨停 {total} 家：板块最多 …；题材最多 …。`，口径说明不进文案。
+- `validate_stocks.check_push_copy`：brief.pushText 出现 含创业板/科创板/剔ST/剔除ST/时点仍封板 → WARN。
+- `index.html`：涨停分布卡片副标题改「前半小时（至 10:00）」，家数行不再带 scope 括号。
+- `data.js`：12-31 brief.pushText 删除「（含创业板、科创板，剔ST与新股）」，重分片。

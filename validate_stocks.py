@@ -1661,6 +1661,10 @@ def check_push_copy(D):
     if _at and len(re.findall(r'[+\-−]\d+\.\d+%（[^）]{2,}', _at)) < 3:
         warns.append("ashare.pushText 板块/资金后面要带概念题材（至少 3 处「+4.14%（信创·网络安全）」这种写法）")
     _bt = str(br.get('pushText') or '')
+    for _kw in ('含创业板', '科创板', '剔除ST', '剔ST', '时点仍封板'):
+        if _bt and _kw in _bt:
+            warns.append(f"duanban.brief.pushText 写了口径说明「{_kw}」→ 统计口径不进文案（我们自己知道即可）")
+            break
     if _bt and len(re.findall(r'（[^）]{2,}）', _bt)) < 3:
         warns.append("duanban.brief.pushText 资金/板块后面要带概念题材（至少 3 处括号）")
     # 2026-12-29 四改：主线/板块/轮动都要写「为什么」——用「——」引出原因
