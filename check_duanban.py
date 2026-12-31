@@ -661,6 +661,11 @@ def match_ths_industry(hybk, ths_names):
         # 旅游零售→零售、照明设备→光学光电子、非白酒→饮料制造、乘用车→汽车整车。
         "医疗美容": "美容护理", "动物保健": "农化制品", "旅游零售": "零售",
         "照明设备": "光学光电子", "非白酒": "饮料制造", "乘用车": "汽车整车",
+        # R100z400（2026-12-31）：2 只标的的申万二级名在同花顺 90 一级无同名键，
+        # story 板块段只能写「当日无板块指数披露」——002829 星网宇达（航天装备）、
+        # 600654 中安科（专业服务）。按申万归属并到同花顺上位大类：
+        # 国防军工·航天装备 → 军工装备；社会服务·专业服务 → 其他社会服务。
+        "航天装备": "军工装备", "专业服务": "其他社会服务",
     }
     if clean in SPECIAL and SPECIAL[clean] in ths_names:
         return SPECIAL[clean]
@@ -3294,9 +3299,12 @@ def build_module(pairs, D):
         sys.exit("[FAIL] 分池判据与 stage 不一致：%d 只确认票落在观察池（%s）"
                  % (len(_drift), "、".join(str(x.get("code")) for x in _drift[:5])))
 
-    # ══ 分时参与判定（2026-11-26 用户：没有分时准确率就不高）══════════════════
-    # 规则：确认池里「分时未承接」（爆量后创新低 且 尾盘红柱 <35%）→ 降到观察池并写明原因；
-    #      其余条目一律打上 minuteTag，让读者一眼看到「这次判断有没有分时依据」。
+    # ══ 分时只做信息、不做资格门槛（2026-12-31 实证后改；见 24.242）══════════
+    # 旧规则是「分时未承接 → 降观察池 / 尾盘红柱<40 且收涨 → 尾盘走弱·转观察」。
+    # 全样本检验（主板断板·洗盘第2~5日·n=2035·次日≥+5% 为成功，基线 10.9%）：
+    #   未承接 14.2% vs 其余 9.8%（逐日配对 t=1.35，不显著）；尾盘走弱 9.0% vs 11.0%（t=0.36）。
+    # 即现行「降级」方向拿不到证据，反而可能把反包率更高的一档踢出确认池 →
+    # 分时判定只打 minuteTag / minuteWeak 标签留在确认池，不改资格；无分时仍留观察池待补。
     _mm = load_minute_map()
     _downShare, _stress = market_stress(D)
     _demoted = []
@@ -3336,13 +3344,9 @@ def build_module(pairs, D):
             _p0 = _e.get("pct")
             if isinstance(_tail, (int, float)) and _tail < 40 \
                     and isinstance(_p0, (int, float)) and _p0 > 0 and not _hold_keep:
+                # 2026-12-31：实证 9.0% vs 11.0%(t=0.36) 无区分度 → 只打标签、不再降观察池
                 _e["tailWeak"] = True
                 _e.setdefault("minute", {})["tailRedPct"] = _tail
-                confirmed.remove(_e)
-                _e["stage"] = "尾盘走弱·转观察"
-                watching.append(_e)
-                _demoted.append((_e.get("name") or _e.get("code")) + "(尾盘红柱 %d%%)" % _tail)
-                continue
         if _ok is False and _stress and _m:
             _rel = (float(_m.get('abovePct') or 0) - _downShare * 100)
             _e["minute"] = dict(_e.get("minute") or {},
@@ -3352,12 +3356,15 @@ def build_module(pairs, D):
             _e["minuteTag"] = "弱市跟随（跌家 %d%%）" % round(_downShare * 100)
             _excused.append(_e.get("name") or _e.get("code"))
             continue
-        if (_ok is False or _m is None) and not _hold_keep:
+        if _ok is False:
+            # 2026-12-31：只打标签、不改资格（未承接 14.2% vs 其余 9.8%，实证无否决依据）
+            _e["minuteWeak"] = True
+        if _m is None and not _hold_keep:
+            # 没有分时就不做判断——无分时的票不进确认池，降到观察池「无分时待补」。
             confirmed.remove(_e)
-            # 用户口径：没有分时就不做判断——无分时的票不进确认池，降到观察池「无分时待补」。
-            _e["stage"] = "分时未承接" if _ok is False else "无分时待补"
+            _e["stage"] = "无分时待补"
             watching.append(_e)
-            _demoted.append((_e.get("name") or _e.get("code")) + ("(未承接)" if _ok is False else "(无分时)"))
+            _demoted.append((_e.get("name") or _e.get("code")) + "(无分时)")
     for _e in watching:
         if "minuteTag" not in _e:
             _tag, _ = minute_tag(_mm.get(str(_e.get("code"))))
@@ -3372,6 +3379,9 @@ def build_module(pairs, D):
     # 即使次日判出**强承接**（福瑞达 12-16：尾盘+0.2%·距低点1.7%·红柱58%·hold=true·砸后1.07）
     # 也只能一直留在观察池——没有「强承接 → 升确认」的回程。
     # 补回程：巨量待确认 + 强承接 + 缩量（当日量 < 断板日）→ 升确认池，stage「巨量承接·转确认」。
+    # 2026-12-31 回测（待证伪观察，暂保留）：巨量断板 r1>3.5 的洗盘子集 n=165（次日≥+5% 基线 9.1%）：
+    #   强承接 10.6%（n=47）、强承接&缩量 11.9%（n=42）、非强承接 8.5%（n=118）；逐日配对 8 天均差
+    #   +0.8pp（2/8 天为正）→ 方向不反、但不显著、样本很小，不构成「放大弱信号」证据 → 保留并在台账挂待证伪。
     _promoted = []
     if _stress is not None:
         for _e in list(watching):
@@ -3395,17 +3405,20 @@ def build_module(pairs, D):
               % (len(_promoted), "、".join(_promoted[:6])), file=sys.stderr)
     # 2026-12-11 优化③：用「砸后红绿比」替换对「前一日站上%」的依赖。
     # 本周证据：成功 7 只里国光电器前一日站上仅 29%、华翔 42%；而失败的神驰/恒为前一日站上 100%/97%。
-    # 分水岭在「砸盘之后有没有红量回来」——这里在分时判读之后统一调排序分（只调排序，不改资格）。
+    # 2026-12-31 实证反转：fallRecover ≥1.2 组 8.9% vs <1.2 组 12.5%（n=2035，
+    # 逐日配对 t=-2.63、16 天里 14 天为负）→ 原先是 ≥2 加 6 分、≥1.2 加 3 分，方向反了。
+    # 现在：<1.0 加 3 分（砸后红量小＝洗得干净）；1.0~1.2 不加不减；≥1.2 减 4 分。
     for _e in list(confirmed) + list(watching):
         _fr = (_e.get("minute") or {}).get("fallRecover")
         _pre = _e.get("pre") or {}
         if isinstance(_fr, (int, float)) and isinstance(_pre.get("total"), (int, float)):
-            _dlt = 6.0 if _fr >= 2 else (3.0 if _fr >= 1.2 else -4.0)
-            _pre["total"] = round(max(0.0, min(100.0, _pre["total"] + _dlt)), 1)
-            _pre["why"] = str(_pre.get("why") or "") + " + 砸后红绿%.1f%+.1f" % (_fr, _dlt)
-            _e["pre"] = _pre
+            _dlt = -4.0 if _fr >= 1.2 else (3.0 if _fr < 1.0 else 0.0)
+            if _dlt:
+                _pre["total"] = round(max(0.0, min(100.0, _pre["total"] + _dlt)), 1)
+                _pre["why"] = str(_pre.get("why") or "") + " + 砸后红绿%.1f%+.1f" % (_fr, _dlt)
+                _e["pre"] = _pre
     if _demoted:
-        print("[minute] 分时未承接 → 降观察池 %d 只：%s" % (len(_demoted), "、".join(_demoted[:6])),
+        print("[minute] 无分时 → 降观察池 %d 只：%s" % (len(_demoted), "、".join(_demoted[:6])),
               file=sys.stderr)
     if _excused:
         print("[minute] 极端弱市（跌家 %d%%）→ 分时弱势不降级 %d 只：%s"

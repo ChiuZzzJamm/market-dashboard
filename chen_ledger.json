@@ -49492,9 +49492,355 @@
    "tgtPct": 5.0,
    "holdDays": 5,
    "result": null
+  },
+  {
+   "pool": "chen_loose",
+   "tier": "loose",
+   "code": "002292",
+   "name": "奥飞娱乐",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "chen",
+   "preSnapshot": {},
+   "ztDate": "2026-12-24",
+   "stopPrice": 8.15,
+   "stopAnchor": "atr",
+   "ztLow": 8.15,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "601858",
+   "name": "中国科传",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "启动",
+     "day": null,
+     "score": 87.2,
+     "why": "今日+2.83% / 5日—（缺，按今日近似） / 涨停1只 / 扩散91%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 55.4,
+     "why": "成交额池内分位 55"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 文化传媒 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 76（昨 41，↑） · 跌停 16（昨 47，↓） · 最高板 3（昨 3，→） · 连板股 7（昨 7，→） · 分歧率 29%（昨 14，↑） · 接力率 9%（昨 17，↓）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 78.1,
+    "tier": "强",
+    "why": "题材启动(87)×55% + 人气55×45% + 形态修正+5 = 78（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 50,
+     "ma5gap": 3.73,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-29",
+   "stopPrice": 16.73,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 16.73,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "600271",
+   "name": "航天信息",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "启动",
+     "day": null,
+     "score": 96.1,
+     "why": "今日+5.21% / 5日—（缺，按今日近似） / 涨停3只 / 扩散97%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 64.4,
+     "why": "成交额池内分位 64"
+    },
+    "ladder": {
+     "label": "2板",
+     "score": 70,
+     "why": "板块 IT服务 有 1 只连板、最高 2 板（电科数字），电科数字 的题材是「智能体安全+开源软件安全+数字新基建」",
+     "n": 1,
+     "maxLb": 2,
+     "names": [
+      "电科数字"
+     ],
+     "themes": [
+      "智能体安全",
+      "开源软件安全",
+      "数字新基建"
+     ],
+     "topName": "电科数字",
+     "inLadder": false,
+     "bonus": 6,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 76（昨 41，↑） · 跌停 16（昨 47，↓） · 最高板 3（昨 3，→） · 连板股 7（昨 7，→） · 分歧率 29%（昨 14，↑） · 接力率 9%（昨 17，↓）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 93,
+    "tier": "强",
+    "why": "题材启动(96)×55% + 人气64×45% + 连板2板+6 + 形态修正+5 = 93（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 66,
+     "ma5gap": 3.94,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-29",
+   "stopPrice": 6.88,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 6.88,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002657",
+   "name": "中科金财",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "启动",
+     "day": null,
+     "score": 96.1,
+     "why": "今日+5.21% / 5日—（缺，按今日近似） / 涨停3只 / 扩散97%",
+     "fake": false
+    },
+    "pop": {
+     "label": "一般",
+     "score": 59,
+     "why": "成交额池内分位 59"
+    },
+    "ladder": {
+     "label": "2板",
+     "score": 70,
+     "why": "板块 IT服务 有 1 只连板、最高 2 板（电科数字），电科数字 的题材是「智能体安全+开源软件安全+数字新基建」",
+     "n": 1,
+     "maxLb": 2,
+     "names": [
+      "电科数字"
+     ],
+     "themes": [
+      "智能体安全",
+      "开源软件安全",
+      "数字新基建"
+     ],
+     "topName": "电科数字",
+     "inLadder": false,
+     "bonus": 6,
+     "tag": "可补涨"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 76（昨 41，↑） · 跌停 16（昨 47，↓） · 最高板 3（昨 3，→） · 连板股 7（昨 7，→） · 分歧率 29%（昨 14，↑） · 接力率 9%（昨 17，↓）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 90.6,
+    "tier": "强",
+    "why": "题材启动(96)×55% + 人气59×45% + 连板2板+6 + 形态修正+5 = 91（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 60,
+     "ma5gap": 4.63,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-29",
+   "stopPrice": 14.31,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 14.31,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "002520",
+   "name": "日发精机",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "温和",
+     "day": null,
+     "score": 35.4,
+     "why": "今日+2.02% / 5日—（缺，按今日近似） / 涨停0只 / 扩散89%",
+     "fake": false
+    },
+    "pop": {
+     "label": "活跃",
+     "score": 82.4,
+     "why": "成交额池内分位 82"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 通用设备 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 76（昨 41，↑） · 跌停 16（昨 47，↓） · 最高板 3（昨 3，→） · 连板股 7（昨 7，→） · 分歧率 29%（昨 14，↑） · 接力率 9%（昨 17，↓）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 61.8,
+    "tier": "中",
+    "why": "题材温和(35)×55% + 人气82×45% + 形态修正+5 = 62（情绪分歧 作闸门）",
+    "form": {
+     "q": 76,
+     "adj": 5.2,
+     "minVolPct": 52,
+     "ma5gap": 2.92,
+     "daysAgo": 2,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-29",
+   "stopPrice": 7.77,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 7.77,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
+  },
+  {
+   "pool": "duanban",
+   "tier": null,
+   "code": "001332",
+   "name": "锡装股份",
+   "confirmDate": "2026-12-31",
+   "firstSeenDate": "2026-12-31",
+   "entryDate": "2026-12-31",
+   "cross": "db",
+   "preSnapshot": {
+    "theme": {
+     "label": "启动",
+     "day": null,
+     "score": 84,
+     "why": "今日+1.81% / 5日—（缺，按今日近似） / 涨停1只 / 扩散87%",
+     "fake": false
+    },
+    "pop": {
+     "label": "清淡",
+     "score": 27.4,
+     "why": "成交额池内分位 19 · 放量3.2倍（+8）"
+    },
+    "ladder": {
+     "label": "无连板",
+     "score": 25,
+     "why": "板块 专用设备 今日无连板股——没有资金在做这个方向，补涨只能跟大盘",
+     "n": 0,
+     "maxLb": 0,
+     "names": [],
+     "themes": [],
+     "topName": "",
+     "inLadder": false,
+     "bonus": 0,
+     "tag": "无主线"
+    },
+    "mood": {
+     "label": "分歧",
+     "score": 55,
+     "text": "涨停 76（昨 41，↑） · 跌停 16（昨 47，↓） · 最高板 3（昨 3，→） · 连板股 7（昨 7，→） · 分歧率 29%（昨 14，↑） · 接力率 9%（昨 17，↓）",
+     "why": "炸板/分歧率抬升或涨停家数明显回落，但还没到退潮",
+     "gate": "open"
+    },
+    "total": 62.5,
+    "tier": "中",
+    "why": "题材启动(84)×55% + 人气27×45% + 形态修正+4 = 62（情绪分歧 作闸门）",
+    "form": {
+     "q": 70,
+     "adj": 4,
+     "minVolPct": 59,
+     "ma5gap": 2.11,
+     "daysAgo": 3,
+     "brokeLow": false
+    }
+   },
+   "ztDate": "2026-12-28",
+   "stopPrice": 20.0,
+   "stopAnchor": "legacy-unk",
+   "ztLow": 20.0,
+   "ruleFrom": "2026-10-26",
+   "tgtPct": 5.0,
+   "holdDays": 5,
+   "result": null
   }
  ],
- "updatedAt": "2026-12-31 12:22",
+ "updatedAt": "2026-12-31 16:10",
  "resettleAt": "R100z299+t1fix",
  "anchorVer": "R100z331",
  "anchorNote": "止损锚＝涨停日（T日）最低价，断板与陈学长同口径；2026-11-10 22:1x 统一"

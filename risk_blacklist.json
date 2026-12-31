@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 369,
+  "tx": 306,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-31",
- "checked": 369,
+ "checked": 306,
  "liftWindow": [
   2,
   5
@@ -17,19 +17,19 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯369/新浪0/东财0）369/369 只取到"
+   "cover": "行情名源（腾讯306/新浪0/东财0）306/306 只取到"
   },
   "cut": {
    "status": "ok",
-   "cover": "公告源 369/369 只取到（东财369/巨潮0）"
+   "cover": "公告源 306/306 只取到（东财306/巨潮0）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 369/369 只取到"
+   "cover": "解禁源 306/306 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 369/369 只取到（仅供参考）"
+   "cover": "质押源 306/306 只取到（仅供参考）"
   }
  },
  "verdict": "full",

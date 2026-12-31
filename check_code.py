@@ -137,13 +137,15 @@ NON_DATA_WRITERS = {
                             '（本机滚动状态，.cache/ 已在 .gitignore 排除）；data.js 只读不写',
     'check_duanban.py': 'R100z377：原子写的是 SECTOR_SEED_FILE（板块名种子，os.replace）；'
                         'data.js 只读，用来取既有池成员的 sector 与要闻做一致性交叉核验，从不写它',
+    'intraday_pool.py': '2026-12-31：原子写的是 intraday_minute.json（含 --backfill-flush 回填）；data.js 只读（取池子与 K 线）',
+    'learn_intraday.py': '2026-12-31：原子写的是 learn_state.json 的 intraday 键；data.js 只读（取 stkKlines）',
 }
 
 # 死脚本白名单：合法的「手工跑、不进自动化」工具，写明用途才准留
 DEAD_OK = {
     'swing.py': '2026-12-01：按价格极值切分时段，输出每段量价（禁止目测段）；分析拉升/回落时必跑',
     'intraday_mood.py': '2026-12-01：盘中三判（涨跌家数比/昨涨停红盘率/炸板率），09:35 手动或按需跑；不接每日链',
-    'learn_intraday.py': '2026-11-28：洗盘日分时特征 × 次日反包成功率（同日横截面），手工触发；结论需连续两日同向且样本≥30 才改权重',
+    'learn_intraday.py': '2026-12-31 重写：事件级（洗盘日 t 一条观测，y=次日≥+5%），16:00 自动化每日跑；写 learn_state.json 的 intraday 键，连续10日同向+配对|t|≥2 才可改权重',
     'newrules_bt.py': '2026-11-28：新口径全市场回测（15 万样本）。手工触发——改判据前先看它跑出的分桶数字',
     'edge_study.py': 'R100z363：用 chen_ledger 做胜率/期望归因（风险 R 分桶、出场口径对照、'
                      '入场因子分层）。只读 data.js 与台账、不写盘，手工触发——规则要不要改，'

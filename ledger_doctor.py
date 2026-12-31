@@ -573,6 +573,27 @@ def run(write=False, quiet=False):
             print("  · 权重已调：%s → %s" % (weights["before"], weights["after"]))
         elif weights:
             print("  · 权重建议（未应用）：%s" % weights.get("why"))
+        # 分时学习（learn_intraday.py 每日 16:00 写 learn_state.json 的 intraday 键）：
+        # 只读、只提示；达门槛（连续 10 日同向 + |t|≥2 + 每组 n≥30）= 拿到「可拍板」资格，
+        # **绝不自动改权重** —— 权重改动仍由人在台账里拍板。
+        try:
+            _ls = json.load(open(os.path.join(HERE, "learn_state.json"), encoding="utf-8"))
+            _it = _ls.get("intraday") or {}
+        except Exception:                                    # noqa: BLE001
+            _it = {}
+        if _it:
+            _rd = _it.get("ready") or []
+            _sp = _it.get("splits") or {}
+            print("  · 分时学习（只读）：n=%s base=%s%% ready=%s"
+                  % (_it.get("n"), _it.get("base"), "、".join(_rd) if _rd else "无（未达门槛，只作展示）"))
+            if _rd:
+                print("    ⚠️ 达标可拟改权重（需人工确认，脚本不自动改）：%s" % "、".join(_rd))
+            _top = sorted((k, v) for k, v in _sp.items() if v.get("diff") is not None)
+            if _top:
+                print("    配对 t=%s"
+                      % "；".join("%s %+.1fpp t=%s 连%s日"
+                                 % (k, v["diff"], v.get("t"), v.get("streak") or 0)
+                                 for k, v in _top[:3]))
     return diag
 
 

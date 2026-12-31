@@ -151,6 +151,86 @@ def _fetch_minutes_raw(code, retries=2):
     return []
 
 
+def _fetch_day_minutes(code):
+    """腾讯 5 日 1 分钟（day/query）→ {date: rows}；只用于历史回填新指标，失败返回 {}。"""
+    try:
+        txt = _curl("https://web.ifzq.gtimg.cn/appstock/app/day/query?code=%s" % _tx_prefix(code),
+                    "https://gu.qq.com/")
+        j = json.loads(txt)
+        node = ((j.get("data") or {}).get(_tx_prefix(code)) or {}).get("data") or []
+        out = {}
+        for day in node:
+            ds = str(day.get("date") or "")
+            if len(ds) != 8 or not ds.isdigit():
+                continue
+            d = "%s-%s-%s" % (ds[:4], ds[4:6], ds[6:])
+            rows, prev = [], 0.0
+            for line in day.get("data") or []:
+                p = line.split()
+                if len(p) < 3:
+                    continue
+                cum = float(p[2])
+                rows.append({"t": p[0][:2] + ":" + p[0][2:], "c": float(p[1]),
+                             "v": max(0.0, cum - prev), "d": d})
+                prev = cum
+            if rows:
+                out[d] = rows
+        return out
+    except Exception:                                            # noqa: BLE001
+        return {}
+
+
+def flush_creep(rows):
+    """早盘放量下杀 → 短小红柱爬升/横盘、不破下杀低点（用户 2026-12-31 口径）。
+
+    判据（全部可复算）：
+      ① 早盘 09:30~11:00 内出现低点，自第一分钟的跌幅 ≥2%（放量杀下去）；
+      ② 下杀段（第一分钟→低点）向下分钟成交额占比 ≥55%（绿柱多），
+         且下杀段每分钟均量 ≥ 全天均量×1.2（绿柱长）；
+      ③ 低点之后不再跌破低点（容差 0.1%）；
+      ④ 低点之后上涨分钟数 ≥ 下跌分钟数（小红柱一根根冒出来，≥5 根），
+         且红柱均量 ≤ 下杀段均量×0.6（短/小）；
+      ⑤ 收盘回到低点之上。
+    返回 {"hit","t","drop","volX","gSh","rSh","creepX","hold","end"}；早盘没有 ≥2% 下杀回落 None。
+    """
+    rows = [r for r in rows if "09:30" <= str(r.get("t") or "") <= "15:00"]
+    if len(rows) < 30:
+        return None
+    cl = [float(r["c"]) for r in rows]
+    vv = [float(r.get("v") or 0) for r in rows]
+    n = len(rows)
+    mean_v = sum(vv) / n
+    if mean_v <= 0:
+        return None
+    iw = [i for i, r in enumerate(rows) if "09:30" <= r["t"] <= "11:00"]
+    if len(iw) < 10:
+        return None
+    il = min(iw, key=lambda i: cl[i])
+    if il < 3:
+        return None
+    drop = (cl[il] / cl[0] - 1) * 100 if cl[0] else 0.0
+    if drop > -2.0:
+        return None
+    leg = vv[1:il + 1]
+    leg_avg = sum(leg) / len(leg) if leg else 0.0
+    vol_x = leg_avg / mean_v
+    gvol = sum(vv[i] for i in range(1, il + 1) if cl[i] < cl[i - 1])
+    gsh = gvol / max(1e-9, sum(leg)) * 100
+    up = [i for i in range(il + 1, n) if cl[i] > cl[i - 1]]
+    dn = [i for i in range(il + 1, n) if cl[i] < cl[i - 1]]
+    rsh = len(up) / max(1, len(up) + len(dn)) * 100
+    up_avg = (sum(vv[i] for i in up) / len(up)) if up else 0.0
+    creep_x = up_avg / leg_avg if leg_avg else 0.0
+    low = cl[il]
+    hold = min(cl[il:]) >= low * 0.999
+    end = (cl[-1] / low - 1) * 100 if low else 0.0
+    hit = bool(drop <= -2.0 and vol_x >= 1.2 and gsh >= 55 and hold
+               and len(up) >= 5 and rsh >= 50 and creep_x <= 0.6 and end >= 0.0)
+    return {"hit": hit, "t": rows[il]["t"], "drop": round(drop, 1),
+            "volX": round(vol_x, 2), "gSh": round(gsh), "rSh": round(rsh),
+            "creepX": round(creep_x, 2), "hold": hold, "end": round(end, 1)}
+
+
 def analyse(rows):
     # 腾讯会给到 15:00 之后（15:00–15:30 收盘竞价区，量=0、价不动）——不裁掉会把
     # 「尾盘红柱占比」算成 0%、「尾盘量占比」算成 1%（2026-11-26 实测）。
@@ -381,6 +461,7 @@ def analyse(rows):
         "pullVerdict": verdict, "fallCost": fall_cost, "fallRecover": fall_recover, "riseVol": round(_rise_vol), "fallVol": round(_fall_vol),
         "risePct": round(_rise_pct, 2),
         "hold": hold, "absorb": absorb,
+        "flushCreep": (None if coarse else flush_creep(rows)),
         "verdict": ("红多且尾盘强" if red > green and tail_pct >= 55 else
                     "红绿相当" if abs(red - green) <= 0.2 * max(1, red + green) else
                     "绿多" if green > red else "红多"),
@@ -468,9 +549,45 @@ def main():
     ap.add_argument("--fill-fields", action="store_true",
                     help="只重算缺新字段（abovePct 等均价线明细）的旧条目，不重抓全量")
     ap.add_argument("--fill-miss", action="store_true", help="只补上次 miss 的少数标的（被反爬挡掉的），不重抓全部")
+    ap.add_argument("--backfill-flush", action="store_true",
+                    help="只用腾讯 5 日 1 分钟回填历史缺失的 flushCreep（不重抓当日、不改其他字段）")
     a = ap.parse_args()
-    if not a.write:
+    if not (a.write or a.backfill_flush):
         print(__doc__)
+        return 0
+    if a.backfill_flush:
+        # 2026-12-31：flushCreep（早盘放量下杀→小红柱爬升）是新增字段，旧 history 没有 →
+        # 用腾讯 day/query（一只一次给近 5 个交易日 1 分钟）逐只补齐，只写缺字段的旧日。
+        cur = json.load(open(OUT, encoding="utf-8"))
+        hist = cur.get("history") or {}
+        _today = datetime.now().strftime("%Y-%m-%d")
+        todo = []
+        for c, hd in hist.items():
+            if any(d < _today and isinstance(v, dict) and "flushCreep" not in v for d, v in hd.items()):
+                todo.append(c)
+        print("[backfill-flush] %d 只需补" % len(todo))
+        filled = fail = 0
+        for k, c in enumerate(todo, 1):
+            dm = _fetch_day_minutes(c)
+            if not dm:
+                fail += 1
+                time.sleep(2.0)          # 失败退避，不硬打
+            else:
+                for d, v in hist[c].items():
+                    if d >= _today or not isinstance(v, dict) or "flushCreep" in v:
+                        continue
+                    rows = dm.get(d)
+                    if rows:
+                        v["flushCreep"] = flush_creep(rows)
+                        filled += 1
+                time.sleep(0.45)
+            if k % 25 == 0:
+                print("  ... %d/%d filled=%d fail=%d" % (k, len(todo), filled, fail))
+        tmp = OUT + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cur, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, OUT)
+        print("[backfill-flush] 完成：%d 只、补 %d 条、失败 %d 只" % (len(todo), filled, fail))
         return 0
     D = json.loads(open(os.path.join(HERE, "data.js"), encoding="utf-8").read()
                    .split("=", 1)[1].rstrip().rstrip(";"))
