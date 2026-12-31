@@ -2540,6 +2540,8 @@ function exitForCode(code0, st, allowFb) {
   var ax = atrExitOf(code0);   // ATR 自适应止损（权威源，覆盖 151 只主池标的）
   var dbEnt0 = fbDbEntry(code0);
   if (dbEnt0 && dbEnt0.kline) {
+    // 2026-12-31：两池持仓止损改 ATR(14)×k（anchor=atr）时用 ATR 止损；旧条目（zt_low）仍走下面老分支
+    if (ax && String(ax.stopAnchor || '') === 'atr' && isFinite(ax.stop) && ax.stop > 0) return ax;
     var rows0 = stkParseKline(dbEnt0.kline);
     if (rows0 && rows0.length) {
       var lastC0 = rows0[rows0.length - 1][2];
@@ -2563,7 +2565,7 @@ function exitForCode(code0, st, allowFb) {
         }
         var dbTarget = (ax && isFinite(ax.target) && ax.target > lastC0)
           ? Number(ax.target)
-          : Math.round(lastC0 * 1.07 * 100) / 100;   // 2026-12-17：止盈线 5%→7%，兜底同步（别再留孤岛）
+          : Math.round(lastC0 * 1.05 * 100) / 100;   // 2026-12-31：反包成功线 +5%（与 TARGET_PCT 同源）
         var dbFalsify = '收盘跌破涨停日最低价（反包启动位下沿），或反包日冲高回落收阴——形态失败，无条件离场';
         var basis0x = basis0 + ((ax && isFinite(ax.stop) && Math.abs(ax.stop - stop0) > 0.005)
           ? '；ATR 位 ' + Number(ax.stop).toFixed(2) + ' 仅供参考，不作止损' : '');
@@ -2572,6 +2574,7 @@ function exitForCode(code0, st, allowFb) {
       }
     }
   } else if (dbEnt0) {
+    if (ax && String(ax.stopAnchor || '') === 'atr' && isFinite(ax.stop) && ax.stop > 0) return ax;
     try {
       var ds = ((window.DASHBOARD_DATA || {}).dbStop || {})[code0];
       if (ds && isFinite(ds.lastC) && ds.lastC > 0 && ds.lastC < 10000) {
@@ -2587,7 +2590,7 @@ function exitForCode(code0, st, allowFb) {
         }
         var dbTarget = (ax && isFinite(ax.target) && ax.target > lastC0)
           ? Number(ax.target)
-          : Math.round(lastC0 * 1.07 * 100) / 100;
+          : Math.round(lastC0 * 1.05 * 100) / 100;
         var dbFalsify = '收盘跌破涨停日最低价（反包启动位下沿），或反包日冲高回落收阴——形态失败，无条件离场';
         var basis0x = basis0 + ((ax && isFinite(ax.stop) && Math.abs(ax.stop - stop0) > 0.005)
           ? '；ATR 位 ' + Number(ax.stop).toFixed(2) + ' 仅供参考，不作止损' : '');
@@ -5036,7 +5039,7 @@ function dbCardHtml(e, key, done, showSec, scoreBadge, star) {
       (star ? '\n' + ({
         hz: '建议买入区＝PRZ 潜在反转区（回踩入区企稳介入）· 止损＝D 点结构失效位 · T1＝一级目标位',
         bp: '买入区间＝箱顶×0.985~×1.005（越过上限不追）· 证伪价＝平台下沿×0.99（收盘跌破即横盘作废）· 固定持有 10 日、不设百分比止损',
-        chen: '目标 +3.5% 次日冲高兑现 · 止损＝洗盘段最低价（破位按收盘算）· 仓位＝1.5% 风险预算 ÷ 止损宽度 · 持仓 ≤2 日',
+        chen: '反包成功（当日≥5%或涨停）：涨停按涨停价、未涨停按日内最高价止盈 · 止损＝ATR(14)×k 收盘确认 · 收盘跌破异动日最低价即剔除 · 持仓 ≤5 日',
         shrink: '四格＝缩量第几天 / 放量阴的量比 / 涨停日 / 作废位（涨停日最低×0.98）；这是待确认档，不给买价'
       }[e.src] || '观察位＝MA5（回踩5日线企稳介入，非成交价）· 止损＝涨停日最低价 · 照什么价买看卡片底部「下单」行') : '') +
       '\n点击查看K线与利好依据'
@@ -5236,7 +5239,7 @@ function renderDuanban() {
   var succ = (db && db.success) || [];
   if (succ.length) {
     html += dbPoolHtml('今日成功池', 'p-conf',
-      '今日涨幅 ≥ +7%（含未封板）已在形态上兑现：从确认/观察池移出；本池每日重建，历史见复盘台账',
+      '今日涨幅 ≥ +5%（含未封板）＝ 反包成功：从确认/观察池移出；本池每日重建，历史见复盘台账',
       succ, true, 'w');
   }
   html += dbPoolHtml('确认池', 'p-conf',
@@ -5345,14 +5348,13 @@ function chenLegendHtml(c) {
     '<div><b>分池</b>：严格池＝硬 8 条 + 软 2 条全过（他本人的口径）；' +
     '放宽池＝只过硬 8 条（用来单独检验那两条软条件到底值不值钱）；' +
     '形态进行中＝硬结构已走到「放量断板 + 未破位」，只差缩量 / 收复 5 日线这一根确认 K 线。</div>' +
-    '<div><b>失效与离场</b>：收盘跌破 T 日最低价 ×0.98（破位）、洗盘超 5 日仍未反包、' +
+    '<div><b>失效与离场</b>：洗盘期内<b>收盘</b>跌破异动日最低价（盘中跌破但收盘站上不算）、洗盘超 5 日仍未反包、' +
     '或不再满足「放量断板 + 缩量站稳」结构 → 移入失效归档池，自失效日起保留 5 个交易日后自动清理</div>' +
     '<div class="lg-tip">下一步：买点＝确认日次日开盘（确认式，等洗盘走完再进，不追涨）；' +
-    '卖点＝+3.5% 当天兑现或持仓满 2 日无条件走（「抓一只羊不超过两天」）；' +
-    '止损＝洗盘段最低价（他讲的是「破了第一天小阴的支撑位」——第一天小阴那根的低点；' +
-    '代码取的是整段洗盘最低价，只会更低、更晚出局，比他宽一档）；' +
+    '卖点＝反包成功日止盈：涨停按涨停价、未涨停按日内最高价（当日涨幅≥5% 即算反包成功），不再固定百分比；' +
+    '止损＝ATR(14)×k（上行 2.0 / 其余 1.5，宽度 2.5%~10%，收盘确认才出）；' +
     '仓位＝单笔最大亏总仓 1.5% ÷ 止损距离（<b>这个 1.5% 是看板定的风控数，他没给过</b>）。' +
-    '<b>结算口径</b>：买价＝确认日次一交易日开盘；止盈看<b>盘中最高</b>（能挂单），止损看<b>收盘</b>破位；' +
+    '<b>结算口径</b>：买价＝确认日次一交易日开盘；止盈看<b>反包成功日（涨停价或日内最高价）</b>，止损看<b>收盘</b>跌破 ATR 止损位；' +
     '同一天两个都触到按<b>亏</b>算（保守）；开盘价就已经跌破止损位的<b>不进场</b>、也不计入胜负。' +
     '⚠️ 仓位不是建议项：实测放开连板 / 爆量后亏超 −5% 的比例从 8.4% 升到 14.3%，' +
     '只改筛选不改纪律 = 拿胜率换爆仓概率。</div>' +
@@ -5457,7 +5459,7 @@ function chenCompareHtml(c) {
       '<span class="cc-sub">今天收盘后选出 · 下一交易日开盘买</span></div></div>' +
     (done.length
       ? '<div class="cc-sec"><div class="cc-t">今日已反包兑现（' + done.length + '）' +
-        '<span class="cc-sub">当日涨幅 ≥+7% ＝ 形态今天已经走完（含未封板）</span>' +
+        '<span class="cc-sub">当日涨幅 ≥+5% ＝ 反包成功（含未封板）</span>' +
         '<em class="cc-buy off">不计入明日买入</em></div>' +
         '<div class="cc-list">' + done.map(function (x) {
           var nm = stkNameOf(x.code);
@@ -5508,7 +5510,7 @@ function chenCompareHtml(c) {
       ((cmp.settles || []).length
         ? '<button class="cc-link" onclick="openSettleDetail()">结算明细 · ' +
           (cmp.settles || []).length + ' 条 ›</button>' : '') + '</div></div>' +
-    '<div class="cc-note cc-note-sm">赢＝盘中摸<b>止盈线</b>走（<b>涨停封板</b>按涨停价、炸板后盈利不足止盈线按止盈线计） ／ 输＝<b>收盘</b>破止损走 ／ 平＝满窗口都没碰按末日收盘平。' +
+    '<div class="cc-note cc-note-sm">赢＝反包成功（当日涨幅≥5% 或涨停）：<b>涨停按涨停价、未涨停按日内最高价</b>止盈 ／ 输＝<b>收盘</b>跌破 ATR 止损位走 ／ 平＝满窗口没成按末日收盘平。' +
       '胜率＝赢 ÷ 样本（平不算赢）。</div>' +
     '<div class="cc-tbl-w"><table class="cc-tbl"><thead><tr>' +
       '<th title="样本 = 赢 + 亏 + 平；平＝持仓满窗口两条线都没触，按窗口末收盘平">口径 · 样本</th>' +
@@ -5891,7 +5893,7 @@ function renderChen() {
   h += chenLegendHtml(c);
   if ((c.success || []).length) {
     h += chenPoolBlock('陈学长 · 今日成功池', 'p-conf',
-      '今日涨幅 ≥ +7%（含未封板）：形态已兑现，从严格/放宽/观察池移出（每日重建）', c.success, 'watch');
+      '今日涨幅 ≥ +5%（含未封板）：反包成功，从严格/放宽/观察池移出（每日重建）', c.success, 'watch');
   }
   h += chenPoolBlock('陈学长 · 严格池', 'p-conf',
     'T日涨停（首板也算）+ 断板放量≥2倍（无上限）+ 缩量洗盘 2~5 日（异动次日算第 1 日）+ 不破T日低点 + 站稳5日线，另加「T日缩量 + 断板日大阴」两条软条件', c.strict, 'strict');

@@ -20,7 +20,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data.js")
-SUCCESS_PCT = 7.0          # 当日涨幅达到这里即视为「反包成功」
+SUCCESS_PCT = 5.0          # 当日涨幅达到这里即视为「反包成功」（2026-12-31 用户：涨幅≥5% 算反包成功）
 
 
 def acquire(task):

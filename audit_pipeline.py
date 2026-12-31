@@ -5130,7 +5130,7 @@ def g62_news_theme_truth(r):
 
 
 def g65_stop_anchor(r):
-    """G65 止损锚真值：断板/陈学长两池必须同锚「涨停日最低价」（R100z331，2026-11-10，FAIL 级）。
+    """G65 止损锚真值：断板/陈学长两池（2026-12-31 起＝ATR(14)×k 收盘确认；旧条目冻结为涨停日最低价）。
 
     由来：用户 2026-11-10 22:11「断板和陈学长还是按照涨停日最低点来」。此前三套数并存——
     台账里 44 条用涨停日低点（陈学长）、43 条用断板日低点（断板）、31 条用洗盘段最低，
@@ -5186,8 +5186,15 @@ def g65_stop_anchor(r):
         if low is None:
             n_nokl += 1
             continue
+        if anchor == "atr":
+            # 2026-12-31 起新条目：持仓止损＝ATR(14)×k（收盘确认）；不再要求等于涨停日最低价
+            if sp <= 0:
+                bad.append(f"{nm} stopPrice 为空（atr 锚）")
+            else:
+                n_ok += 1
+            continue
         if anchor != "zt_low":
-            bad.append(f"{nm} 锚标记是 {anchor!r}（应为 zt_low）")
+            bad.append(f"{nm} 锚标记是 {anchor!r}（应为 atr；旧条目为 zt_low）")
             continue
         if sp <= 0:
             bad.append(f"{nm} stopPrice 为空")
@@ -5220,22 +5227,19 @@ def g65_stop_anchor(r):
         nm = it.get("name") or code
         anc = it.get("stopAnchor")
         if anc == "atr-broken":
-            # 涨停日最低价已被收盘跌破（启动位失效）→ 退回 ATR 位是正确的，但必须写明原因
+            # 历史锚：涨停日最低价曾被收盘跌破 → 退回 ATR 位，须写明原因
             if "已高于收盘" not in str(it.get("basis") or ""):
                 bad.append(f"atrStops {nm} 标了 atr-broken 但 basis 没说明启动位已破")
             continue
         if anc == "atr-nostruct":
-            # R100z391：两池里**没有可回溯涨停日**的条目（入池时未记 ztDate / 涨停日滑出 K 线窗口）。
-            # 这类只能退回 ATR 位，标 atr-nostruct 并写明原因即可通过；不写原因仍拦。
             if "未取到涨停日最低价" not in str(it.get("basis") or ""):
                 bad.append(f"atrStops {nm} 标了 atr-nostruct 但 basis 没说明为何没有涨停日")
             continue
-        if anc != "zt_low" and anc != "atr-broken":
-            bad.append(f"atrStops {nm} 的止损锚是 {anc!r}（两池应为 zt_low 或 atr-broken）")
+        # 2026-12-31 用户：两池止损改 ATR(14)×k（收盘确认）→ 新锚 = atr；旧数据仍可为 zt_low。
+        if anc not in ("zt_low", "atr"):
+            bad.append(f"atrStops {nm} 的止损锚是 {anc!r}（两池应为 atr；旧数据可为 zt_low）")
             continue
-        # R100z334：两池的目标价必须等于**回测止盈线**（chen_pool.TARGET_PCT），
-        # 不能是 2.5R —— 止损放宽后 2.5R 会把目标推到 +37%~+44%，读者照页面挂单永不成交，
-        # 而结算按 +5% 卖出，这比「赔率不好看」严重得多。
+        # R100z334：两池目标价必须等于反包成功参考线（SWING_TGT_PCT，与 TARGET_PCT 同源）
         try:
             import atr_stop as _AS
             _exp = round(float(it.get("close") or 0) * (1 + _AS.SWING_TGT_PCT / 100.0), 2)
@@ -5244,14 +5248,15 @@ def g65_stop_anchor(r):
                            f"（+{_AS.SWING_TGT_PCT}%，与结算同源）")
         except Exception:                                     # noqa: BLE001
             pass
-        # atrStops 未存 ztDate，用 basis 里的「涨停日（YYYY-MM-DD）最低价 X」回读
-        m = re.search(r"涨停日（(\d{4}-\d{2}-\d{2})）最低价 ([\d.]+)", str(it.get("basis") or ""))
-        if m:
-            v = zt_low(code, m.group(1))
-            if v is not None and abs(float(it.get("stop") or 0) - v) > 0.011:
-                bad.append(f"atrStops {nm} 止损 {it.get('stop')} ≠ 涨停日最低 {round(v, 2)}")
-        else:
-            bad.append(f"atrStops {nm} 缺少「涨停日最低价」推导（basis 不可回溯）")
+        if anc == "zt_low":
+            # 旧锚才校验「basis 回读涨停日最低价 == stop」
+            m = re.search(r"涨停日（(\d{4}-\d{2}-\d{2})）最低价 ([\d.]+)", str(it.get("basis") or ""))
+            if m:
+                v = zt_low(code, m.group(1))
+                if v is not None and abs(float(it.get("stop") or 0) - v) > 0.011:
+                    bad.append(f"atrStops {nm} 止损 {it.get('stop')} ≠ 涨停日最低 {round(v, 2)}")
+            else:
+                bad.append(f"atrStops {nm} 缺少「涨停日最低价」推导（basis 不可回溯）")
 
     try:
         html = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
@@ -5298,7 +5303,7 @@ def g65_stop_anchor(r):
         # 194 条里 174 条**今天仍有那天的 K 线**，它们缺的是 `ztLow`（11-12 才加的冻结字段）。
         # 这个字段不能事后回填：ztLow 的语义是「记账当天冻结的价」，拿今天的复权价补进去
         # 等于伪造冻结值（且会让 G65 拿复权漂移去判 FAIL）。所以只验锚标记、如实分四类报数。
-        r.ok("G65", f"止损锚统一为涨停日最低价：台账 {n_ok} 条按**冻结值**对齐；"
+        r.ok("G65", f"止损锚：台账 {n_ok} 条对齐（atr 新锚或 zt_low 冻结值）；"
                     f"{n_old} 条为 11-12 前记账、无冻结锚（只验锚标记，不回填复权价）；"
                     f"{n_nokl} 条无该日 K 线、{n_legacy} 条锚口径未定；"
                     f"atrStops 两池 {n_atr} 只同锚、前端已改且目标与卡片同源")
@@ -5328,6 +5333,10 @@ def g66_done_excluded(r):
         return
 
     want = {}
+    try:
+        from pool_success import SUCCESS_PCT as _G66_PCT
+    except Exception:                                         # noqa: BLE001
+        _G66_PCT = 5.0
     # 2026-11-26：成功池同样算「池内」（它们是被移出确认池的已兑现票）
     for k in ("strict", "loose", "watching", "success"):
         for e in (cp.get(k) or []):
@@ -5337,7 +5346,7 @@ def g66_done_excluded(r):
                 v = float(e.get("pct"))
             except (TypeError, ValueError):
                 continue
-            if v >= 7.0:
+            if v >= _G66_PCT:
                 want[str(e.get("code"))] = round(v, 2)
     for k in ("confirmed", "watching", "success"):
         for e in ((D.get("duanban") or {}).get(k) or []):
@@ -5347,7 +5356,7 @@ def g66_done_excluded(r):
                 v = float(e.get("pct"))
             except (TypeError, ValueError):
                 continue
-            if v >= 7.0:
+            if v >= _G66_PCT:
                 want[str(e.get("code"))] = round(v, 2)
 
     done = {str(d.get("code")): d.get("pct") for d in (tdy.get("done") or []) if isinstance(d, dict)}
@@ -5368,7 +5377,7 @@ def g66_done_excluded(r):
     elif not want:
         r.warn("G66", "当日池内没有涨停/准涨停标的，已兑现剔除无从验证")
     else:
-        r.ok("G66", f"当日已兑现 {len(done)} 只全部从三组名单剔除（池内 pct≥9.8 共 {len(want)} 只，逐一对齐）；"
+        r.ok("G66", f"当日已兑现 {len(done)} 只全部从三组名单剔除（池内 pct≥反包成功线 共 {len(want)} 只，逐一对齐）；"
                     f"名字名单剩 {len(tdy.get('both') or [])}/{len(tdy.get('chenOnly') or [])}/"
                     f"{len(tdy.get('duanbanOnly') or [])}")
 

@@ -105,7 +105,7 @@ RR_TARGET = 2.5
 # （钧达 70.40 / 英力特 12.73），而回测与实盘都按 +5% 卖出——页面写着 70.40、结算按 51.34，
 # 读者照页面挂单永远不成交，这是比"赔率不好看"严重得多的口径分叉。
 # 5.0 与 chen_pool.TARGET_PCT 必须同值（G65 校验），改一处必须改两处。
-SWING_TGT_PCT = 7.0            # 目标价 = 收盘 + 2.5R
+SWING_TGT_PCT = 5.0            # 2026-12-31 与 chen_pool.TARGET_PCT 同源（反包成功线 +5%）            # 目标价 = 收盘 + 2.5R
 # 板块映射缺失时的占位符。它**不是一个板块**：下游做「同板块集中度」时必须排除，
 # 否则把浙商银行、赤峰黄金、汇顶科技合成一个「板块」算敞口，会报出假警报。
 UNCLASSIFIED = '未分类'
@@ -232,45 +232,6 @@ def stop_of(close, atr, k, bars):
     return raw, basis, over_wide
 
 
-def zt_low_of(e, top_kline=None):
-    """池条目的**涨停日（T 日）最低价**——断板/陈学长的统一止损锚。
-
-    R100z351：`top_kline` 是顶层 `stkKlines[code]`，**优先用它**。
-    原来只读条目自带的 `kline`，而那份是入池当天的快照——和顶层（每天由
-    embed_klines 重写）会因复权/补拉差几分钱。实测盘龙药业：条目里 T 日 low=19.86、
-    顶层=19.91，于是 atrStops 写 19.86、审计按顶层算出 19.91，每天报一次
-    「止损 19.86 ≠ 涨停日最低 19.91」。两边同源才是修法，不是把容差放宽。
-    `top_kline` 取不到（顶层没有这只票）时退回条目自带的那份。
-
-    R100z331（用户 2026-11-10 22:11「断板和陈学长还是按照涨停日最低点来」）：
-    为什么是 T 日而不是断板日（T+1）或洗盘段最低：
-      · 断板日那根的 low 常常就是洗盘期最低，次日开盘很容易贴在它上面几分钱——
-        实测 19 笔「开盘即低于断板日低点、按纪律不进场」，其中 12 笔后来涨到 +5% 以上（最大 +36%）；
-        换成断板日口径后整体累计从 +17.0% 崩到 +2.0%。
-      · 洗盘段最低会随确认后的 K 线往下滚，同一笔交易昨天和今天算出的止损价不一样，台账不可复现。
-      · T 日最低价固定在 T 日不动，是「这波启动失败」的定义边界：跌破它，反包的前提就不成立了。
-    取不到（无 kline / 无 ztDate / 那天不在 K 线里）返回 (None, None)，调用方退回 ATR 位。
-    """
-    ztd = str(e.get('ztDate') or '')
-    if not ztd:
-        return None, None
-    srcs = []
-    if top_kline:
-        srcs.append(top_kline)
-    if e.get('kline'):
-        srcs.append(e.get('kline'))
-    for kl in srcs:
-        for b in kl:
-            if isinstance(b, list) and len(b) >= 6 and str(b[0]) == ztd:
-                try:
-                    low = float(b[4])
-                except (TypeError, ValueError):
-                    continue
-                if low > 0:
-                    return (ztd, low)
-    return None, None
-
-
 def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=None):
     """单票止损/目标/仓位。返回 dict 或 None（K 线不可用）。"""
     if not bars or len(bars) < 5:
@@ -296,8 +257,9 @@ def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=N
     stop_atr, sbasis, atr_over_wide = stop_of(close, atr, k, bars)
     struct_low = min(b[4] for b in (bars[-STRUCT_LOOKBACK:] if len(bars) >= 5 else bars))
 
-    # R100z331：断板/陈学长两池统一用「涨停日最低价」当止损锚，**不参与 ATR 宽度钳制**。
-    # 理由见 zt_low_of 的 docstring。其余标的（AI/谐波/横盘启动）仍走 ATR 公式。
+    # 2026-12-31 用户：两池（断板/陈学长）持仓止损改 ATR(14)×k（收盘确认），
+    # 「涨停日最低价」退为洗盘期剔除线（收盘跌破即出池），不再当止损价。
+    # 其余标的（AI/谐波/横盘启动）同样走 ATR 公式。form_stop 分支只留历史兼容。
     stop_anchor = 'atr'
     if form_stop and float(form_stop) > 0 and float(form_stop) < close:
         stop = float(form_stop)
@@ -321,13 +283,6 @@ def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=N
             basis_parts.append('涨停日最低价 %.2f 已高于收盘 %.2f（启动位已破、形态失效）→ 退回 ATR 位'
                                % (float(form_stop), close))
             stop_anchor = 'atr-broken'
-        elif not (form_stop and float(form_stop) > 0) and ('chen' in (src or '') or 'duanban' in (src or '')):
-            # R100z391：两池里存在**没有可回溯涨停日**的条目（入池时未记 ztDate，或涨停日已滑出
-            # K 线窗口）。这类票只能退回 ATR 位，但不能与普通 ATR 标的混为一谈——audit 的两池
-            # 止损锚闸门要求「zt_low 或 atr-broken」，此前 8 只无涨停日的票每天被判 FAIL，
-            # 而它们并没有写错锚。显式标 atr-nostruct + 写明原因，闸门才既能拦住真错、又不误报。
-            basis_parts.append('未取到涨停日最低价（该票无有效涨停日或入池时未记日期）→ 退回 ATR 位')
-            stop_anchor = 'atr-nostruct'
 
     stop = round(stop, 2)
     wid = (close - stop) / close
@@ -336,8 +291,8 @@ def compute_one(code, name, bars, sector='', src='', form_stop=None, form_date=N
 
     pos = min(RISK_BUDGET_PCT / (wid * 100) * 100, MAX_POS_PCT)
     r1 = close - stop
-    if stop_anchor in ('zt_low', 'atr-broken'):
-        # 两池走回测口径：目标是「止盈线 +5%」，不是 R 倍数。
+    if stop_anchor in ('zt_low', 'atr-broken') or ('chen' in (src or '') or 'duanban' in (src or '')):
+        # 两池同口径：目标＝反包成功参考线（SWING_TGT_PCT，与 chen_pool.TARGET_PCT 同源）。
         # 交易员视角：这套结构的真实赔率是 5% ÷ 10.8% ≈ 0.46:1，靠 87.5% 胜率撑正期望；
         # 若为了「赔率好看」把目标提到 1.5R（+16%），胜率会塌、期望反而变差——
         # 所以要改的是**展示与结算对齐**，不是把目标调漂亮。
@@ -411,16 +366,14 @@ def collect(D):
     # R100z329：陈学长三池的退出纪律——弹窗「退出纪律」那一段此前对这 41 只全是空的。
     for _k in ('strict', 'loose', 'watching'):
         for x in ((D.get('chenPool') or {}).get(_k) or []):
-            _zd, _zl = zt_low_of(x, K.get(str(x.get('code') or '')))
-            add(x.get('code'), x.get('name'), x.get('sector'), 'chen', form=_zl, form_date=_zd)
+            add(x.get('code'), x.get('name'), x.get('sector'), 'chen')
     for x in (D.get('breakoutPool') or {}).get('passed') or []:
         add(x.get('code'), x.get('name'), x.get('sector'), 'breakoutPool')
 
     db = D.get('duanban') or {}
     for pool in ('confirmed', 'watching'):
         for x in db.get(pool) or []:
-            _zd, _zl = zt_low_of(x, K.get(str(x.get('code') or '')))
-            add(x.get('code'), x.get('name'), x.get('sector'), 'duanban', form=_zl, form_date=_zd)
+            add(x.get('code'), x.get('name'), x.get('sector'), 'duanban')
 
     return [(c, seen[c]) for c in order]
 

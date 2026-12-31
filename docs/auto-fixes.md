@@ -119,3 +119,11 @@
 - `ledger_policy.json`/`ledger_doctor.py`：`autoWeightMaxShare 0.25` + 阻尼推进；`policy_ledger.py` `norm_tier`（产业类 tier 封顶 C）；`timing_plan.py` `costGate` + riskNote 闸门句。
 - `index.html`、`rules/duanban-framework.md`：洗盘 2~5 日文案同步；prompt（08:30 倾向/量能校准；16:00 洗盘 2~5 日）。
 - 数据重算：`rebound_review.json`/`learn_state.json`/`ledger_weights.json`/`data.js`/分片。
+
+## 2026-12-31 12:4x 破位/止盈/止损口径（用户）
+
+- `check_duanban.eval_stage`、`chen_pool._structure`：洗盘期内收盘跌破异动日最低价直接剔除；盘中破收盘站上保留（LOW_TOL→1.00）。
+- `chen_pool.settle_one`：反包成功＝当日涨幅≥5% 或涨停；涨停按涨停价、未涨停按日内最高价止盈；`TARGET_PCT/DONE_PCT/SUCCESS_PCT/SWING_TGT_PCT` 7→5。
+- `chen_pool._atr_stop_price` + `atr_stop.py`：两池止损改 ATR(14)×k 收盘确认（anchor=atr），删 zt_low 特例与死函数 zt_low_of。
+- `audit_pipeline` G65 放宽锚校验（atr/zt_low 冻结）、G66 阈值引 pool_success.SUCCESS_PCT；`index.html` 两池优先 ATR 止损+文案、成功池 5%、兜底 1.05。
+- 重跑数据：chen_pool --merge、pool_success --write、atr_stop、rebound_quality --limit 20、sync_names --write、split_web_data。

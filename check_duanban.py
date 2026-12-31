@@ -1789,20 +1789,15 @@ def eval_stage(code, kline, zt_date_iso):
         thin = True                     # 缩量断板
     lowT = float(kline[iT].get("low") or 0)
     pit = False
-    pit_deep = False          # 破位且未收回（2026-11-28 起不再否决，只降权）
+    pit_deep = False
+    # 2026-12-31 用户口径（取代 11-28 的「破位只降权」）：洗盘 2~5 日里，
+    # **任一日收盘**跌破异动（涨停）日最低价 → 直接剔除（交出去进失效池）；
+    # 盘中跌破但收盘站上异动日最低价 → 仍在确认/观察池。
+    # 判据只看收盘价 C(i)，不看最低价，因此「插针破位、收盘收回」不会被误杀。
     if lowT > 0:
-        broke = [i for i in range(i1, n) if C(i) < lowT * 0.98]
-        if broke:
-            # 2026-11-26 重定义（城地 603887 案例）：破 T 日低点不再一律判死——
-            # 破位后 2 个交易日内收盘收回（≥ lowT×0.98）算「挖坑」，仍可进观察池；
-            # 收不回才形态失效。
-            last = broke[-1]
-            if C(n - 1) >= lowT * 0.98 and (n - 1 - last) <= 2:
-                pit = True
-            else:
-                # 2026-11-28 回测：破位未收回 39.6% vs 未破 38.6%，**没有区分度**
-                # → 不再一票否决，改为记录 + 排序降权（实测比「凭感觉剔除」诚实）
-                pit_deep = True
+        broke_any = any(C(i) < lowT for i in range(i1, n))
+        if broke_any:
+            return None
 
     zt_md = f"{zt_date_iso[5:7]}/{zt_date_iso[8:10]}"
 
@@ -1819,8 +1814,7 @@ def eval_stage(code, kline, zt_date_iso):
     #   同一个形态但「破过 T 日低点、2 日内收回」→ 观察池·挖坑已收回
     #   同一个形态但「断板量比 3.5~4.5」→ 观察池·巨量待确认
     shrunk_done = any(0 < V(i) < V(i1) for i in range(iT + 2, n))
-    base_ok = (2 <= days_ago <= 5 and shrunk_done
-               and (lowT <= 0 or C(n - 1) >= lowT * 0.98))
+    base_ok = (2 <= days_ago <= 5 and shrunk_done)   # 破位已在上面用「收盘 < 异动日最低价」直接剔除
     if base_ok and thin:
         # 0.9~1.1 只是「不叫倍量」，不是缩量；<0.9 才是真缩量（600162 是 0.92，仍算缩量）。
         # 两档分开，免得 14 只「非倍量」全被写成「缩量」误导读者。

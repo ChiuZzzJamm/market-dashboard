@@ -92,7 +92,7 @@
 ================================================================================
   买点：确认日**次日开盘**买入（确认式：等洗盘缩量走完再进，不追涨）。
         他 149：「我的目的就是今天要走，我想要的就是 3、4、5 厘米。」
-  卖点：+7% 当天兑现（TARGET_PCT，2026-12-17 由 5% 上调）；涨停封板按涨停价、炸板且盈利<7% 按 7% 计。
+  卖点（2026-12-31 用户）：反包成功＝当日涨幅≥5% 或涨停；涨停→涨停价止盈，未涨停→日内最高价止盈。
         或持仓满 HOLD_DAYS（当前 5）个交易日无条件走。
         他 006：「抓一只羊一般不超过两天。」（原法 +3.5% / 2 日 → 实测 +5% / 10 日 → 现 +7% / 5 日）
   止损：洗盘段（T+1..确认日）最低价。他 269：「破了第一天小阴的支撑位……就是止损的时候。」
@@ -161,9 +161,11 @@ VOL_UP_MIN = 2.0         # S4 断板日放量倍数下限（无上限）
 SHRINK_MAX = 1.0         # S9 T 日缩量上限 V(T)/前5日均量
 BIGDROP_MAX = -3.0       # S10 T+1 涨跌幅上限（%），≤ -3 才算大阴
 MAX_WASH_DAYS = 5        # S6 洗盘 2~5 日（2026-12-31 用户口径：涨停次日算洗盘第 1 日，区间 2~5 日）
-LOW_TOL = 0.98           # S7 破位容忍 2%
+# 2026-12-31 用户：洗盘期内**收盘**跌破异动日最低价直接剔除进失效池；盘中跌破、收盘站上 → 仍留在池里。
+BREAK_ON_CLOSE = True
+LOW_TOL = 1.00           # S7 破位判据＝收盘价对异动日最低价，不容忍（2026-12-31 用户口径：收盘跌破即剔除；盘中破不算）
 MA5_TOL = 0.97           # S8 站稳容忍 3%
-TARGET_PCT = 7.0         # 卖点 +7%（2026-12-17 用户：反包按 7% 止盈；涨停封板则按涨停价算，见 settle_one）
+TARGET_PCT = 5.0         # 反包成功线 +5%（2026-12-31 用户：涨幅≥5% 算反包成功；涨停按涨停价、未涨停按日内最高价止盈，不再固定 7%）
 TRADE_COST_PCT = 0.20    # 双边交易成本估算：佣金~0.05% + 卖出印花税0.05% + 过户费 + 滑点~0.1%（净收益口径用）
 STOP_PCT_FALLBACK = -3.0  # 止损兜底（无 T 日最低价时）
 # R100z365（2026-11-20 23:37 交易员复核）：10 日 → **5 日**。
@@ -374,6 +376,35 @@ def _structure(code, kl, zt_iso, min_days_ago):
     }
 
 
+def _atr_stop_price(kl, upto):
+    """ATR(14)×k 止损（2026-12-31 起两池的持仓止损）：k＝上行 2.0 / 其余 1.5，
+    宽度钳在 2.5%~10%，**收盘确认**才出。直接复用 atr_stop 的公式（不复制第二份）。"""
+    try:
+        import atr_stop as _AS
+    except Exception:  # noqa: BLE001 —— atr_stop 导入失败只影响止损计算，退回旧锚
+        return None
+    bars = []
+    for b in kl[:upto + 1]:
+        try:
+            bars.append([b.get("day"), float(b.get("open") or 0), float(b.get("close") or 0),
+                         float(b.get("high") or 0), float(b.get("low") or 0),
+                         float(b.get("volume") or 0)])
+        except (TypeError, ValueError):
+            return None
+    if len(bars) < 6:
+        return None
+    atr, _n, _enough = _AS.atr_wilder(bars)
+    if atr is None:
+        atr = _AS.amp_fallback(bars)
+    if not atr or atr <= 0:
+        return None
+    trend, _m20, _m60 = _AS.trend_of(bars)
+    k = _AS.K_TREND if trend == "上行" else _AS.K_RANGE
+    stop, _basis, _over = _AS.stop_of(float(bars[-1][2]), atr, k, bars)
+    v = round(float(stop), 2)
+    return v if v > 0 else None
+
+
 def chen_stage(code, kl, zt_iso):
     """单只候选的陈学长口径判定（确认池）。
 
@@ -435,8 +466,13 @@ def chen_stage(code, kl, zt_iso):
     soft_ok = (shrink_t is not None and shrink_t <= SHRINK_MAX and drop1 <= BIGDROP_MAX)
 
     lbc, r1, wash_low = st["lbc"], st["r1"], st["wash_low"]
-    # 止损锚 = T 日最低价（固定）；取不到才退回洗盘段最低价
+    # 2026-12-31 用户：持仓止损改 ATR(14)×k（收盘确认）；异动日最低价退回成 S7 剔除线。
+    # 取不到 ATR（K线不足/异常）才退回旧锚（zt_low / wash_low），并在锚标记里如实写。
     stop_anchor = st.get("zt_low") or wash_low
+    _stop_tag = "zt_low" if st.get("zt_low") else "wash_low"
+    _atr_stop = _atr_stop_price(kl, confirm_i)
+    if _atr_stop:
+        stop_anchor, _stop_tag = _atr_stop, "atr"
     lag = confirm_i - st["i1"]              # 断板日 → 确认日 间隔（交易日）
     # 2026-11-26 重定义严格池：软条件达标 **且** 主题材 **且** 确认不超过 3 个交易日。
     # 依据：成功样本 11/11 在主线；洗盘 ≤4 日。缺一条就退到放宽池——不是剔除，
@@ -482,10 +518,8 @@ def chen_stage(code, kl, zt_iso):
         "sinceConfirm": since,      # 确认后又过了几个交易日（0 = 今天确认）
         "washDays": since,          # 兼容旧读者，值同 sinceConfirm（确认后第 N 天）
         "stopPrice": round(stop_anchor, 2) if stop_anchor > 0 else None,
-        # R100z351：把"这个止损价锚在哪"一起记下来。G65 要求台账每条 stopAnchor=zt_low，
-        # 而 record_entries 以前**根本没写这个字段**——2026-11-09 新记的 18 条全是空，
-        # 审计每天报一次 FAIL（"锚标记是 ''（应为 zt_low）"），没人知道是谁没写。
-        "stopAnchor": "zt_low" if st.get("zt_low") else "wash_low",
+        # R100z351：把「这个止损价锚在哪」一起记下来（旧条目 zt_low，2026-12-31 起 atr）。
+        "stopAnchor": _stop_tag,
         "tailRisk": r1 > 8.0,
     }
     return {"pool": "confirmed", "tier": tier, "stage": "缩量确认", "form": form,
@@ -504,7 +538,11 @@ def chen_watch(code, kl, zt_iso):
         return None
     n, i1, CL = st["n"], st["i1"], st["CL"]
     lbc, r1, wash_low = st["lbc"], st["r1"], st["wash_low"]
-    stop_anchor = st.get("zt_low") or wash_low        # 与确认池同锚（T 日最低价）
+    stop_anchor = st.get("zt_low") or wash_low        # 取不到 ATR 时的回退锚
+    _stop_tag = "zt_low" if st.get("zt_low") else "wash_low"
+    _atr_stop = _atr_stop_price(kl, n - 1)
+    if _atr_stop:
+        stop_anchor, _stop_tag = _atr_stop, "atr"
     if i1 == n - 1:
         stage, form = "待缩量", "%s %s→次%.1f倍量断板·待缩量" % (st["zt_md"], _lbc_txt(lbc), r1)
     else:
@@ -531,7 +569,7 @@ def chen_watch(code, kl, zt_iso):
     return {"pool": "watch", "tier": None, "stage": stage, "form": form,
             "metrics": {"lbc": lbc, "volRatio": round(r1, 2),
                         "stopPrice": round(stop_anchor, 2) if stop_anchor > 0 else None,
-                        "stopAnchor": "zt_low" if st.get("zt_low") else "wash_low"},
+                        "stopAnchor": _stop_tag},
             "days_ago": st["days_ago"], "stop_price": stop_anchor,
             "confirm_day": "", "confirm_idx": None, "since_confirm": None}
 
@@ -771,7 +809,8 @@ def settle_one(e, kl):
     理由：参数一改，所有「已开仓未结算」的样本会被新参数重新解释，历史胜率在换版当天
     被静默改写。冻结在条目上才是可复现的（止损价 stopPrice 本来就是这么做的）。
     """
-    tgt_pct = float(e.get("tgtPct") or TARGET_PCT)
+    # 2026-12-31 用户：止盈不再固定 7%——反包成功（收盘涨幅≥5%，或涨停）当日在涨停价
+    # （封板/触板）或日内最高价（未涨停）止盈；旧条目 tgtPct 字段只作史料，不再决定卖点。
     hold_days = int(e.get("holdDays") or HOLD_DAYS)
     _b = buy_of(e, kl)          # 确认日→买入日/买价（与 open_rows 同一份实现）
     if not _b:
@@ -784,7 +823,6 @@ def settle_one(e, kl):
                 "buyDay": days[idx + 1],
                 "exitPrice": round(buy, 2), "buyPrice": round(buy, 2), "retPct": 0.0,
                 "note": "开盘价 %.2f 已跌破止损位 %.2f，按纪律不进场" % (buy, stop)}
-    tgt = buy * (1 + tgt_pct / 100)
     # 涨停幅度用**精确值**（主板 10 / 创业科创 20 / ST 5）。不能用 CD.limit_ratio：
     # 那是「判定阈值」(9.8/19.8)，拿它乘出来的价不是涨停价（40.72×1.098=44.71 ≠ 44.79）。
     _c0 = str(e.get("code") or "")
@@ -819,37 +857,30 @@ def settle_one(e, kl):
     for j in range(idx + 2, last + 1):
         hi = float(kl[j].get("high") or 0)
         cl = float(kl[j].get("close") or 0)
+        pc = float(kl[j - 1].get("close") or 0) if j >= 1 else 0.0
         hit_stop = stop > 0 and cl <= stop
-        hit_tgt = hi >= tgt
         if hit_stop:
             return {"status": "settled", "result": "loss", "exitDay": days[j],
                     "buyDay": days[idx + 1],
                     "exitPrice": round(cl, 2), "buyPrice": round(buy, 2),
                     "retPct": round((cl - buy) / buy * 100, 2),
-                    "note": "收盘跌破止损位"
-                            + ("（同日也触过 +%.1f%%，保守算亏）" % tgt_pct if hit_tgt else "")}
+                    "note": "收盘跌破止损位 %.2f（收盘确认，不盘中扫损）" % stop}
         _limj = _lim_of(j)
         _sealed = _limj > 0 and cl >= _limj - 0.006 and hi >= _limj - 0.006
-        _touched = _limj > 0 and hi >= _limj - 0.006
-        if _sealed:
-            _rs = (_limj - buy) / buy * 100
-            # 涨停价若低于买价（高开买贵了）→ 是亏不是赢：result 跟着 ret 走
+        _chg = ((cl / pc - 1) * 100) if pc > 0 else 0.0
+        # 2026-12-31 用户规则：
+        #   反包成功 = 当日涨幅（收盘）≥ TARGET_PCT（5%），或涨停封板；
+        #   涨停 → 止盈价＝涨停价；反包成功但没涨停 → 止盈价＝当日最高价。
+        _ok_rebound = _sealed or _chg >= TARGET_PCT
+        if _ok_rebound:
+            px = _limj if _sealed else (hi if hi > 0 else cl)
+            _rs = (px - buy) / buy * 100
             return {"status": "settled", "result": ("win" if _rs > 0 else "loss"), "exitDay": days[j],
-                    "buyDay": days[idx + 1], "exitPrice": round(_limj, 2), "buyPrice": round(buy, 2),
+                    "buyDay": days[idx + 1], "exitPrice": round(px, 2), "buyPrice": round(buy, 2),
                     "retPct": round(_rs, 2),
-                    "note": "涨停封板（不炸板）→ 按涨停价 %.2f 结算" % _limj}
-        if _touched and (cl - buy) / buy * 100 < tgt_pct:
-            # 炸板且炸板后盈利低于止盈线 → 按止盈线计（挂单能走掉的那一档）
-            return {"status": "settled", "result": "win", "exitDay": days[j],
-                    "buyDay": days[idx + 1], "exitPrice": round(tgt, 2), "buyPrice": round(buy, 2),
-                    "retPct": round(tgt_pct, 2),
-                    "note": "盘中触涨停后炸板，回落盈利低于 %.1f%% → 按止盈线结算" % tgt_pct}
-        if hit_tgt:
-            return {"status": "settled", "result": "win", "exitDay": days[j],
-                    "buyDay": days[idx + 1],
-                    "exitPrice": round(tgt, 2), "buyPrice": round(buy, 2),
-                    "retPct": round(tgt_pct, 2),
-                    "note": "盘中触 +%.1f%% 当天兑现" % tgt_pct}
+                    "note": ("涨停封板 → 按涨停价 %.2f 止盈" % px) if _sealed else
+                            ("反包成功（当日 +%.1f%% ≥ %.0f%%）→ 按日内最高价 %.2f 止盈"
+                             % (_chg, TARGET_PCT, px))}
     if len(kl) - 1 >= idx + 1 + hold_days:
         c = float(kl[idx + 1 + hold_days].get("close") or 0)
         return {"status": "settled", "result": "expired", "exitDay": days[idx + 1 + hold_days],
@@ -1478,7 +1509,7 @@ def perf_of(rows):
     }
 
 
-DONE_PCT = 7.0          # 当日涨幅 ≥ 此值 ＝ 反包今天已兑现（2026-11-26 用户：未涨停也算成功，9.8→7.0）
+DONE_PCT = 5.0          # 当日涨幅 ≥ 此值 ＝ 反包今天已兑现（2026-12-31 用户：涨幅≥5% 算反包成功）
 
 
 def today_done(D):
