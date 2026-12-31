@@ -2,12 +2,12 @@
  "ok": true,
  "nameSrc": "tx",
  "nameSrcDetail": {
-  "tx": 306,
+  "tx": 339,
   "sina": 0,
   "em": 0
  },
  "date": "2026-12-31",
- "checked": 306,
+ "checked": 339,
  "liftWindow": [
   2,
   5
@@ -17,25 +17,37 @@
  "dims": {
   "st": {
    "status": "ok",
-   "cover": "行情名源（腾讯306/新浪0/东财0）306/306 只取到"
+   "cover": "行情名源（腾讯339/新浪0/东财0）339/339 只取到"
   },
   "cut": {
-   "status": "ok",
-   "cover": "公告源 306/306 只取到（东财306/巨潮0）"
+   "status": "partial",
+   "cover": "公告源 331/339 只取到（东财161/巨潮170）"
   },
   "lift": {
    "status": "ok",
-   "cover": "解禁源 306/306 只取到"
+   "cover": "解禁源 339/339 只取到"
   },
   "pledge": {
    "status": "ok",
-   "cover": "质押源 306/306 只取到（仅供参考）"
+   "cover": "质押源 339/339 只取到（仅供参考）"
   }
  },
- "verdict": "full",
- "uncheckedDims": [],
+ "verdict": "partial",
+ "uncheckedDims": [
+  "减持公告——公告源 331/339 只取到（东财161/巨潮170）"
+ ],
  "blacklist": {},
- "unknown": [],
+ "unknown": [
+  "000630 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "002171 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "002196 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "002527 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "002896 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "600497 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "603667 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "603728 公告源不可达（np-anotice <HTTPError 567: 'Unknown Status'>），减持未下结论",
+  "公告源（np-anotice）本轮连续 12 只失败（<HTTPError 567: 'Unknown Status'>）→ 已切巨潮资讯；巨潮成功 170 只 / 失败 0 只，失败部分减持维度未核查"
+ ],
  "failed": [],
  "note": "硬风险黑名单（R100z276 severity 分级）：red=硬剔(ST/退市·减持进行中)、orange=警示可保留(减持预披露/计划·限售解禁窗口)、yellow=参考(库存股处置·减持已结束·股东质押≥30%)；ST/退市、T+2~T+5 解禁、减持公告 30 日内；业绩类公告不参与判定（不看业绩炒股）；源不可达不判安全（verdict=full 才算各维度全核查）"
 }
