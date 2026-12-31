@@ -1812,11 +1812,14 @@ def eval_stage(code, kline, zt_date_iso):
     # 全卡在「收盘站上 MA5 且溢价 ≥+2%」（当天距 MA5 是 −0.25%~−2.45%）。
     # 旧口径要的是「已经启动」，而反包发生在启动前一根 → 永远慢半拍。
     # 新口径分三档，按瑕疵降级，不再拿 MA5 溢价当门票：
-    #   形态完整 + 缩量 + 未破 T 日低点 + 洗 2~4 日 → 确认池（MA5 只做强弱标签）
+    #   形态完整 + 缩量 + 未破 T 日低点 + 洗 2~5 日 → 确认池（MA5 只做强弱标签）
+    #   ⚠️ 2026-12-31 用户口径：涨停日=异动，**次日=洗盘第 1 日**；洗盘窗口 2~5 日；
+    #      洗 1 日 → 涨停（T+2）来不及买，本函数 days_ago>=2 才进确认池。
+    #      days_ago = 距异动日的交易日数 = 洗盘第 N 日。
     #   同一个形态但「破过 T 日低点、2 日内收回」→ 观察池·挖坑已收回
     #   同一个形态但「断板量比 3.5~4.5」→ 观察池·巨量待确认
     shrunk_done = any(0 < V(i) < V(i1) for i in range(iT + 2, n))
-    base_ok = (2 <= days_ago <= 4 and shrunk_done
+    base_ok = (2 <= days_ago <= 5 and shrunk_done
                and (lowT <= 0 or C(n - 1) >= lowT * 0.98))
     if base_ok and thin:
         # 0.9~1.1 只是「不叫倍量」，不是缩量；<0.9 才是真缩量（600162 是 0.92，仍算缩量）。
@@ -1824,7 +1827,7 @@ def eval_stage(code, kline, zt_date_iso):
         _tag = "缩量断板" if r1 < 0.90 else "非倍量断板"
         _why = "缩量断板" if r1 < 0.90 else "未放量（非倍量）"
         return {"pool": "watch", "stage": _tag,
-                "form": f"{zt_md}涨停→次{r1:.2f}倍量断板（{_why}）·已缩量·洗{days_ago - 1}日",
+                "form": f"{zt_md}涨停→次{r1:.2f}倍量断板（{_why}）·已缩量·洗{days_ago}日",
                 "days_ago": days_ago}
     if base_ok and huge:
         return {"pool": "watch", "stage": "巨量待确认",
@@ -1842,10 +1845,18 @@ def eval_stage(code, kline, zt_date_iso):
         # 50~70% 是 56%、≥70% 是 78% —— 缩得过头通常意味着资金已经撤了，只标不剔。
         _mv = [V(i) for i in range(iT + 2, n) if i not in _shock_idx]
         _mvp = round(min(_mv) / V(i1) * 100) if _mv and V(i1) else None
-        _deep = "·缩量过深(历史12%)" if (_mvp is not None and _mvp < 50) else ""
+        # 2026-12-31 口径调整（台账：最低量 <50% 的反包成功率仅 4%，364 例里 16 例）：
+        # 缩量过深不再留在确认池，降观察池「缩量过深」——它仍在池里可看，只是不当作买入候选。
+        if _mvp is not None and _mvp < 50:
+            return {"pool": "watch", "stage": "缩量过深·仅观察",
+                    "form": (f"{zt_md}涨停→次{r1:.1f}倍量断板→缩量过深（最低量仅断板量 {_mvp}%）"
+                             f"·洗{days_ago}日（历史胜率 4%，仅观察）"),
+                    "minVolPct": _mvp, "ma5gap": round(gap, 2),
+                    "shockN": len(_shock_idx), "calmN": len(_calm_idx),
+                    "brokeLow": bool(pit or pit_deep), "days_ago": days_ago}
         return {"pool": "confirmed",
                 "stage": "形态确认·%s" % tag,
-                "form": (f"{zt_md}涨停→次{r1:.1f}倍量断板→已缩量{_deep}·洗{days_ago - 1}日"
+                "form": (f"{zt_md}涨停→次{r1:.1f}倍量断板→已缩量·洗{days_ago}日"
                          f"（距MA5 {gap:+.2f}%）"
                          + (f"·异动{len(_shock_idx)}日+横盘{len(_calm_idx)}日" if _shock_idx else "")),
                 "minVolPct": _mvp, "ma5gap": round(gap, 2),
@@ -1872,7 +1883,7 @@ def eval_stage(code, kline, zt_date_iso):
         # 11-27 复盘：600162 洗 5 日才反包（成功）。原来写「明日不反包即出」是过硬的判断，
         # 改成「超期观察」——继续留在池里，只是排在后面，不再下逐客令。
         return {"pool": "watch", "stage": "超期观察",
-                "form": f"{zt_md}涨停→次{r1:.1f}倍量断板→已洗 {days_ago} 日（历史 1/17 成功，仅作对照）",
+                "form": f"{zt_md}涨停→次{r1:.1f}倍量断板→已洗 {days_ago} 日（洗盘窗口 2~5 日·最后一日，仅作对照）",
                 "days_ago": days_ago}
     if days_ago == 1:
         return {"pool": "watch", "stage": "待缩量",
@@ -1902,7 +1913,7 @@ def eval_stage(code, kline, zt_date_iso):
     # 其中 002945 华林证券、002747 埃斯顿 已被写进失效池归因「不再符合当前判定口径」。
     # 修法：加一档「待脱离」——形态全达标、只差最后这口脱离幅度的，留在观察池等。
     # 不直接放 confirmed（那等于把 2% 门槛废掉，与回测口径脱钩）。
-    if 2 <= days_ago <= 4:
+    if 2 <= days_ago <= 5:
         shrunk = any(0 < V(i) < V(i1) for i in range(iT + 2, n))
         if shrunk:
             ma5 = sum(C(i) for i in range(n - 5, n)) / 5.0
@@ -3892,7 +3903,7 @@ def main():
                 # R100z262：市值这条已经由上一条精确回答，这里不再把它并列进来——
                 # 原来那句「形态走完，或市值／启动幅度／距MA5 未达标」三选一，读者没法
                 # 据此判断该不该继续跟这只票。
-                reason = '未进池（洗盘未完成 / 破位未收回 / 洗盘超 4 日 / 断板量比越界），形态本身没坏'
+                reason = '未进池（洗盘未完成 / 破位未收回 / 洗盘超 5 日 / 断板量比越界），形态本身没坏'
             else:
                 reason = '超过观察窗口，形态失效'
             # 2026-12-01：归档必须带「归档日 + 机读原因码」。原来只有 entryDate（入池日）、

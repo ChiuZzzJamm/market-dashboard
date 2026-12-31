@@ -482,19 +482,40 @@ def run(write=False, quiet=False):
             tgt[s] = max(wv * 0.5, adj)
         tot = sum(tgt.values()) or 1.0
         tgt = {s: v / tot for s, v in tgt.items()}
+        # 2026-12-31：单模块占比上限（台账观察：谐波 0.388 过度集中 → 0.25），超出部分按比例分给其余模块。
+        share_cap = float(policy.get("autoWeightMaxShare", 1.0))
+        if 0 < share_cap < 1:
+            for _ in range(8):
+                over = [s for s in tgt if tgt[s] > share_cap + 1e-9]
+                if not over:
+                    break
+                excess = sum(tgt[s] - share_cap for s in over)
+                for s in over:
+                    tgt[s] = share_cap
+                rest = [s for s in tgt if s not in over and tgt[s] > 0]
+                base = sum(tgt[s] for s in rest)
+                if not rest or base <= 0:
+                    break
+                for s in rest:
+                    tgt[s] += excess * (tgt[s] / base)
+            tot = sum(tgt.values()) or 1.0
+            tgt = {s: v / tot for s, v in tgt.items()}
         shift = max(abs(tgt[s] - cur_w.get(s, 0)) for s in tgt)
-        if shift <= aw_shift:
-            weights = {"before": cur_w, "after": {s: round(v, 3) for s, v in tgt.items()},
-                       "maxShift": round(shift, 3), "applied": True,
-                       "why": "低于警戒线的模块按缺口降权（下限 50%%），单次位移 %.3f ≤ 上限 %.2f" % (shift, aw_shift)}
-            if write:
-                json.dump({"asOf": now.strftime("%Y-%m-%d"), "weights": weights["after"],
-                           "why": weights["why"]}, open(WEIGHTS, "w", encoding="utf-8"),
-                          ensure_ascii=False, indent=1)
-        else:
-            weights = {"before": cur_w, "after": {s: round(v, 3) for s, v in tgt.items()},
-                       "maxShift": round(shift, 3), "applied": False,
-                       "why": "单次位移 %.3f 超上限 %.2f，留待下轮（防一次调过头）" % (shift, aw_shift)}
+        # 单次位移封顶但不否决：超过上限时按比例阻尼推进（本轮走 aw_shift，下轮继续收敛）。
+        damp = min(1.0, aw_shift / shift) if shift > aw_shift else 1.0
+        moved = {s: cur_w.get(s, 0) + damp * (tgt[s] - cur_w.get(s, 0)) for s in tgt}
+        moved = {s: round(v, 4) for s, v in moved.items()}
+        real_shift = max(abs(moved[s] - cur_w.get(s, 0)) for s in moved)
+        weights = {"before": cur_w, "after": moved,
+                   "maxShift": round(real_shift, 3), "applied": True,
+                   "why": ("低于警戒线的模块按缺口降权（下限 50%%）；单模块上限 %.2f；"
+                           "本轮位移 %.3f ≤ 上限 %.2f%s"
+                           % (share_cap, real_shift, aw_shift,
+                              "" if damp >= 1.0 else "（目标位移 %.3f，按上限阻尼推进）" % shift))}
+        if write:
+            json.dump({"asOf": now.strftime("%Y-%m-%d"), "weights": weights["after"],
+                       "why": weights["why"]}, open(WEIGHTS, "w", encoding="utf-8"),
+                      ensure_ascii=False, indent=1)
 
     diag = {
         "asOf": now.strftime("%Y-%m-%d %H:%M"),

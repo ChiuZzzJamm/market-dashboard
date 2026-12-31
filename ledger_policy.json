@@ -14,5 +14,6 @@
   "autoWeight": true,
   "autoWeightMinN": 80,
   "autoWeightMaxShift": 0.10,
-  "note": "warnWR/failWR 是胜率档（0-1）；sliceDelta 是切片与整体的胜率差阈值；autoWeight 只调「已 >0 的权重」，单次位移封顶，参数记在 ledger_actions.json 可回滚。"
+  "autoWeightMaxShare": 0.25,
+  "note": "warnWR/failWR 是胜率档（0-1）；sliceDelta 是切片与整体的胜率差阈值；autoWeight 只调「已 >0 的权重」，单次位移封顶；autoWeightMaxShare 单模块占比上限（谐波 0.388 过度集中 → 0.25），参数记在 ledger_actions.json 可回滚。"
 }

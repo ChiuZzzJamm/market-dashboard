@@ -377,6 +377,13 @@ def build_plan(D, base=None, trade_date=None):
         ),
         "source": "timing_plan.py（无前视：只用 T 日与 T+1 收盘数据，口径同 duanban_timing.py）",
     }
+    _cg = ((plan.get("bt") or {}).get("costGate") or {})
+    plan["costGate"] = _cg
+    if _cg and _cg.get("pass") is False:
+        plan["riskNote"] = plan["riskNote"] + (
+            "成本闸门未过：按单边滑点 0.3%% 回测，这套挂单期望 %.2f%%/笔、年化 %.1f%%，"
+            "说明边际被交易成本吃光——本清单只作纸面跟踪，不构成实盘下单依据。" % (
+                float(_cg.get("avg") or 0), float(_cg.get("ann") or 0) * 100))
     return plan, None
 
 
@@ -401,11 +408,19 @@ def _bt_brief(base):
     f = j.get('final') or {}
     if not f:
         return None
+    # 2026-12-31：成本闸门——加单边 0.3% 滑点后仍为正才允许当实盘依据（台账：现为负）。
+    _prod = j.get('prod') or {}
+    _slip = next((v for k, v in _prod.items() if '0.3%' in str(k)), None)
+    gate = None
+    if isinstance(_slip, dict):
+        gate = {"slippagePerSidePct": 0.3, "avg": _slip.get("avg"), "ann": _slip.get("ann"),
+                "win": _slip.get("win"), "pass": bool((_slip.get("ann") or 0) > 0)}
     return {
         "span": j.get('span'),
         "n": f.get('n'), "win": f.get('win'), "avg": f.get('avg'),
         "total": f.get('total'), "ann": f.get('ann'), "mdd": f.get('mdd'),
         "sharpe": f.get('sharpe'), "byYear": f.get('byYear'),
+        "costGate": gate,
     }
 
 

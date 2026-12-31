@@ -24,6 +24,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.path.join(HERE, "policy_ledger.json")
 
 
+# 2026-12-31 台账：产业类政策信号 1/6 命中（16.7%，n=6）远低于货币/财政（8/16、1/2），
+# 把它们留在 A/B 层会拉高读者对「政策点名」的预期 → 台账层封顶 C（只记录，不当 A/B 信号）。
+INDUSTRY_CLS = "产业"
+
+
+def norm_tier(cls, tier):
+    """产业类政策一律封顶 C（原层级记在 tierRaw 里，不删信息）。"""
+    if str(cls or "") == INDUSTRY_CLS and str(tier or "") in ("A", "B", "S"):
+        return "C"
+    return tier
+
+
 def load_data():
     raw = open(os.path.join(HERE, "data.js"), encoding="utf-8").read()
     return json.loads(raw.split("=", 1)[1].rstrip().rstrip(";"))
@@ -92,6 +104,11 @@ def main():
         led = {"marks": {}, "items": []}
     marks, items = led.setdefault("marks", {}), led.setdefault("items", [])
 
+    # 既有条目一次性归一（幂等）：产业类 A/B → C，原层级存 tierRaw
+    for it in items:
+        if str(it.get("cls") or "") == INDUSTRY_CLS and str(it.get("tier") or "") in ("A", "B", "S"):
+            it.setdefault("tierRaw", it.get("tier"))
+            it["tier"] = "C"
     marks[today] = board_pcts(D)
     have = {(it.get("date"), it.get("title")) for it in items}
     added = 0
@@ -99,8 +116,12 @@ def main():
         key = (s.get("date") or today, s.get("title") or "")
         if not key[1] or key in have:
             continue
-        items.append({"date": key[0], "title": key[1], "tier": s.get("tier"),
-                      "score": s.get("score"), "cls": s.get("signalClass"),
+        _cls = s.get("signalClass")
+        _tier = norm_tier(_cls, s.get("tier"))
+        _raw = s.get("tier") if _tier != s.get("tier") else None
+        items.append({"date": key[0], "title": key[1], "tier": _tier,
+                      "tierRaw": _raw,
+                      "score": s.get("score"), "cls": _cls,
                       "issuer": s.get("issuer"), "sectors": s.get("sectors") or [],
                       "settle": None})
         have.add(key)

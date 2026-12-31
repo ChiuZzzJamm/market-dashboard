@@ -109,3 +109,13 @@
 - `check_fields.js`：同时载入 data.pages.js（运行时注入的 klEdge/klLast2/stockSenti 等不再误报），KNOWN 增 afterHours.level / stockNews.notices / klLast2.<code>；输出归零。
 - `push_notify.py`：删除重复的日韩行老实现 fmt_panorama_items（-46 行），build_panorama_line 委托 build_krjp_line。
 - `CHECKLIST.md`：过期临时文件名示例改 `.pipeline-data.lock / *.tmp.js`。
+
+## 2026-12-31 12:2x 台账建议落地 + 洗盘口径对齐
+
+- `rebound_review.py`：`washDays = len(seg)+1`（异动次日=洗盘第1日）；失败样本一次性迁移 `washVer=2`。
+- `learn_ledger.py`：`WASH_EDGES` 改 洗1日·买不到 / 洗2~5日 / 洗≥6日·超期；加可交易口径行；反证阈值 洗≥6。
+- `check_duanban.py`：确认池窗口 2~5 日、洗盘显示 +1、超期档文案；最低量<50% → 观察池「缩量过深·仅观察」。
+- `chen_pool.py`：`MAX_WASH_DAYS 4→5`。
+- `ledger_policy.json`/`ledger_doctor.py`：`autoWeightMaxShare 0.25` + 阻尼推进；`policy_ledger.py` `norm_tier`（产业类 tier 封顶 C）；`timing_plan.py` `costGate` + riskNote 闸门句。
+- `index.html`、`rules/duanban-framework.md`：洗盘 2~5 日文案同步；prompt（08:30 倾向/量能校准；16:00 洗盘 2~5 日）。
+- 数据重算：`rebound_review.json`/`learn_state.json`/`ledger_weights.json`/`data.js`/分片。

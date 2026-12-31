@@ -50,7 +50,9 @@ def bin_of(v, edges):
 
 RATIO_EDGES = [(None, 1.1, "断板<1.1×"), (1.1, 3.5, "1.1~3.5×"),
                (3.5, 8.0, "3.5~8×"), (8.0, None, "≥8×巨量")]
-WASH_EDGES = [(None, 2, "洗1日"), (2, 5, "洗2~4日"), (5, None, "洗≥5日")]
+# 2026-12-31 用户口径：异动（涨停）次日 = 洗盘第 1 日；可交易窗口 = 洗盘 2~5 日；
+# 洗 1 日 → 涨停 = 来不及买（只记录、不进可交易统计）；洗盘 ≥6 日 = 超期。
+WASH_EDGES = [(None, 2, "洗1日·买不到"), (2, 6, "洗2~5日"), (6, None, "洗≥6日·超期")]
 MINVOL_EDGES = [(None, 50, "最低量<50%"), (50, 70, "50~70%"), (70, None, "≥70%")]
 
 
@@ -93,6 +95,12 @@ def main():
     print("断板反包 · 规则体检（已结算 %d 例：成功 %d / 失败 %d）"
           % (len(rows), sum(1 for r in rows if r["status"] == "成功"),
              sum(1 for r in rows if r["status"] != "成功")))
+    _tr = [r for r in rows if (r.get("washDays") or 0) >= 2]
+    if _tr:
+        _ok = sum(1 for r in _tr if r["status"] == "成功")
+        print("[可交易口径 洗盘 2~5 日] 洗≥2 日样本 %d 例（成功 %d，胜率 %.0f%%）；洗 1 日·买不到 %d 例已剔出分母"
+              % (len(_tr), _ok, 100.0 * _ok / len(_tr),
+                 sum(1 for r in rows if (r.get("washDays") or 0) < 2)))
     _user = [r for r in rows if (r.get("source") or "") == "user"]
     if _user:
         print("\n[仅用户样本 %d 例] " % len(_user) + " ｜ ".join(
@@ -113,8 +121,8 @@ def main():
         rm = r.get("breakMult")
         if rm is not None and (rm < 1.1 or rm >= 4.5):
             falsify.append((r.get("code"), r.get("name"), "断板量比 %.2f× 超出 1.1~4.5" % rm))
-        if (r.get("washDays") or 0) >= 5:
-            falsify.append((r.get("code"), r.get("name"), "洗盘 %s 日 ≥5" % r.get("washDays")))
+        if (r.get("washDays") or 0) >= 6:
+            falsify.append((r.get("code"), r.get("name"), "洗盘 %s 日 ≥6（超期）" % r.get("washDays")))
     print("\n[反证] 现行判据会剔除、但实际成功的样本：%d 例" % len(falsify))
     for c, n, why in falsify[:10]:
         print("  %-6s %-6s %s" % (c, n or "-", why))

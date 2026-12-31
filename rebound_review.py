@@ -94,7 +94,10 @@ def features(kl, code, rebound_date):
         "breakDate": str(pre[d][0]),
         "breakMult": round(v[d] / v[d - 1], 2),
         "breakType": ("倍量" if v[d] >= 1.10 * v[d - 1] else "缩量"),
-        "washDays": len(seg),
+        # 2026-12-31 用户口径：涨停日叫「异动」，**次日（断板日）起算洗盘第 1 日**。
+        # seg = 断板日之后的 K 线（T+2 .. 反包前一日）→ 洗盘天数 = len(seg) + 1。
+        # 洗 1 日 → 涨停（T+2 反包）= 用户「没能力买到」的那类，不进可交易样本。
+        "washDays": len(seg) + 1,
         "minVolPct": round(min(seg) / v[d] * 100) if seg else None,
         "brokePreLow": bool(wash_low is not None and wash_low < pre_low * 0.995),
         "preLow": round(pre_low, 2),
@@ -105,7 +108,7 @@ def features(kl, code, rebound_date):
 
 
 # ---- 自动失败样本（用户 2026-11-26：失败我不更新，你自己更新并吸取教训）----
-FAIL_MAX_WASH = 5      # 断板后 5 个交易日仍未涨停反包 → 判超期
+FAIL_MAX_WASH = 5      # 断板日（洗盘第 1 日）之后 5 根 K 线仍无涨停 → 洗盘 ≥6 日判超期（用户口径：可交易窗口 2~5 日）
 BREAK_TOL = 0.985      # 收盘跌破断板前低 1.5% 且未收回 → 判破位
 # 2026-12-11 除虫：常量 MAIN_WORDS_FAIL 已无引用，删除
 
@@ -137,7 +140,7 @@ def analyze(kl, code):
     info = {
         "ztDate": str(bars[d - 1][0]), "breakDate": str(bars[d][0]),
         "breakMult": round(v[d] / v[d - 1], 2),
-        "breakType": ("倍量" if v[d] >= 1.10 * v[d - 1] else "缩量"), "washDays": len(seg),
+        "breakType": ("倍量" if v[d] >= 1.10 * v[d - 1] else "缩量"), "washDays": len(seg) + 1,
         "minVolPct": round(min(seg) / v[d] * 100) if seg else None,
         "brokePreLow": bool(seg_low is not None and seg_low < pre_low * 0.995),
         "preLow": round(pre_low, 2), "segLow": round(seg_low, 2) if seg_low else None,
@@ -153,13 +156,13 @@ def analyze(kl, code):
                 elif _rv > _bv * 20:
                     _rv /= 100
             info["reboundVolPct"] = round(_rv / _bv * 100)
-            return info, "ok", "断板后 %d 日反包" % (k - d)
+            return info, "ok", "洗 %d 日后反包" % (k - d)
     # 未反包：看破位与超期
     if seg_low is not None and seg_low < pre_low * BREAK_TOL and c[n - 1] < pre_low:
         return info, "fail", "破位未收回（最低 %.2f < 前低 %.2f）" % (seg_low, pre_low)
     if len(seg) >= FAIL_MAX_WASH:
-        return info, "fail", "超 %d 日未反包（已洗 %d 日）" % (FAIL_MAX_WASH, len(seg))
-    return info, "pending", "洗盘中（第 %d 日）" % len(seg)
+        return info, "fail", "洗 %d 日仍未反包（超 %d 日判超期）" % (len(seg) + 1, FAIL_MAX_WASH + 1)
+    return info, "pending", "洗盘中（第 %d 日）" % (len(seg) + 1)
 
 
 def harvest_ok(D, log):
@@ -365,6 +368,18 @@ def main():
         log = load_log()
     kl = D.get("stkKlines") or {}
     items = log.get("items") or []
+    # 2026-12-31：washDays 口径从「断板日之后的天数」改成用户口径（异动次日=洗盘第 1 日，+1）。
+    # 成功行每次重算（自动吃新口径）；失败行是采集时存下的旧值，这里一次性迁移（washVer=2 幂等）。
+    if log.get("washVer") != 2:
+        _mig = 0
+        for it in items:
+            if it.get("status") != "成功" and it.get("breakDate") and isinstance(it.get("washDays"), int):
+                it["washDays"] += 1
+                _mig += 1
+        log["washVer"] = 2
+        if _mig:
+            json.dump(log, open(LOG, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print("[migrate] 失败样本 washDays +1（用户口径：异动次日起算）%d 条" % _mig)
     ensure_klines(kl, [it.get("code") for it in items])
     rows = []
     for it in items:
