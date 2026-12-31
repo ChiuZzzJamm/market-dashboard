@@ -27,55 +27,16 @@ def fmt_pct(x):
     try: return f"{float(x):+.2f}%"
     except (TypeError, ValueError): return str(x)
 
-def fmt_panorama_items(market, max_items=4):
-    """把 panorama 一个市场的 items 格式化为紧凑字符串。
-
-    2026-12-18 用户：早晚两次推送的日韩只要说板块，不需要说板块内个股涨幅。
-    页面 panorama 仍保留 ref 供核对；推送这里只取「板块名+涨跌幅」。
-    """
-    if not market or not market.get('items'):
-        return ''
-    parts = []
-    for it in market['items'][:max_items]:
-        name = it.get('name', '')
-        pct = fmt_pct(it.get('pct', 0))
-        parts.append(f"{name}{pct}")
-    return ' '.join(parts)
-
 def build_panorama_line(panorama):
-    """生成 🌏 日韩 推送行；数据缺失才 fallback 详见网页"""
-    if not panorama or not panorama.get('markets'):
-        return '🌏 日韩：详见网页'
-    markets = {m['key']: m for m in panorama['markets']}
-    kr = markets.get('kr')
-    jp = markets.get('jp')
-    if not kr and not jp:
-        return '🌏 日韩：详见网页'
-    pieces = []
-    if kr:
-        kr_date = kr.get('date','') or ''
-        # 休市日不展示过期板块数据，只标「休市」
-        if '休市' in kr_date:
-            pieces.append(f"韩股 {kr_date}")
-        else:
-            kr_txt = fmt_panorama_items(kr)
-            if kr_txt:
-                pieces.append(f"韩股 {kr_date}：{kr_txt}")
-    if jp:
-        jp_date = jp.get('date','') or ''
-        if '休市' in jp_date:
-            pieces.append(f"日经 {jp_date}")
-        else:
-            jp_txt = fmt_panorama_items(jp)
-            if jp_txt:
-                pieces.append(f"日经 {jp_date}：{jp_txt}")
-    if pieces:
-        return '🌏 日韩：' + ' | '.join(pieces)
-    return '🌏 日韩：详见网页'
+    """兼容旧调用点：统一走 build_krjp_line（KOSPI/日经 + 板块领涨/领跌，不出个股、休市标休市）。
+    2026-12-31 瘦身：原来这里另有一份 fmt_panorama_items 老排版（韩股/日经+日期+前N板块），
+    与 12-29 口径「日韩只出 KOSPI/日经 + 板块」重复且不一致，已删，只保留一套实现。"""
+    return build_krjp_line(panorama)
 
 def build_krjp_line(panorama):
     """🌏 日韩：只输出「KOSPI / 日经225 + 板块表现」，不输出任何个股（2026-12-29 用户口径：
-    日韩部分仅输出板块表现及 KOSPI、日经）。休市市场只标休市。"""
+    日韩部分仅输出板块表现及 KOSPI、日经；周一 8:00 的独立 krjp 模式已按用户要求删除，本函数
+    只作 08:30 推送尾行与旧拼接兜底）。休市市场只标休市。"""
     if not panorama or not panorama.get('markets'):
         return '🌏 日韩：详见网页'
     markets = {m.get('key'): m for m in panorama['markets'] if isinstance(m, dict)}

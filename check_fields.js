@@ -71,6 +71,12 @@ vm.createContext(sandbox);
 // ---- 载入 data.js ----
 const dataPath = path.join(HERE, 'data.js');
 vm.runInContext(fs.readFileSync(dataPath, 'utf8'), sandbox, { filename: 'data.js' });
+// 2026-12-31：页面运行时还会加载 data.pages.js（split_web_data 注入 klEdge/klLast2/stockSenti/dbStop/klMa5 并合并子页），
+// 只读 data.js 会把这几类运行时存在的前端快照字段误报成「读了但不存在」——先把 pages 也装进来。
+try {
+  const pagesPath = path.join(HERE, 'data.pages.js');
+  if (fs.existsSync(pagesPath)) vm.runInContext(fs.readFileSync(pagesPath, 'utf8'), sandbox, { filename: 'data.pages.js' });
+} catch (e) {}
 
 // ---- 载入页面内联 JS（截到 render('ashare') 之前，避免真去渲染） ----
 const html = fs.readFileSync(path.join(HERE, 'index.html'), 'utf8');
@@ -142,6 +148,9 @@ const KNOWN = [
                                              // 回填 score（index.html 里 `if (tp.score != null) p.score = ...`），
                                              // 未覆盖的读出 undefined；下游有 `!= null` 判空，不渲染即不显示
   /^us\.sectorRank$/,                        // 美股侧不产出板块排名（A股独有）
+  /^ashare\.afterHours\.items\.\d+\.level$/, // 盘后要闻 level 只有部分条目带，前端 `it.level===0/1/2` 三选一 + 默认值兜底
+  /^stockNews\.\d{6}\.notices$/,             // 个别票只有 news 没有 notices，前端 `(sn.notices||[])` 兜底
+  /^klLast2\.\d{6}$/,                         // 两日 K 线快照只覆盖有K线的票，tcKlineLast2 取不到即 null 走兜底
   /^us\.sectors(Up|Down)\.\d+\.(upCount|downCount|ztCount|pct5|netInflow|leadPct)$/,
                                              // 美股板块只有涨跌幅与成分股，A 股那套富化字段一律没有；
                                              // 前端共用渲染函数，判空即不显示（不是 bug，是两侧数据不同构）

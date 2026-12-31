@@ -102,3 +102,10 @@
 - `validate_stocks.check_push_copy`：brief.pushText 出现 含创业板/科创板/剔ST/剔除ST/时点仍封板 → WARN。
 - `index.html`：涨停分布卡片副标题改「前半小时（至 10:00）」，家数行不再带 scope 括号。
 - `data.js`：12-31 brief.pushText 删除「（含创业板、科创板，剔ST与新股）」，重分片。
+
+## 2026-12-31 11:0x 全量除虫瘦身
+
+- 07:00 prompt：`【宏观驱动（汇率/美债）】`→`【宏观驱动】`，并加「所有【】一律 4 字」；今日 us.outlook 标题同步改并重分片。
+- `check_fields.js`：同时载入 data.pages.js（运行时注入的 klEdge/klLast2/stockSenti 等不再误报），KNOWN 增 afterHours.level / stockNews.notices / klLast2.<code>；输出归零。
+- `push_notify.py`：删除重复的日韩行老实现 fmt_panorama_items（-46 行），build_panorama_line 委托 build_krjp_line。
+- `CHECKLIST.md`：过期临时文件名示例改 `.pipeline-data.lock / *.tmp.js`。
