@@ -35,8 +35,8 @@
      现在：data.slim.js 只留主页面需要的键（ashare/panorama/us/sectorMap/trendState，~95KB gz）；
      子页数据 data.pages.js 首屏画完后再异步合入并重绘；K 线/消息/分时全部按需：
      弹窗打开时才加载对应 48 分片之一（~50KB）与 intraday_web.json，首屏不再下任何大文件。 -->
-<script>window.__ASSET_V__='202701010710';</script>
-<script src="data.slim.js?v=202701010710"></script>
+<script>window.__ASSET_V__='202701011219';</script>
+<script src="data.slim.js?v=202701011219"></script>
 <script>
 (function () {
   function loadPages() {
@@ -1328,26 +1328,8 @@
     <button class="db-entry-in" id="db-entry-in" title="点击返回每日市场看板（可拖动）">🧰</button>
   <!-- 反包登记（R100z388）：🔍 圆钮与 🧰 同款，点开是可拖动的浮动窗。 -->
   <button class="rb-entry" id="rb-entry" title="反包登记（可拖动）· 断板反包 + 陈学长">🔍</button>
-  <div id="rb-panel" role="dialog" aria-label="反包登记">
-    <div class="rb-head" id="rb-head"><b>反包登记</b><span class="rb-sub">断板反包 + 陈学长 · 勾选后复制给 AI</span>
-      <button class="rb-close" onclick="rbClose()" title="关闭">×</button></div>
-    <div class="rb-body">
-      <div class="rb-sec"><h4>输入标的（名称或 6 位代码，回车即添加）</h4>
-        <div class="rb-add">
-          <input id="rb-inp" type="text" placeholder="如 崇达技术 / 002815" autocomplete="off">
-          <button class="rb-plus" onclick="rbAdd()" title="添加">+</button>
-        </div>
-        <div class="rb-list" id="rb-chips"></div>
-      </div>
-      <div class="rb-sec"><h4>登记文本（复制后发给 AI 落库）</h4>
-        <textarea class="rb-out" id="rb-out" readonly placeholder="勾选上面的标的，这里自动生成"></textarea></div>
-    </div>
-    <div class="rb-foot">
-      <button class="rb-btn" onclick="rbCopy()">复制</button>
-      <button class="rb-btn ghost" onclick="rbClear()">清空</button>
-      <span class="rb-stat" id="rb-stat"></span>
-    </div>
-  </div>
+  <!-- 2027-01-01 用户：技术看板页增加复盘台账入口 📋（槽位 3，见 RAIL_EXTRA；可拖动） -->
+  <button class="db-entry-in" id="db-sc-entry" title="点击进入复盘台账（可拖动）">📋</button>
     <!-- R100k：子页菜单已移入各子页内容流（断板页位于开盘精选与确认池说明之间；谐波/横盘启动页位于页首） -->
 
     <!-- R100m：TOP10 + 开盘精选固定区——切换谐波/横盘启动子页时保持显示（用户要求固定不动） -->
@@ -1396,9 +1378,34 @@
       <div class="db-date" id="sc-date"></div>
     </div>
     <button class="db-entry-in" id="sc-entry-in" title="点击返回每日市场看板（可拖动）">📋</button>
+    <!-- 2027-01-01 用户：台账页增加技术看板 🧰 与反包登记 🔍（槽位 2 / 槽位 2 上方，见 RAIL_EXTRA） -->
+    <button class="db-entry-in" id="sc-db-entry" title="点击进入技术看板（可拖动）">🧰</button>
+    <button class="rb-entry" id="sc-rb-entry" title="反包登记（可拖动）· 断板反包 + 陈学长">🔍</button>
     <div id="score-body"></div>
   </div>
 </div>
+
+<!-- 2027-01-01：反包登记浮窗移到 .wrap 外（fixed 定位不变），台账页也能打开 -->
+  <div id="rb-panel" role="dialog" aria-label="反包登记">
+    <div class="rb-head" id="rb-head"><b>反包登记</b><span class="rb-sub">断板反包 + 陈学长 · 勾选后复制给 AI</span>
+      <button class="rb-close" onclick="rbClose()" title="关闭">×</button></div>
+    <div class="rb-body">
+      <div class="rb-sec"><h4>输入标的（名称或 6 位代码，回车即添加）</h4>
+        <div class="rb-add">
+          <input id="rb-inp" type="text" placeholder="如 崇达技术 / 002815" autocomplete="off">
+          <button class="rb-plus" onclick="rbAdd()" title="添加">+</button>
+        </div>
+        <div class="rb-list" id="rb-chips"></div>
+      </div>
+      <div class="rb-sec"><h4>登记文本（复制后发给 AI 落库）</h4>
+        <textarea class="rb-out" id="rb-out" readonly placeholder="勾选上面的标的，这里自动生成"></textarea></div>
+    </div>
+    <div class="rb-foot">
+      <button class="rb-btn" onclick="rbCopy()">复制</button>
+      <button class="rb-btn ghost" onclick="rbClear()">清空</button>
+      <span class="rb-stat" id="rb-stat"></span>
+    </div>
+  </div>
 
 <div id="db-modal" onclick="if(event.target===this)closeDbModal()">
   <button class="db-nav db-prev" onclick="dbStep(-1)" title="上一个标的（←）">←</button>
@@ -6163,6 +6170,7 @@ function openDuanban() {
   renderDuanban();
 }
 function closeDuanban() {
+  if (window.rbClose) window.rbClose();
   if (location.hash === '#duanban') history.pushState(null, '', location.pathname + location.search);
   window._dbViewScrollY = window.scrollY; // R98l：记录断板页浏览位置，下次再进入还原
   document.body.classList.remove('db-open');
@@ -6179,6 +6187,7 @@ function openGnews() {
   renderGnews();
 }
 function closeGnews() {
+  if (window.rbClose) window.rbClose();
   if (location.hash === '#gnews') history.pushState(null, '', location.pathname + location.search);
   window._gnViewScrollY = window.scrollY;
   document.body.classList.remove('gnews-open');
@@ -6309,6 +6318,7 @@ function openScore() {
   if (window.__applyFloatSaved) window.__applyFloatSaved();
 }
 function closeScore() {
+  if (window.rbClose) window.rbClose();
   if (location.hash === '#score') history.pushState(null, '', location.pathname + location.search);
   window._scViewScrollY = window.scrollY;
   document.body.classList.remove('score-open');
@@ -6388,6 +6398,7 @@ window.addEventListener('popstate', function () {
   var openDb = location.hash === '#duanban';
   var openGn = location.hash === '#gnews';
   var openSc = location.hash === '#score';
+  if (window.rbClose) window.rbClose();
   document.body.classList.toggle('db-open', openDb);
   if (openDb) renderDuanban(); else closeDbModal();
   document.body.classList.toggle('gnews-open', openGn);
@@ -6454,6 +6465,13 @@ document.addEventListener('click', function (ev) {
   var scei = document.getElementById('sc-entry-in');
   if (sce) sce.addEventListener('click', function () { openScore(); });
   if (scei) scei.addEventListener('click', function () { closeScore(); });
+  // 2027-01-01：跨页入口（技术看板页 📋→台账；台账页 🧰→技术看板、🔍→反包登记浮窗）
+  var dbsBtn = document.getElementById('db-sc-entry');
+  var scdBtn = document.getElementById('sc-db-entry');
+  var scrBtn = document.getElementById('sc-rb-entry');
+  if (dbsBtn) dbsBtn.addEventListener('click', function () { closeDuanban(); openScore(); });
+  if (scdBtn) scdBtn.addEventListener('click', function () { closeScore(); openDuanban(); });
+  if (scrBtn) scrBtn.addEventListener('click', function () { if (window.rbToggle) window.rbToggle(); });
   var gnj = document.getElementById('gn-jump');
   if (gnj) gnj.addEventListener('click', function () {
     var to = _gnJumpTarget === 'ashare' ? 'us' : 'ashare';
@@ -6471,6 +6489,13 @@ document.addEventListener('click', function (ev) {
     { slot: g.children[1], iPage: gnei },  // 📄 → 全球要闻返回
     { slot: g.children[2], iPage: dei },   // 🧰 → 策略工具箱返回
     { slot: g.children[3], iPage: scei }   // 📋 → 复盘台账返回
+  ];
+  // 2027-01-01：跨页导航替身（技术看板↔台账 + 台账页反包登记）——不进 RAIL（那里严格 4 条、四槽一一对应），
+  // 单独按槽位落位：slot=组内第几个按钮（0 起），dy=相对该槽的纵向偏移（同 rb-entry 的 −60）。
+  var RAIL_EXTRA = [
+    { el: dbsBtn, slot: 3 },
+    { el: scdBtn, slot: 2 },
+    { el: scrBtn, slot: 2, dy: -60 }
   ];
 
   function geom() {
@@ -6529,6 +6554,13 @@ document.addEventListener('click', function (ev) {
           rbe2.style.right = 'auto'; rbe2.style.bottom = 'auto'; rbe2.style.marginBottom = '0';
         }
       }
+    }
+    for (var k = 0; k < RAIL_EXTRA.length; k++) {
+      var ex = RAIL_EXTRA[k], eo = gm.off[ex.slot] || { x: 0, y: 0 };
+      if (!ex.el) continue;
+      ex.el.style.left = (l + eo.x) + 'px';
+      ex.el.style.top = (t + eo.y + (ex.dy || 0)) + 'px';
+      ex.el.style.right = 'auto'; ex.el.style.bottom = 'auto'; ex.el.style.marginBottom = '0';
     }
     if (save) {
       try { localStorage.setItem(POS_KEY, JSON.stringify({ lf: l / window.innerWidth, tf: t / window.innerHeight })); } catch (e) {}
@@ -6593,6 +6625,9 @@ document.addEventListener('click', function (ev) {
     if (idx >= 0) bindDrag(rbe, idx, -60);
   })();
   bindDrag(scei, 3);
+  bindDrag(dbsBtn, 3);        // 2027-01-01 技术看板页 📋（第 4 槽）
+  bindDrag(scdBtn, 2);        // 2027-01-01 台账页 🧰（第 3 槽）
+  bindDrag(scrBtn, 2, -60);   // 2027-01-01 台账页 🔍（第 3 槽上方 60px，同 #rb-entry）
   window.addEventListener('resize', applySaved);
   window.addEventListener('orientationchange', applySaved);
   applySaved();
